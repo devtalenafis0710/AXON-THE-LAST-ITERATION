@@ -1,0 +1,3446 @@
+{
+  "cueId": "exp_the_core",
+  "number": "08",
+  "title": "THE CORE",
+  "category": "exploration",
+  "regionOrBoss": "central-core-sector",
+  "motifs": [
+    "AETHERION",
+    "AXON Foreshadowing"
+  ],
+  "bpm": 88,
+  "timeSignature": "4/4",
+  "key": "D Minor",
+  "bars": 20,
+  "loop": true,
+  "targetMixLufs": -17.5,
+  "mood": "Expansive, authoritative central cathedral anticipating the final confrontation with AXON.",
+  "stems": [
+    {
+      "stemId": "ATMOSPHERE",
+      "folder": "exploration",
+      "slug": "exp-the-core-atmosphere",
+      "reverb": 0.34,
+      "delay": 0.16,
+      "baseGain": 1.0,
+      "events": [
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.8,
+          "midi": 50,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.8,
+          "midi": 65,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 0,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 0,
+          "dur": 7.8,
+          "midi": 69,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "piano",
+          "beat": 1.0,
+          "dur": 1.38,
+          "midi": 62,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 2.5,
+          "dur": 1.38,
+          "midi": 69,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 4.0,
+          "dur": 0.92,
+          "midi": 65,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 5.0,
+          "dur": 1.38,
+          "midi": 64,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 6.5,
+          "dur": 2.3,
+          "midi": 60,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.8,
+          "midi": 46,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.8,
+          "midi": 53,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.8,
+          "midi": 58,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 8,
+          "dur": 7.8,
+          "midi": 58,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 8,
+          "dur": 7.8,
+          "midi": 65,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.8,
+          "midi": 43,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.8,
+          "midi": 50,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.8,
+          "midi": 55,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.8,
+          "midi": 58,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 16,
+          "dur": 7.8,
+          "midi": 55,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 16,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.8,
+          "midi": 45,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.8,
+          "midi": 52,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.8,
+          "midi": 61,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 24,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 24,
+          "dur": 7.8,
+          "midi": 64,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 50,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 69,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 69,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "piano",
+          "beat": 33.0,
+          "dur": 1.38,
+          "midi": 62,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 34.5,
+          "dur": 1.38,
+          "midi": 69,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 36.0,
+          "dur": 0.92,
+          "midi": 65,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 37.0,
+          "dur": 1.38,
+          "midi": 64,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 38.5,
+          "dur": 2.3,
+          "midi": 60,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.8,
+          "midi": 50,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.8,
+          "midi": 65,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 40,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 40,
+          "dur": 7.8,
+          "midi": 69,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 46,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 53,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 58,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 58,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 65,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.8,
+          "midi": 43,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.8,
+          "midi": 50,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.8,
+          "midi": 55,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.8,
+          "midi": 58,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 56,
+          "dur": 7.8,
+          "midi": 55,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 56,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 64,
+          "dur": 7.8,
+          "midi": 45,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 64,
+          "dur": 7.8,
+          "midi": 52,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 64,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 64,
+          "dur": 7.8,
+          "midi": 61,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 64,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 64,
+          "dur": 7.8,
+          "midi": 64,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "piano",
+          "beat": 65.0,
+          "dur": 1.38,
+          "midi": 62,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 66.5,
+          "dur": 1.38,
+          "midi": 69,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 68.0,
+          "dur": 0.92,
+          "midi": 65,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 69.0,
+          "dur": 1.38,
+          "midi": 64,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "piano",
+          "beat": 70.5,
+          "dur": 2.3,
+          "midi": 60,
+          "vel": 0.62,
+          "pan": 0.0,
+          "bright": 1.0
+        },
+        {
+          "inst": "pad",
+          "beat": 72,
+          "dur": 7.8,
+          "midi": 50,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 72,
+          "dur": 7.8,
+          "midi": 57,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 72,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 72,
+          "dur": 7.8,
+          "midi": 69,
+          "vel": 0.6,
+          "cutoff": 1350.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "choir",
+          "beat": 72,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 72,
+          "dur": 7.8,
+          "midi": 69,
+          "vel": 0.38,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        }
+      ]
+    },
+    {
+      "stemId": "PULSE",
+      "folder": "exploration",
+      "slug": "exp-the-core-pulse",
+      "reverb": 0.2,
+      "delay": 0.18,
+      "baseGain": 0.86,
+      "events": [
+        {
+          "inst": "bass",
+          "beat": 0,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 1,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 2,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 3,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 4,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 5,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 6,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 7,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 8,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 9,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 10,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 11,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "arp",
+          "beat": 8,
+          "dur": 0.92,
+          "midi": 50,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 9.0,
+          "dur": 0.46,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 9.5,
+          "dur": 0.46,
+          "midi": 58,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 10.0,
+          "dur": 0.92,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 11.0,
+          "dur": 0.46,
+          "midi": 55,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 11.5,
+          "dur": 0.46,
+          "midi": 53,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "bass",
+          "beat": 12,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 13,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 14,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 15,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 16,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 17,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 18,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 19,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 20,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 21,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 22,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 23,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 24,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 25,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 26,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 27,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "arp",
+          "beat": 24,
+          "dur": 0.92,
+          "midi": 50,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 25.0,
+          "dur": 0.46,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 25.5,
+          "dur": 0.46,
+          "midi": 58,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 26.0,
+          "dur": 0.92,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 27.0,
+          "dur": 0.46,
+          "midi": 55,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 27.5,
+          "dur": 0.46,
+          "midi": 53,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "bass",
+          "beat": 28,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 29,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 30,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 31,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 32,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 33,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 34,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 35,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 36,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 37,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 38,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 39,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 40,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 41,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 42,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 43,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "arp",
+          "beat": 40,
+          "dur": 0.92,
+          "midi": 50,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 41.0,
+          "dur": 0.46,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 41.5,
+          "dur": 0.46,
+          "midi": 58,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 42.0,
+          "dur": 0.92,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 43.0,
+          "dur": 0.46,
+          "midi": 55,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 43.5,
+          "dur": 0.46,
+          "midi": 53,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "bass",
+          "beat": 44,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 45,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 46,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 47,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 48,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 49,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 50,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 51,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 52,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 53,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 54,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 55,
+          "dur": 0.75,
+          "midi": 34,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 56,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 57,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 58,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 59,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "arp",
+          "beat": 56,
+          "dur": 0.92,
+          "midi": 50,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 57.0,
+          "dur": 0.46,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 57.5,
+          "dur": 0.46,
+          "midi": 58,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 58.0,
+          "dur": 0.92,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 59.0,
+          "dur": 0.46,
+          "midi": 55,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 59.5,
+          "dur": 0.46,
+          "midi": 53,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "bass",
+          "beat": 60,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 61,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 62,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 63,
+          "dur": 0.75,
+          "midi": 31,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 64,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 65,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 66,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 67,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 68,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 69,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 70,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 71,
+          "dur": 0.75,
+          "midi": 33,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 72,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 73,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 74,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 75,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "arp",
+          "beat": 72,
+          "dur": 0.92,
+          "midi": 50,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 73.0,
+          "dur": 0.46,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 73.5,
+          "dur": 0.46,
+          "midi": 58,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 74.0,
+          "dur": 0.92,
+          "midi": 57,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 75.0,
+          "dur": 0.46,
+          "midi": 55,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "arp",
+          "beat": 75.5,
+          "dur": 0.46,
+          "midi": 53,
+          "vel": 0.52,
+          "pan": 0.0
+        },
+        {
+          "inst": "bass",
+          "beat": 76,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.72,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 77,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 78,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        },
+        {
+          "inst": "bass",
+          "beat": 79,
+          "dur": 0.75,
+          "midi": 38,
+          "vel": 0.6048,
+          "grit": 0.32
+        }
+      ]
+    },
+    {
+      "stemId": "PERCUSSION",
+      "folder": "exploration",
+      "slug": "exp-the-core-percussion",
+      "reverb": 0.16,
+      "delay": 0.0,
+      "baseGain": 0.88,
+      "events": [
+        {
+          "inst": "kick",
+          "beat": 0.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 0.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 2.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 3.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 1.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 3.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 0.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 0.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 1.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 1.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 2.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 2.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 3.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 3.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 4.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 4.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 6.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 7.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 5.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 7.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 4.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 4.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 5.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 5.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 6.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 6.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 7.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 7.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 8.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 8.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 10.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 11.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 9.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 11.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 8.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 8.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 9.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 9.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 10.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 10.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 11.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 11.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 12.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 12.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 14.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 15.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 13.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 15.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 12.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 12.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 13.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 13.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 14.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 14.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 15.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 15.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 16.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 16.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 18.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 19.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 17.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 19.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 16.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 16.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 17.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 17.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 18.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 18.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 19.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 19.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 20.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 20.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 22.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 23.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 21.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 23.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 20.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 20.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 21.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 21.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 22.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 22.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 23.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 23.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 24.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 24.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 26.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 27.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 25.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 27.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 24.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 24.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 25.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 25.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 26.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 26.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 27.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 27.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 28.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 28.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 30.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 31.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 29.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 31.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 28.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 28.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 29.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 29.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 30.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 30.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 31.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 31.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 32.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 32.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 34.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 35.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 33.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 35.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 32.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 32.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 33.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 33.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 34.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 34.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 35.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 35.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 36.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 36.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 38.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 39.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 37.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 39.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 36.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 36.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 37.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 37.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 38.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 38.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 39.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 39.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 40.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 40.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 42.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 43.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 41.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 43.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 40.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 40.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 41.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 41.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 42.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 42.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 43.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 43.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 44.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 44.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 46.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 47.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 45.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 47.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 44.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 44.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 45.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 45.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 46.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 46.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 47.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 47.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 48.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 48.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 50.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 51.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 49.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 51.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 48.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 48.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 49.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 49.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 50.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 50.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 51.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 51.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 52.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 52.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 54.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 55.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 53.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 55.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 52.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 52.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 53.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 53.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 54.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 54.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 55.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 55.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 56.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 56.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 58.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 59.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 57.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 59.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 56.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 56.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 57.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 57.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 58.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 58.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 59.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 59.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 60.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 60.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 62.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 63.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 61.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 63.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 60.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 60.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 61.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 61.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 62.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 62.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 63.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 63.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 64.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 64.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 66.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 67.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 65.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 67.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 64.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 64.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 65.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 65.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 66.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 66.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 67.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 67.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 68.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 68.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 70.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 71.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 69.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 71.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 68.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 68.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 69.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 69.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 70.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 70.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 71.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 71.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 72.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 72.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 74.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 75.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 73.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 75.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 72.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 72.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 73.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 73.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 74.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 74.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 75.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 75.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        },
+        {
+          "inst": "kick",
+          "beat": 76.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 76.75,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 78.0,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "kick",
+          "beat": 79.25,
+          "vel": 0.792,
+          "deep": true
+        },
+        {
+          "inst": "snare",
+          "beat": 77.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "snare",
+          "beat": 79.0,
+          "vel": 0.669,
+          "industrial": true
+        },
+        {
+          "inst": "hat",
+          "beat": 76.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 76.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 77.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 77.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 78.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 78.5,
+          "vel": 0.308,
+          "open": false,
+          "pan": -0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 79.0,
+          "vel": 0.308,
+          "open": false,
+          "pan": 0.2
+        },
+        {
+          "inst": "hat",
+          "beat": 79.5,
+          "vel": 0.308,
+          "open": true,
+          "pan": -0.2
+        }
+      ]
+    }
+  ],
+  "compositionRevision": "comp_7c93b598"
+}

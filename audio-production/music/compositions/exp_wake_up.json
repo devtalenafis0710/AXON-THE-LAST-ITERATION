@@ -1,0 +1,618 @@
+{
+  "cueId": "exp_wake_up",
+  "number": "01",
+  "title": "WAKE UP",
+  "category": "exploration",
+  "regionOrBoss": "awakening-sector",
+  "motifs": [
+    "AETHERION",
+    "EVE (early)"
+  ],
+  "bpm": 78,
+  "timeSignature": "4/4",
+  "key": "D Dorian",
+  "bars": 16,
+  "loop": true,
+  "targetMixLufs": -19.5,
+  "mood": "Quiet, sparse, mysterious awakening inside Containment Wing NK-07.",
+  "stems": [
+    {
+      "stemId": "ATMOSPHERE",
+      "folder": "exploration",
+      "slug": "exp-wake-up-atmosphere",
+      "reverb": 0.34,
+      "delay": 0.0,
+      "baseGain": 1.0,
+      "events": [
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.6,
+          "midi": 50,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.6,
+          "midi": 57,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.6,
+          "midi": 60,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 0,
+          "dur": 7.6,
+          "midi": 64,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 0.0,
+          "dur": 7.5,
+          "midi": 38,
+          "vel": 0.48,
+          "grit": 0.15
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.6,
+          "midi": 46,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.6,
+          "midi": 53,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.6,
+          "midi": 57,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 8,
+          "dur": 7.6,
+          "midi": 62,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 8.0,
+          "dur": 7.5,
+          "midi": 34,
+          "vel": 0.48,
+          "grit": 0.15
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.6,
+          "midi": 48,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.6,
+          "midi": 55,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.6,
+          "midi": 60,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 16,
+          "dur": 7.6,
+          "midi": 62,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 16.0,
+          "dur": 7.5,
+          "midi": 36,
+          "vel": 0.48,
+          "grit": 0.15
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.6,
+          "midi": 45,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.6,
+          "midi": 52,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.6,
+          "midi": 57,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 24,
+          "dur": 7.6,
+          "midi": 62,
+          "vel": 0.58,
+          "cutoff": 1250.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 24.0,
+          "dur": 7.5,
+          "midi": 33,
+          "vel": 0.48,
+          "grit": 0.15
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.6,
+          "midi": 50,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.6,
+          "midi": 57,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.6,
+          "midi": 60,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 32,
+          "dur": 7.6,
+          "midi": 64,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 32.0,
+          "dur": 7.5,
+          "midi": 38,
+          "vel": 0.48,
+          "grit": 0.15
+        },
+        {
+          "inst": "choir",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 62,
+          "vel": 0.34,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 32,
+          "dur": 7.8,
+          "midi": 69,
+          "vel": 0.34,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.6,
+          "midi": 46,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.6,
+          "midi": 53,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.6,
+          "midi": 57,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 40,
+          "dur": 7.6,
+          "midi": 62,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 40.0,
+          "dur": 7.5,
+          "midi": 34,
+          "vel": 0.48,
+          "grit": 0.15
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.6,
+          "midi": 48,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.6,
+          "midi": 55,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.6,
+          "midi": 60,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 48,
+          "dur": 7.6,
+          "midi": 62,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 48.0,
+          "dur": 7.5,
+          "midi": 36,
+          "vel": 0.48,
+          "grit": 0.15
+        },
+        {
+          "inst": "choir",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 60,
+          "vel": 0.34,
+          "cutoff": 1600.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "choir",
+          "beat": 48,
+          "dur": 7.8,
+          "midi": 67,
+          "vel": 0.34,
+          "cutoff": 1600.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.6,
+          "midi": 45,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.6,
+          "midi": 52,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.0
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.6,
+          "midi": 57,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": 0.35
+        },
+        {
+          "inst": "pad",
+          "beat": 56,
+          "dur": 7.6,
+          "midi": 62,
+          "vel": 0.66,
+          "cutoff": 1550.0,
+          "pan": -0.18
+        },
+        {
+          "inst": "bass",
+          "beat": 56.0,
+          "dur": 7.5,
+          "midi": 33,
+          "vel": 0.48,
+          "grit": 0.15
+        }
+      ]
+    },
+    {
+      "stemId": "MELODY",
+      "folder": "exploration",
+      "slug": "exp-wake-up-melody",
+      "reverb": 0.3,
+      "delay": 0.24,
+      "baseGain": 0.88,
+      "events": [
+        {
+          "inst": "piano",
+          "beat": 1.0,
+          "dur": 1.38,
+          "midi": 62,
+          "vel": 0.62,
+          "pan": -0.18,
+          "bright": 0.82
+        },
+        {
+          "inst": "piano",
+          "beat": 2.5,
+          "dur": 1.38,
+          "midi": 69,
+          "vel": 0.62,
+          "pan": -0.18,
+          "bright": 0.82
+        },
+        {
+          "inst": "piano",
+          "beat": 4.0,
+          "dur": 0.92,
+          "midi": 65,
+          "vel": 0.62,
+          "pan": -0.18,
+          "bright": 0.82
+        },
+        {
+          "inst": "piano",
+          "beat": 5.0,
+          "dur": 1.84,
+          "midi": 64,
+          "vel": 0.62,
+          "pan": -0.18,
+          "bright": 0.82
+        },
+        {
+          "inst": "piano",
+          "beat": 7.0,
+          "dur": 2.76,
+          "midi": 60,
+          "vel": 0.62,
+          "pan": -0.18,
+          "bright": 0.82
+        },
+        {
+          "inst": "piano",
+          "beat": 17.0,
+          "dur": 1.38,
+          "midi": 65,
+          "vel": 0.56,
+          "pan": 0.22,
+          "bright": 0.78
+        },
+        {
+          "inst": "piano",
+          "beat": 18.5,
+          "dur": 0.92,
+          "midi": 67,
+          "vel": 0.56,
+          "pan": 0.22,
+          "bright": 0.78
+        },
+        {
+          "inst": "piano",
+          "beat": 19.5,
+          "dur": 1.84,
+          "midi": 69,
+          "vel": 0.56,
+          "pan": 0.22,
+          "bright": 0.78
+        },
+        {
+          "inst": "piano",
+          "beat": 21.5,
+          "dur": 2.76,
+          "midi": 64,
+          "vel": 0.56,
+          "pan": 0.22,
+          "bright": 0.78
+        },
+        {
+          "inst": "piano",
+          "beat": 33.0,
+          "dur": 1.38,
+          "midi": 62,
+          "vel": 0.66,
+          "pan": -0.12,
+          "bright": 0.9
+        },
+        {
+          "inst": "piano",
+          "beat": 34.5,
+          "dur": 1.38,
+          "midi": 69,
+          "vel": 0.66,
+          "pan": -0.12,
+          "bright": 0.9
+        },
+        {
+          "inst": "piano",
+          "beat": 36.0,
+          "dur": 0.92,
+          "midi": 65,
+          "vel": 0.66,
+          "pan": -0.12,
+          "bright": 0.9
+        },
+        {
+          "inst": "piano",
+          "beat": 37.0,
+          "dur": 1.38,
+          "midi": 64,
+          "vel": 0.66,
+          "pan": -0.12,
+          "bright": 0.9
+        },
+        {
+          "inst": "piano",
+          "beat": 38.5,
+          "dur": 1.38,
+          "midi": 60,
+          "vel": 0.66,
+          "pan": -0.12,
+          "bright": 0.9
+        },
+        {
+          "inst": "piano",
+          "beat": 40.0,
+          "dur": 2.3,
+          "midi": 62,
+          "vel": 0.66,
+          "pan": -0.12,
+          "bright": 0.9
+        },
+        {
+          "inst": "piano",
+          "beat": 49.0,
+          "dur": 0.92,
+          "midi": 65,
+          "vel": 0.62,
+          "pan": 0.18,
+          "bright": 0.88
+        },
+        {
+          "inst": "piano",
+          "beat": 50.0,
+          "dur": 0.92,
+          "midi": 67,
+          "vel": 0.62,
+          "pan": 0.18,
+          "bright": 0.88
+        },
+        {
+          "inst": "piano",
+          "beat": 51.0,
+          "dur": 1.38,
+          "midi": 69,
+          "vel": 0.62,
+          "pan": 0.18,
+          "bright": 0.88
+        },
+        {
+          "inst": "piano",
+          "beat": 52.5,
+          "dur": 0.92,
+          "midi": 72,
+          "vel": 0.62,
+          "pan": 0.18,
+          "bright": 0.88
+        },
+        {
+          "inst": "piano",
+          "beat": 53.5,
+          "dur": 1.38,
+          "midi": 69,
+          "vel": 0.62,
+          "pan": 0.18,
+          "bright": 0.88
+        },
+        {
+          "inst": "piano",
+          "beat": 55.0,
+          "dur": 2.76,
+          "midi": 64,
+          "vel": 0.62,
+          "pan": 0.18,
+          "bright": 0.88
+        }
+      ]
+    }
+  ],
+  "compositionRevision": "comp_dbffbfed"
+}
