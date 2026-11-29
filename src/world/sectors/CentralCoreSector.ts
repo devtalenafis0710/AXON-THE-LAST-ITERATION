@@ -423,6 +423,17 @@ export function createCentralCoreSector(): WorldSectorDefinition {
         width: 3.3,
         height: 0.95,
       },
+      {
+        id: 'sign-core-conduit-override',
+        regionId: 'central-core-sector',
+        title: 'CENTRAL CONDUIT OVERRIDE ->',
+        subtitle: 'SYNCHRONIZE CORES IN [Q] DIAGNOSTIC',
+        accentHex: '#ff5268',
+        position: { x: 18.0, y: 3.8, z: -142.54 },
+        rotationYRad: 0,
+        width: 3.1,
+        height: 0.85,
+      },
     ],
   };
 }

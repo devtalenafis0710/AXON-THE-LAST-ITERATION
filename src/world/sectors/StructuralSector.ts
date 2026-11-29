@@ -484,6 +484,17 @@ export function createStructuralSector(): WorldSectorDefinition {
         width: 3.2,
         height: 0.9,
       },
+      {
+        id: 'sign-structural-power-conduit',
+        regionId: 'structural-sector',
+        title: 'FOUNDRY POWER & REPAIR GANTRY ->',
+        subtitle: 'DIAGNOSTIC [Q] // TERMINALS [E]',
+        accentHex: '#ffbe3c',
+        position: { x: 10.5, y: 3.8, z: -61.94 },
+        rotationYRad: 0,
+        width: 3.1,
+        height: 0.85,
+      },
     ],
   };
 }

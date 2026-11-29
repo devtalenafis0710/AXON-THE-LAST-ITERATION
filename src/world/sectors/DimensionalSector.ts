@@ -415,6 +415,17 @@ export function createDimensionalSector(): WorldSectorDefinition {
         width: 3.2,
         height: 0.9,
       },
+      {
+        id: 'sign-dimensional-stabilizer',
+        regionId: 'dimensional-sector',
+        title: '<- CONTINUITY STABILIZER BRIDGE',
+        subtitle: 'DIAGNOSTIC MODE [Q] REQUIRED',
+        accentHex: '#b28cff',
+        position: { x: -16.0, y: 3.7, z: -101.14 },
+        rotationYRad: 0,
+        width: 3.1,
+        height: 0.85,
+      },
     ],
   };
 }

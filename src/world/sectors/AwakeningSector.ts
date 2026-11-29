@@ -305,6 +305,17 @@ export function createAwakeningSector(): WorldSectorDefinition {
         width: 2.6,
         height: 0.8,
       },
+      {
+        id: 'sign-awakening-corridor-guide',
+        regionId: 'awakening-sector',
+        title: '<- EMERGENCY EXIT CORRIDOR',
+        subtitle: 'NORTH-WEST TO RESEARCH LAB',
+        accentHex: '#4ce6b5',
+        position: { x: -11.2, y: 3.6, z: 29.08 },
+        rotationYRad: 0,
+        width: 2.6,
+        height: 0.78,
+      },
     ],
   };
 }
