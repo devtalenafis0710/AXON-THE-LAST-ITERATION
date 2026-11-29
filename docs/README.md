@@ -20,7 +20,8 @@ Complete directory of player guides, game design records, special mechanism docu
 - [Campaign Content Inventory](./CAMPAIGN_CONTENT_INVENTORY.md) & [Dialogue Script](./DIALOGUE_SCRIPT.md) & [Narrative Trigger Map](./NARRATIVE_TRIGGER_MAP.md)
 
 ## Technical Architecture
-- [Technical Architecture](./TECHNICAL_ARCHITECTURE.md) — Subsystem architecture across rendering, Rapier 3D physics, weapons, UNRENDER, Causality, bosses, and audio
+- [Technical Architecture](./TECHNICAL_ARCHITECTURE.md) — Subsystem architecture across rendering, Rapier 3D physics, performance telemetry, weapons, UNRENDER, Causality, bosses, and audio
+- [Performance Optimization Report](./PERFORMANCE_OPTIMIZATION_REPORT.md) — Phase 23 root-cause fixes (`AUTO` preset, Retina DPR caps, light pooling, shadow dirty flags, sector culling, render interpolation, zero-alloc telemetry)
 - [Developer Guide](./DEVELOPER_GUIDE.md) — Repository layout, init lifecycle, chunk splitting, and build scripts
 - [UI & UX Design](./UI_UX_DESIGN.md) — Palette, HUD hierarchy, Contextual Causality Card, Settings/Journal modals
 - [Animation and Effects](./ANIMATION_AND_EFFECTS.md) & [Visual Design Guide](./VISUAL_DESIGN_GUIDE.md) & [Visual Asset Manifest](./VISUAL_ASSET_MANIFEST.md)
@@ -31,7 +32,7 @@ Complete directory of player guides, game design records, special mechanism docu
 - [README Special Mechanism Section](../README.md#special-mechanism--the-domino-protocol) — Public competition overview & Mermaid causal flowchart
 
 ## Testing and Quality Assurance
-- [Regression Test Report](./REGRESSION_TEST_REPORT.md) — Complete `53 / 53` file (`141 / 141` tests) matrix
+- [Regression Test Report](./REGRESSION_TEST_REPORT.md) — Complete `54 / 54` file (`148 / 148` tests) matrix
 - [Testing Strategy](./TESTING_STRATEGY.md) & [QA Baseline](./QA_BASELINE.md) & [Bug Tracker](./BUG_TRACKER.md)
 - [Manual Playtest Guide](./MANUAL_PLAYTEST_GUIDE.md) — Step-by-step desktop browser verification checklist
 - [Browser Compatibility Matrix](./BROWSER_COMPATIBILITY_MATRIX.md) & [Performance Benchmarks](./PERFORMANCE_BENCHMARKS.md)

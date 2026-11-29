@@ -17,6 +17,8 @@
 ## Code-Level Compatibility Safeguards Implemented
 - **Relative Asset Base Path (`base: './'`):** Ensures static assets, WASM chunks, and 123 audio MP3s resolve cleanly across root and nested paths.
 - **Explicit WebGL Fallback Error (`RenderSystem.ts`):** Catches missing WebGL context and displays clear guidance rather than an uncaught crash.
+- **Retina DPR Scaling Cap (`RenderSystem.ts`, `PerformanceConfig.ts`):** Caps WebGL backbuffer DPR (`LOW: 1.0x`, `MEDIUM/HIGH/AUTO: 1.5x`, `ULTRA: 1.75x`) to prevent excessive pixel fill load on high-DPI macOS Retina displays while leaving CSS HUD sharp.
+- **Tab Visibility Pause & Clock Reset (`GameEngine.ts`):** Handles `visibilitychange` pauses cleanly with `GameLoop.resetClock()` to prevent frame spikes upon tab reactivation.
 - **WebGL Context Loss Hooks (`RenderSystem.ts`):** Prevents default browser termination on `webglcontextlost`, pauses gameplay safely, and restores projection/shadows on `webglcontextrestored`.
 - **Gesture-Gated AudioContext (`AudioManager.ts`):** Defers `AudioContext` creation/resume until explicit user click gesture (`NEW GAME` / `CONTINUE` / `RESUME` / UI click), satisfying Chrome and Safari autoplay policies.
 - **Safe `localStorage` Access (`UserSettingsManager.ts`, `AudioSettingsManager.ts`, `DifficultyManager.ts`):** Catches private-browsing / quota exceptions and malformed JSON cleanly.
