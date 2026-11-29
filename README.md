@@ -8,12 +8,12 @@
 
 A single-player, first-person 3D science-fiction action-puzzle adventure for the web.
 
-[![Release Validation CI](https://github.com/nafisdevtale/AXON-THE-LAST-ITERATION/actions/workflows/ci-release-validation.yml/badge.svg?branch=main)](https://github.com/nafisdevtale/AXON-THE-LAST-ITERATION/actions/workflows/ci-release-validation.yml)
+[![Release Validation CI](https://github.com/devtalenafis0710/AXON-THE-LAST-ITERATION/actions/workflows/ci-release-validation.yml/badge.svg?branch=main)](https://github.com/devtalenafis0710/AXON-THE-LAST-ITERATION/actions/workflows/ci-release-validation.yml)
 ![Version](https://img.shields.io/badge/release-v1.0.0--rc.4-467b91?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-222222?style=flat-square&logo=threedotjs&logoColor=white)
 ![Rapier](https://img.shields.io/badge/physics-Rapier_3D-555555?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-desktop_web-467b91?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-desktop_%26_mobile_web-467b91?style=flat-square)
 
 [Get started](#get-started) · [Explore the mechanics](#the-two-realities) · [Domino Protocol](#special-mechanism--the-domino-protocol) · [Controls](#controls) · [Architecture](#under-the-hood) · [Documentation](#documentation)
 
@@ -35,14 +35,14 @@ Behind the physical architecture lies a second reality: the hidden structure of 
 
 ## Get started
 
-AXON runs in a desktop browser with a keyboard and mouse. No game engine installation, backend server, account or runtime API key is needed.
+AXON runs in modern desktop and touch-enabled mobile/tablet browsers with WebGL2, WebAssembly and Web Audio support. No game engine installation, backend server, account or runtime API key is needed.
 
-**Public build:** A verified public gameplay URL has not yet been published in this README. Play locally using the instructions below.
+**Live deployment:** Play online at [https://axon-the-last-iteration.vercel.app](https://axon-the-last-iteration.vercel.app) (hosted on Vercel; verified reachable over HTTPS).
 
-**Requirements:** Node.js 22, npm, Git, and a modern desktop browser with WebGL2, WebAssembly, Pointer Lock and Web Audio support.
+**Requirements:** Node.js 22, npm, Git, and a modern browser with WebGL2, WebAssembly, and Web Audio support (plus Pointer Lock on desktop).
 
 ```bash
-git clone https://github.com/nafisdevtale/AXON-THE-LAST-ITERATION.git
+git clone https://github.com/devtalenafis0710/AXON-THE-LAST-ITERATION.git
 cd AXON-THE-LAST-ITERATION
 npm ci
 npm run dev
@@ -160,6 +160,8 @@ The campaign features three mechanical enemy archetypes and four distinct guardi
 
 ## Controls
 
+### Desktop (Keyboard & Mouse)
+
 | Input | Action | Input | Action |
 | --- | --- | --- | --- |
 | `W A S D` | Move | Mouse | Look |
@@ -170,7 +172,13 @@ The campaign features three mechanical enemy archetypes and four distinct guardi
 | Left click | Use equipped in-game tool | Right click | Aim |
 | `R` | Reload | `1` / `2` / wheel | Switch unlocked equipment |
 
-Settings include sensitivity, invert Y, hold/toggle crouch, graphics quality, high-contrast UI, reduced motion, reduced camera shake, reduced screen flash, configurable subtitles and independent audio volumes.
+### Touchscreen (Phones & Tablets)
+
+- **Left side:** Virtual movement joystick (`FLOATING` or `FIXED`) + Sprint (`SPRINT` button or joystick outer edge).
+- **Right side:** Drag to rotate camera, `FIRE`, `AIM`, contextual `ACT`, `JUMP`, `CROUCH`, `DASH`, `UNRENDER`, and expandable `MORE` tray (`HEAL`, `RELOAD`, `SWAP`). Top-right `PAUSE` button opens the pause menu.
+- Input mode (`AUTO`, `DESKTOP`, `TOUCH`), touch sensitivity, and HUD mode (`MINIMAL`, `DETAILED`, `IMMERSIVE`) can be configured under **Settings**.
+
+Settings also include sensitivity, invert Y, hold/toggle crouch, graphics quality, high-contrast UI, reduced motion, reduced camera shake, reduced screen flash, configurable subtitles and independent audio volumes.
 
 See the [full player guide](docs/PLAYER_GUIDE.md) and [accessibility guide](docs/ACCESSIBILITY_GUIDE.md).
 
@@ -239,12 +247,12 @@ The final local audit recorded:
 
 | Verification | Recorded result |
 | --- | --- |
-| Automated tests | 148 passing across 54 test files |
+| Automated tests | 155 passing across 55 test files |
 | TypeScript | Zero errors |
 | Runtime voice assets | 83/83 validated |
 | Runtime music assets | 40/40 validated |
-| Production distribution | 130 files (228 modules), approximately 47.74 MB |
-| Release archive | Approximately 43.14 MB; integrity check passed |
+| Production distribution | 130 files (`233` modules), verified via `release:validate-dist` |
+| Release archive | Verified via `release:package` with SHA-256 checksums |
 
 ```bash
 npm run typecheck
@@ -256,9 +264,9 @@ npm run release:validate-dist
 npm run release:package
 ```
 
-The [CI workflow](.github/workflows/ci-release-validation.yml) validates the repository from a clean dependency install. Recorded results describe the engineering checks, not a guarantee of interactive gameplay quality.
+The [CI workflow](.github/workflows/ci-release-validation.yml) validates the repository from a clean dependency install. Recorded results describe the engineering checks, not a guarantee of interactive gameplay quality on every device.
 
-**Known limitations:** Desktop input is required; touch-only mobile support is not implemented. Continuation is session-only, while settings persist locally. Live browser playtesting, measured GPU performance, networked dependency audit and public hosting verification remain pending in the recorded audit. See [known limitations](docs/KNOWN_LIMITATIONS.md) and the [browser compatibility matrix](docs/BROWSER_COMPATIBILITY_MATRIX.md).
+**Known limitations:** Touchscreen controls and responsive mobile/tablet layouts are implemented, while live physical-device QA on Android Chrome and iPhone Safari remains pending manual verification. Continuation is session-only, while settings persist locally. See [known limitations](docs/KNOWN_LIMITATIONS.md), the [cross-platform UX report](docs/CROSS_PLATFORM_UX_OPTIMIZATION_REPORT.md), and the [browser compatibility matrix](docs/BROWSER_COMPATIBILITY_MATRIX.md).
 
 Static hosting configuration is provided in [vercel.json](vercel.json). The [deployment guide](docs/DEPLOYMENT_GUIDE.md) covers hosting and rollback.
 
@@ -269,7 +277,7 @@ Static hosting configuration is provided in [vercel.json](vercel.json). The [dep
 | Playing the game | [Player guide](docs/PLAYER_GUIDE.md) · [Accessibility](docs/ACCESSIBILITY_GUIDE.md) |
 | Design and world | [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Gameplay mechanics](docs/GAMEPLAY_MECHANICS.md) · [Level design](docs/LEVEL_DESIGN.md) |
 | Causality Protocol | [Implementation report](DOMINO_PROTOCOL_IMPLEMENTATION_REPORT.md) |
-| Engineering | [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Performance report](docs/PERFORMANCE_OPTIMIZATION_REPORT.md) |
+| Engineering | [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Performance report](docs/PERFORMANCE_OPTIMIZATION_REPORT.md) · [Cross-platform UX report](docs/CROSS_PLATFORM_UX_OPTIMIZATION_REPORT.md) |
 | Audio | [Audio design](docs/AUDIO_DESIGN.md) · [Original soundtrack](docs/ORIGINAL_SOUNDTRACK.md) |
 | Testing and release | [Final audit](docs/FINAL_REPOSITORY_AUDIT.md) · [Regression report](docs/REGRESSION_TEST_REPORT.md) · [Manual playtest](docs/MANUAL_PLAYTEST_GUIDE.md) |
 | Project history | [Changelog](CHANGELOG.md) · [Release notes](RELEASE_NOTES.md) · [Historical reports](docs/history/README.md) |

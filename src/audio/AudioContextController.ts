@@ -60,6 +60,18 @@ export class AudioContextController {
     }
   };
 
+  private readonly handlePageHide = (): void => {
+    this.hiddenByBrowser = true;
+    void this.suspendInternal();
+  };
+
+  private readonly handlePageShow = (): void => {
+    this.hiddenByBrowser = false;
+    if (!this.userPaused) {
+      void this.resumeInternal();
+    }
+  };
+
   public constructor(
     eventBus: TypedEventBus,
     factory: AudioBackendFactory = browserAudioFactory,
@@ -208,9 +220,10 @@ export class AudioContextController {
     if (!this.ctx || this.lifecycleState === 'DISPOSED') {
       return;
     }
-    if (this.ctx.state === 'running') {
+    const rawState = this.ctx.state as string;
+    if (rawState === 'running') {
       this.setLifecycleState('RUNNING');
-    } else if (this.ctx.state === 'suspended') {
+    } else if (rawState === 'suspended' || rawState === 'interrupted') {
       this.setLifecycleState('SUSPENDED');
     }
   }
@@ -231,6 +244,10 @@ export class AudioContextController {
       return;
     }
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', this.handlePageHide);
+      window.addEventListener('pageshow', this.handlePageShow);
+    }
     this.visibilityListenerBound = true;
   }
 
@@ -239,6 +256,10 @@ export class AudioContextController {
       return;
     }
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('pagehide', this.handlePageHide);
+      window.removeEventListener('pageshow', this.handlePageShow);
+    }
     this.visibilityListenerBound = false;
   }
 }
