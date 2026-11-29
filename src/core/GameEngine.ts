@@ -36,6 +36,23 @@ import { EnemyVisualFactory } from '../enemies/EnemyVisualFactory';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { InputManager } from '../player/InputManager';
 import { PlayerController } from '../player/PlayerController';
+import { AudioEventRouter } from '../audio/AudioEventRouter';
+import { AudioManager } from '../audio/AudioManager';
+import { AudioSettingsUIController } from '../audio/AudioSettingsUIController';
+import { MusicManager } from '../audio/music/MusicManager';
+import { WebAudioVoiceAdapter } from '../audio/WebAudioVoiceAdapter';
+import { ArchiveBeaconRenderer } from '../narrative/archives/ArchiveBeaconRenderer';
+import { ArchiveInteractionController } from '../narrative/archives/ArchiveInteractionController';
+import { ArchivePresentationController } from '../narrative/presentation/ArchivePresentationController';
+import { EndingPresentationController } from '../narrative/presentation/EndingPresentationController';
+import { SubtitleController } from '../narrative/presentation/SubtitleController';
+import { NarrativeManager } from '../narrative/NarrativeManager';
+import {
+  ALL_DIALOGUE_LINES,
+  ALL_NARRATIVE_SEQUENCES,
+  CANONICAL_ENDING_BEATS,
+  RESEARCH_ARCHIVE_DEFINITIONS,
+} from '../narrative/scripts/NarrativeConfig';
 import {
   CALIBRATION_SEQUENCE_01_ANCHORS,
   CALIBRATION_SEQUENCE_01_PUZZLE,
@@ -71,7 +88,13 @@ export interface EngineUIDom {
   readonly hudCampaignObjective: HTMLElement;
   readonly hudCampaignDetail: HTMLElement;
   readonly hudCampaignOptional: HTMLElement;
+  readonly hudArchiveCount: HTMLElement;
   readonly hudCampaignCheckpoint: HTMLElement;
+  readonly hudArchiveCard: HTMLElement;
+  readonly hudArchiveCode: HTMLElement;
+  readonly hudArchiveTitle: HTMLElement;
+  readonly hudArchiveSpeaker: HTMLElement;
+  readonly hudArchiveBody: HTMLElement;
   readonly hudChapterBanner: HTMLElement;
   readonly hudChapterBannerEyebrow: HTMLElement;
   readonly hudChapterBannerTitle: HTMLElement;
@@ -113,6 +136,42 @@ export interface EngineUIDom {
   readonly completeMenuButton: HTMLButtonElement;
   readonly sensitivitySlider: HTMLInputElement;
   readonly sensitivityValue: HTMLElement;
+  readonly subtitleEnabledToggle: HTMLInputElement;
+  readonly subtitleSizeButton: HTMLButtonElement;
+  readonly audioMasterSlider: HTMLInputElement;
+  readonly audioMasterValue: HTMLElement;
+  readonly audioSfxSlider: HTMLInputElement;
+  readonly audioSfxValue: HTMLElement;
+  readonly audioAmbienceSlider: HTMLInputElement;
+  readonly audioAmbienceValue: HTMLElement;
+  readonly audioDialogueSlider: HTMLInputElement;
+  readonly audioDialogueValue: HTMLElement;
+  readonly audioMusicSlider: HTMLInputElement;
+  readonly audioMusicValue: HTMLElement;
+  readonly audioUiSlider: HTMLInputElement;
+  readonly audioUiValue: HTMLElement;
+  readonly audioMuteToggle: HTMLInputElement;
+  readonly audioResetButton: HTMLButtonElement;
+  readonly pauseArchiveSection: HTMLElement;
+  readonly pauseArchiveSummary: HTMLElement;
+  readonly pauseArchiveList: HTMLElement;
+  readonly pauseArchiveReader: HTMLElement;
+  readonly archivePlayButton: HTMLButtonElement;
+  readonly archiveStopButton: HTMLButtonElement;
+  readonly endingStoryStage: HTMLElement;
+  readonly endingEyebrow: HTMLElement;
+  readonly endingTitle: HTMLElement;
+  readonly endingBody: HTMLElement;
+  readonly endingProgress: HTMLElement;
+  readonly endingCreditsStage: HTMLElement;
+  readonly endingCreditsContent: HTMLElement;
+  readonly endingNextButton: HTMLButtonElement;
+  readonly endingSkipButton: HTMLButtonElement;
+  readonly endingReplayButton: HTMLButtonElement;
+  readonly subtitlePanel: HTMLElement;
+  readonly subtitleChannel: HTMLElement;
+  readonly subtitleSpeaker: HTMLElement;
+  readonly subtitleText: HTMLElement;
   readonly overlayError: HTMLElement;
 }
 
@@ -152,6 +211,17 @@ export class GameEngine {
   private bossManager: BossManager | null = null;
   private regionRegistry: WorldRegionRegistry | null = null;
   private campaignManager: CampaignManager | null = null;
+  private narrativeManager: NarrativeManager | null = null;
+  private archiveInteraction: ArchiveInteractionController | null = null;
+  private archiveBeacons: ArchiveBeaconRenderer | null = null;
+  private subtitleController: SubtitleController | null = null;
+  private archivePresentation: ArchivePresentationController | null = null;
+  private endingPresentation: EndingPresentationController | null = null;
+  private audioManager: AudioManager | null = null;
+  private audioEventRouter: AudioEventRouter | null = null;
+  private audioSettingsUI: AudioSettingsUIController | null = null;
+  private voiceAdapter: WebAudioVoiceAdapter | null = null;
+  private musicManager: MusicManager | null = null;
   private readonly visitedRegions = new Set<WorldRegionId>();
   private defeatedDuringBossId: BossId | null = null;
 
@@ -401,6 +471,131 @@ export class GameEngine {
           getCurrentRealityMode: () => this.realityManager.mode,
         },
       });
+      this.narrativeManager = new NarrativeManager({
+        eventBus: this.eventBus,
+        lines: ALL_DIALOGUE_LINES,
+        sequences: ALL_NARRATIVE_SEQUENCES,
+        archives: RESEARCH_ARCHIVE_DEFINITIONS,
+        endingBeats: CANONICAL_ENDING_BEATS,
+      });
+      this.narrativeManager.init('campaign-session');
+      this.archiveInteraction = new ArchiveInteractionController(
+        this.narrativeManager.getArchiveManager(),
+        this.physics,
+      );
+      this.archiveBeacons = new ArchiveBeaconRenderer(
+        this.sceneManager.scene,
+        this.narrativeManager.getArchiveManager().getAllArchives(),
+      );
+      this.subtitleController = new SubtitleController(this.eventBus, {
+        container: this.dom.subtitlePanel,
+        channelBadge: this.dom.subtitleChannel,
+        speakerLabel: this.dom.subtitleSpeaker,
+        textBody: this.dom.subtitleText,
+      });
+      this.archivePresentation = new ArchivePresentationController(
+        this.eventBus,
+        this.narrativeManager.getArchiveManager(),
+        {
+          hudArchiveCard: this.dom.hudArchiveCard,
+          hudArchiveCode: this.dom.hudArchiveCode,
+          hudArchiveTitle: this.dom.hudArchiveTitle,
+          hudArchiveSpeaker: this.dom.hudArchiveSpeaker,
+          hudArchiveBody: this.dom.hudArchiveBody,
+          hudArchiveCount: this.dom.hudArchiveCount,
+          pauseArchiveSection: this.dom.pauseArchiveSection,
+          pauseArchiveSummary: this.dom.pauseArchiveSummary,
+          pauseArchiveList: this.dom.pauseArchiveList,
+          pauseArchiveReader: this.dom.pauseArchiveReader,
+          archivePlayButton: this.dom.archivePlayButton,
+          archiveStopButton: this.dom.archiveStopButton,
+        },
+        {
+          onPlayArchiveAudio: (archive) => {
+            if (!archive.relatedSequenceId) return;
+            const seq = ALL_NARRATIVE_SEQUENCES.find((s) => s.id === archive.relatedSequenceId);
+            const firstLineId = seq?.lineIds[0];
+            if (!firstLineId) return;
+            const voiceId = firstLineId.replace(/\./g, '_');
+            void this.audioManager?.initialize().then(() => {
+              this.voiceAdapter?.playVoiceAsset(voiceId, firstLineId, {}, true);
+            });
+          },
+          onStopArchiveAudio: () => {
+            this.voiceAdapter?.stopCurrentVoice();
+          },
+        },
+      );
+      this.endingPresentation = new EndingPresentationController(
+        this.eventBus,
+        this.narrativeManager.getEndingBeats(),
+        {
+          eyebrow: this.dom.endingEyebrow,
+          title: this.dom.endingTitle,
+          body: this.dom.endingBody,
+          beatProgress: this.dom.endingProgress,
+          storyStage: this.dom.endingStoryStage,
+          creditsStage: this.dom.endingCreditsStage,
+          creditsContent: this.dom.endingCreditsContent,
+          nextButton: this.dom.endingNextButton,
+          skipButton: this.dom.endingSkipButton,
+          replayButton: this.dom.endingReplayButton,
+        },
+        undefined,
+        () => {
+          this.voiceAdapter?.stopCurrentVoice();
+        },
+      );
+
+      this.audioManager = new AudioManager({
+        eventBus: this.eventBus,
+        raycaster: this.physics,
+      });
+      this.voiceAdapter = new WebAudioVoiceAdapter(this.audioManager, {
+        baseUrl: import.meta.env.BASE_URL ?? '/',
+      });
+      this.narrativeManager.setVoicePlaybackAdapter(this.voiceAdapter);
+      this.musicManager = new MusicManager({
+        eventBus: this.eventBus,
+        audioManager: this.audioManager,
+        baseUrl: import.meta.env.BASE_URL ?? '/',
+      });
+      this.audioEventRouter = new AudioEventRouter(this.eventBus, this.audioManager, {
+        getEnemyInfo: (enemyId) => {
+          const enemy = this.enemyManager?.getEnemy(enemyId);
+          return enemy ? { classId: enemy.classId, position: enemy.position } : null;
+        },
+        getBossPosition: (bossId) => {
+          const boss =
+            bossId === 'sentinel'
+              ? this.bossManager?.sentinel
+              : bossId === 'mason'
+                ? this.bossManager?.mason
+                : bossId === 'paradox'
+                  ? this.bossManager?.paradox
+                  : this.bossManager?.axon;
+          return boss ? boss.worldPosition : null;
+        },
+        getAnchorPosition: (anchorId) =>
+          this.anchorManager?.getAnchor(anchorId)?.definition.position ?? null,
+      });
+      this.audioSettingsUI = new AudioSettingsUIController(this.eventBus, this.audioManager, {
+        masterSlider: this.dom.audioMasterSlider,
+        masterValue: this.dom.audioMasterValue,
+        sfxSlider: this.dom.audioSfxSlider,
+        sfxValue: this.dom.audioSfxValue,
+        ambienceSlider: this.dom.audioAmbienceSlider,
+        ambienceValue: this.dom.audioAmbienceValue,
+        dialogueSlider: this.dom.audioDialogueSlider,
+        dialogueValue: this.dom.audioDialogueValue,
+        musicSlider: this.dom.audioMusicSlider,
+        musicValue: this.dom.audioMusicValue,
+        uiSlider: this.dom.audioUiSlider,
+        uiValue: this.dom.audioUiValue,
+        muteToggle: this.dom.audioMuteToggle,
+        resetButton: this.dom.audioResetButton,
+      });
+
       this.campaignManager.startCampaign(true);
       this.updateCampaignHud();
 
@@ -408,6 +603,10 @@ export class GameEngine {
         this.realityManager.toggle();
       });
       this.input.setInteractHandler(() => {
+        if (this.stateMachine.state === 'COMPLETED') {
+          this.endingPresentation?.advanceBeat();
+          return;
+        }
         const isPlaying = this.stateMachine.isPlaying();
         if (
           this.playerController &&
@@ -425,7 +624,22 @@ export class GameEngine {
         ) {
           return;
         }
-        this.anchorInteraction?.tryInteract(this.realityManager.mode, isPlaying);
+        if (this.anchorInteraction?.targetedAnchor) {
+          this.anchorInteraction.tryInteract(this.realityManager.mode, isPlaying);
+          return;
+        }
+        if (this.playerController && isPlaying && this.archiveInteraction) {
+          const opened = this.archiveInteraction.tryInteract(
+            this.playerController.getCameraPose(),
+            this.realityManager.mode,
+          );
+          if (opened) {
+            return;
+          }
+        }
+        if (this.archivePresentation?.isHudCardOpen()) {
+          this.archivePresentation.closeHudCard();
+        }
       });
       this.input.setPhaseDashHandler(() => {
         if (this.bossManager?.axonFinalSequence.isActivating) return;
@@ -511,6 +725,13 @@ export class GameEngine {
       this.visitedRegions.add(startSnap.activeRegionId);
     }
     this.defeatedDuringBossId = null;
+    this.endingPresentation?.reset();
+    this.archivePresentation?.reset();
+    this.subtitleController?.clear();
+    this.narrativeManager?.resetFull();
+    this.audioEventRouter?.resetSession();
+    this.audioManager?.resetSession(CAMPAIGN_INITIAL_SPAWN, CAMPAIGN_INITIAL_YAW_RAD);
+    this.musicManager?.resetFull();
     this.campaignManager?.resetSession(true);
     this.syncCameraPose();
     this.updateRealityHud('RENDERED');
@@ -550,6 +771,14 @@ export class GameEngine {
     this.playerController.resetTo(ck.safePlayerPosition, ck.safePlayerYaw);
     this.regionRegistry?.updatePlayerPosition(ck.safePlayerPosition);
     this.defeatedDuringBossId = null;
+    this.archivePresentation?.closeHudCard();
+    this.narrativeManager?.resetForBossCheckpoint(ck.bossId);
+    this.audioManager?.resetForBossCheckpoint(
+      ck.bossId,
+      this.regionRegistry?.getSnapshot().activeRegionId ?? 'awakening-sector',
+      ck.safePlayerPosition,
+      ck.safePlayerYaw,
+    );
     this.campaignManager?.reconcileAfterBossCheckpoint(ck.bossId);
     this.syncCameraPose();
     this.updateRealityHud('RENDERED');
@@ -587,6 +816,12 @@ export class GameEngine {
     this.playerController.resetTo(ck.safePosition, ck.safeYawRad);
     this.regionRegistry?.updatePlayerPosition(ck.safePosition);
     this.defeatedDuringBossId = null;
+    this.archivePresentation?.closeHudCard();
+    this.audioManager?.resetForCampaignCheckpoint(
+      this.regionRegistry?.getSnapshot().activeRegionId ?? 'awakening-sector',
+      ck.safePosition,
+      ck.safeYawRad,
+    );
     this.syncCameraPose();
     this.updateRealityHud('RENDERED');
     this.updateHealthHud();
@@ -620,7 +855,19 @@ export class GameEngine {
     this.dom.completeRestartButton.removeEventListener('click', this.handleCompleteRestartClick);
     this.dom.completeMenuButton.removeEventListener('click', this.handleCompleteMenuClick);
     this.dom.sensitivitySlider.removeEventListener('input', this.handleSensitivityInput);
+    this.dom.subtitleEnabledToggle.removeEventListener('change', this.handleSubtitleToggle);
+    this.dom.subtitleSizeButton.removeEventListener('click', this.handleSubtitleSizeClick);
 
+    this.audioSettingsUI?.dispose();
+    this.musicManager?.dispose();
+    this.musicManager = null;
+    this.audioEventRouter?.dispose();
+    this.audioManager?.dispose();
+    this.endingPresentation?.dispose();
+    this.archivePresentation?.dispose();
+    this.subtitleController?.dispose();
+    this.archiveBeacons?.dispose();
+    this.narrativeManager?.dispose();
     this.campaignManager?.dispose();
     this.encounterManager?.dispose();
     this.bossManager?.dispose();
@@ -689,6 +936,8 @@ export class GameEngine {
     this.dom.completeRestartButton.addEventListener('click', this.handleCompleteRestartClick);
     this.dom.completeMenuButton.addEventListener('click', this.handleCompleteMenuClick);
     this.dom.sensitivitySlider.addEventListener('input', this.handleSensitivityInput);
+    this.dom.subtitleEnabledToggle.addEventListener('change', this.handleSubtitleToggle);
+    this.dom.subtitleSizeButton.addEventListener('click', this.handleSubtitleSizeClick);
 
     this.unsubscribers.push(
       this.eventBus.on('state:changed', ({ to }) => {
@@ -1005,6 +1254,9 @@ export class GameEngine {
     this.puzzleManager?.checkPlayerPosition(bodyPos);
     this.encounterManager?.checkPlayerPosition(bodyPos);
     this.campaignManager?.updateFixed(fixedDt, false);
+    this.narrativeManager?.update(fixedDt);
+    this.subtitleController?.update(fixedDt);
+    this.archivePresentation?.update(fixedDt);
     this.bossManager?.tryTriggerArenaEntry(bodyPos, () => ({
       playerMaxHealth: this.combatSystem?.playerHealth.maxHealth ?? 100,
       currentReality: realityMode,
@@ -1020,7 +1272,34 @@ export class GameEngine {
     this.enemyManager?.updateFixed(fixedDt, camPose.position, bodyPos, realityMode, true);
     this.enemyProjectiles.update(fixedDt, this.physics, this.combatSystem, realityMode);
 
+    if (this.audioManager) {
+      this.audioManager.updateListener(camPose.position, camPose.yaw, camPose.pitch);
+      this.audioManager.footsteps.update({
+        position: bodyPos,
+        grounded: this.playerController.isGrounded,
+        isSprinting: this.playerController.isSprinting,
+        isDashing: this.playerController.isDashing,
+        isPlaying: true,
+        realityMode,
+        regionId: this.regionRegistry?.getSnapshot().activeRegionId ?? null,
+        onStep: (surface, pitchMultiplier) => {
+          this.audioManager?.play(`player.footstep.${surface}`, {
+            ownerId: 'player',
+            pitchMultiplier,
+          });
+        },
+      });
+      for (const enemy of this.enemyManager?.getAllEnemies() ?? []) {
+        if (!enemy.isDead) {
+          this.audioManager.updateOwnerPosition(`enemy:${enemy.id}`, enemy.position);
+        }
+      }
+      this.audioManager.update(fixedDt);
+      this.musicManager?.update(fixedDt);
+    }
+
     this.anchorInteraction?.update(camPose, realityMode, true);
+    const archivePrompt = this.archiveInteraction?.update(camPose, realityMode) ?? null;
     const overloadPrompt =
       this.bossManager?.getCoreOverloadInteractPrompt(camPose, realityMode, true) ?? null;
     const corePrompt = this.bossManager?.getCoreInteractPrompt(bodyPos) ?? null;
@@ -1030,6 +1309,12 @@ export class GameEngine {
       this.dom.hudReticle.classList.add('is-anchor-targeted');
     } else if (corePrompt && !this.anchorInteraction?.targetedAnchor) {
       this.dom.hudPrompt.textContent = corePrompt;
+      this.dom.hudPrompt.classList.remove('hidden', 'is-locked');
+      this.dom.hudReticle.classList.add('is-anchor-targeted');
+    } else if (!this.anchorInteraction?.targetedAnchor && archivePrompt?.visible) {
+      this.dom.hudPrompt.textContent = archivePrompt.alreadyDiscovered
+        ? `[E] REPLAY ARCHIVE // ${archivePrompt.title}`
+        : `[E] ACCESS ARCHIVE // ${archivePrompt.title}`;
       this.dom.hudPrompt.classList.remove('hidden', 'is-locked');
       this.dom.hudReticle.classList.add('is-anchor-targeted');
     }
@@ -1053,6 +1338,11 @@ export class GameEngine {
       this.combatEffects.update(frameDelta);
       this.enemyManager?.updateVisuals(frameDelta, this.realityManager.mode);
       this.bossManager?.updateVisuals(frameDelta, this.realityManager.mode, true);
+      this.archiveBeacons?.update(
+        frameDelta,
+        this.realityManager.mode,
+        (id) => this.narrativeManager?.getArchiveManager().isDiscovered(id) ?? false,
+      );
 
       const vel = this.playerController.currentVelocity;
       const moving = Math.hypot(vel.x, vel.z) > 0.35;
@@ -1073,6 +1363,16 @@ export class GameEngine {
         realityMode: this.realityManager.mode,
         visible: isPlaying,
       });
+      if (this.stateMachine.state === 'COMPLETED') {
+        const pausedByHiddenTab = typeof document !== 'undefined' && document.hidden;
+        if (!pausedByHiddenTab) {
+          this.narrativeManager?.update(frameDelta);
+          this.subtitleController?.update(frameDelta);
+          this.audioManager?.update(frameDelta);
+          this.musicManager?.update(frameDelta);
+        }
+        this.endingPresentation?.update(frameDelta, pausedByHiddenTab);
+      }
     }
 
     this.renderSystem.render(
@@ -1294,6 +1594,13 @@ export class GameEngine {
   }
 
   private updateUIForState(state: GameState): void {
+    this.narrativeManager?.setPaused(state !== 'PLAYING' && state !== 'COMPLETED');
+    this.audioManager?.setGameplayPaused(state === 'PAUSED' || state === 'DEFEATED' || state === 'READY');
+    this.musicManager?.setPaused(state === 'PAUSED' || state === 'DEFEATED' || state === 'READY');
+    this.archivePresentation?.syncPauseView(state === 'PAUSED');
+    if (state !== 'PLAYING') {
+      this.archivePresentation?.closeHudCard();
+    }
     switch (state) {
       case 'READY':
         this.dom.hud.classList.add('hidden');
@@ -1372,6 +1679,7 @@ export class GameEngine {
         this.dom.overlay.classList.add('hidden');
         this.dom.defeatOverlay.classList.add('hidden');
         this.dom.completeOverlay.classList.remove('hidden');
+        this.endingPresentation?.start();
         break;
       case 'BOOT':
       case 'ERROR':
@@ -1440,12 +1748,22 @@ export class GameEngine {
   private readonly handleStartClick = (): void => {
     if (this.stateMachine.state !== 'READY' && this.stateMachine.state !== 'PAUSED') return;
     this.dom.startButton.blur();
+    void this.audioManager?.initialize().then(() => {
+      this.audioManager?.play('ui.button.activate');
+      this.voiceAdapter?.preloadPrologue();
+      this.musicManager?.preloadStartupEssentials();
+      this.musicManager?.reconcile('gesture_unlock');
+      void this.audioManager?.resume();
+    });
     this.input.requestPointerLock();
   };
 
   private readonly handleRestartClick = (): void => {
     if (this.stateMachine.state !== 'DEFEATED') return;
     this.dom.restartButton.blur();
+    void this.audioManager?.initialize().then(() => {
+      this.audioManager?.play('ui.button.activate');
+    });
     if (this.defeatedDuringBossId !== null && this.restoreFromBossCheckpoint()) {
       this.input.requestPointerLock();
       return;
@@ -1459,6 +1777,7 @@ export class GameEngine {
   private readonly handleCompleteRestartClick = (): void => {
     if (this.stateMachine.state !== 'COMPLETED') return;
     this.dom.completeRestartButton.blur();
+    this.audioManager?.play('ui.button.activate');
     this.resetSession();
     this.stateMachine.transition('READY');
     this.input.requestPointerLock();
@@ -1467,6 +1786,7 @@ export class GameEngine {
   private readonly handleCompleteMenuClick = (): void => {
     if (this.stateMachine.state !== 'COMPLETED') return;
     this.dom.completeMenuButton.blur();
+    this.audioManager?.play('ui.button.activate');
     this.resetSession();
     this.stateMachine.transition('READY');
   };
@@ -1476,5 +1796,18 @@ export class GameEngine {
     if (!Number.isFinite(val)) return;
     this.input.setMouseSensitivity(val);
     this.dom.sensitivityValue.textContent = `${val.toFixed(2)}x`;
+  };
+
+  private readonly handleSubtitleToggle = (): void => {
+    this.subtitleController?.updateSettings({
+      enabled: this.dom.subtitleEnabledToggle.checked,
+    });
+  };
+
+  private readonly handleSubtitleSizeClick = (): void => {
+    const current = this.subtitleController?.getSettings().size ?? 'STANDARD';
+    const next = current === 'STANDARD' ? 'LARGE' : 'STANDARD';
+    this.subtitleController?.updateSettings({ size: next });
+    this.dom.subtitleSizeButton.textContent = `SUBTITLE SIZE: ${next}`;
   };
 }

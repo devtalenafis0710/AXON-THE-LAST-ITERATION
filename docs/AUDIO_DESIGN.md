@@ -89,3 +89,36 @@ For the 12-hour sprint, the `AudioEngine` implements the full 3-bus mixer (`Musi
 
 ### Remaining Open Decisions
 1. **`[UNRESOLVED]` Pre-rendered Music Stems vs. Procedural Web Audio Sequencer:** Stems offer richer timbre (at ~3–6 MB asset cost), whereas procedural synthesis gives instant load times and zero licensing risk.
+
+
+---
+
+## 6. Phase 12A Implemented Audio Architecture `[CONFIRMED]`
+
+Phase 12A extends the Phase 00 3-bus concept into an operational 6-channel Web Audio topology inside `src/audio/`:
+
+- **Mixer Topology (`AudioMixer.ts`):** `MASTER` (`0.65`) governing `SFX` (`0.75`), `AMBIENCE` (`0.45`), `UI` (`0.55`), plus reserved buses `DIALOGUE` (`0.85`, Phase 12B) and `MUSIC` (`0.50`, Phase 12C), routed into a conservative `-6 dB` threshold `DynamicsCompressorNode` peak limiter. `SFX` and `AMBIENCE` pass through a reality filter transitioning smoothly between `RENDERED` (`lowpass 19.5 kHz`) and `DIAGNOSTIC` (`highpass 260 Hz`) without coloring `DIALOGUE` or `UI`.
+- **Sound Generation & Caching (`ProceduralSoundFactory.ts`, `AudioBufferCache.ts`):** 134 original procedural sounds generated mathematically into reusable single-channel `AudioBuffer`s with smooth envelopes, crossfaded loop boundaries, single-use `AudioBufferSourceNode` disposal, and lazy synthesis for non-startup sounds.
+- **Spatial & Ambience Subsystems (`SpatialAudioManager.ts`, `AudioOcclusionController.ts`, `AmbienceManager.ts`):** First-person `AudioListener` camera transform sync, `HRTF`/`equalpower` distance attenuation, throttled (`120 ms`) Rapier occlusion raycasts across active reality geometry, and 5 regional ambience profiles with `1.5 s` idempotent crossfading.
+- **Persistence & Controls (`AudioSettingsManager.ts`, `AudioSettingsUIController.ts`):** Validated `0–100%` sliders, mute, and reset persisted cleanly in `localStorage` under `axon.audio.settings.v1`.
+
+---
+
+## 7. Phase 12B Character Voice Acting Architecture `[CONFIRMED]`
+
+Phase 12B completes full character voice acting and runtime integration across `src/audio/voice/`, `src/audio/WebAudioVoiceAdapter.ts`, `public/audio/voice/`, `src/narrative/`, and `scripts/voice/`:
+
+- **Approved Voice Cast & Pronunciation (`CharacterVoiceProfiles.ts`, `docs/VOICE_PRONUNCIATION_GUIDE.md`):** Formal voice direction, pacing arcs, and Web Audio EQ parameters for all 7 speaking entities using verified `hexgrad/Kokoro-82M v1.0` (`Apache-2.0`) English voices (`EVE: af_heart`, `AXON: bm_george`, `SENTINEL: am_fenrir`, `MASON: am_onyx`, `PARADOX: bm_fable`, `DR_MIRA_SEN: bf_emma`, `SYSTEM: af_kore`), strictly enforcing silent `NK-07` and single-pass Misaki IPA pronunciation rules (`AETHERION`, `NK-07`, `AXON`, `Dr. Mira Sen`, `RENDERER`, etc.).
+- **Asset Management, Provenance & Release Gate (`VoiceAssetRegistry.ts`, `GeneratedVoiceAssetMetadata.ts`, `VoiceCoverageValidator.ts`, `scripts/voice/voice-pipeline.ts`):** Deterministic FNV-1a text-revision tracking (`textRevision`), normalized `audio/voice/<speaker>/<slug>.mp3` on-demand serving (`9.42 MB` total compressed across `83` MP3s, `611.65 s` / `10.19 min` total duration; zero MP3 bytes embedded in JS), full SHA256 & Apache-2.0 provenance in `audio-production/masters/asset-licenses.json`, and strict release gating (`npm run voice:validate:release`).
+- **Caching, Playback, Ducking & UI Sync (`VoiceAssetLoader.ts`, `VoicePlaybackController.ts`, `VoicePreloadManager.ts`, `DialogueDuckingController.ts`):** Byte-bounded (`24 MB`) LRU decode cache with pinned active assets, cancellation tokens guarding async loads, true pause/resume offset continuation via fresh `AudioBufferSourceNode`s, smooth non-stacking bus ducking (`SFX -3 dB`, `AMBIENCE -6 dB`, `MUSIC -8 dB`) skipped when muted or unavailable, subtitle duration sync, Pause Archive `PLAY LOG`/`STOP` previews, and Ending skip cleanup.
+- **Anti-Double-EQ Mastering:** Runtime MP3s are cleanly mastered via FFmpeg 2-pass linear `loudnorm` (`-17 LUFS / -1.0 dBTP`, `45 Hz` HP, `10/15 ms` edge fades, `44.1 kHz` mono `128 kbps` CBR) with zero character EQ baked in; live character bandpass/shelf EQ and PARADOX's `18 ms` dimensional delay run inside `VoicePlaybackController`.
+
+---
+
+## 8. Phase 12C Adaptive Music System & Original Soundtrack `[CONFIRMED]`
+
+Phase 12C completes the `MUSIC` bus with an original procedural cinematic sci-fi soundtrack (`13` principal themes / `34` synchronized stereo stems + `6` transition stingers = `40` MP3 files, `32.67 MB` deployed, `1,709.86 s` / `28.50 min` total rendered duration) under `public/audio/music/` and `src/audio/music/`:
+
+- **Centralized Orchestration (`MusicManager.ts`, `MusicStateController.ts`, `MusicTransport.ts`):** Reuses `AudioManager`'s shared `AudioContext`, connects via a lightweight music-specific reality filter (`20 kHz` Rendered / `6.2 kHz` Diagnostic, zero transport restart on `Q`) into `AudioMixer.getBusNode('MUSIC')`, and preserves existing `DialogueDuckingController` (`0.40` MUSIC ducking multiplier) without duplicating ducking or overwriting slider preferences.
+- **Adaptive Layering & Beat-Aligned Transitions:** Deterministic priority resolver (`ENDING/CREDITS > AXON_BATTLE > GUARDIAN > COMBAT > DETECTION > EXPLORATION > SILENT`), detection (`0.6 s`) and post-combat (`5.5 s`) hysteresis, 3-phase Guardian vertical stems (`BASE`/`ESCALATION`/`CLIMAX`), unified `116 BPM` D-minor AXON four-phase horizontal transitions + Core Synchronization layering, and post-`COMPLETED` Ending Intro -> Credits Loop progression.
+- **Resource Budgets (`MusicAssetLoader.ts`, `MusicConfig.ts`):** Separate `96 MB` byte-bounded decoded stereo music LRU cache (independent of the `24 MB` voice cache), active-cue pinning, startup preload limited to `exp_wake_up` (`1.88 MB`), and bounded sources (`<= 2` overlapping cue groups, `<= 2` concurrent stingers, `<= 8` total music sources).

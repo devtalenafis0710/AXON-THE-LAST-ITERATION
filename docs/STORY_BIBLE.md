@@ -92,3 +92,14 @@ Through Dr. Mira Sen's buried archival logs and NK-07's survival across the Guar
 
 1. **One Definitive Ending:** Defeating AXON resolves Chapter 04 with one canonical ending (loop broken; EVE and stabilized subjects persist).
 2. **Silent Protagonist:** `NK-07` remains silent throughout the campaign; EVE's radio communications, Dr. Mira Sen's logs, and AXON/Guardian transmissions carry the spoken narrative, with non-blocking subtitles.
+
+
+---
+
+## 7. Phase 11 Narrative Implementation Notes `[CONFIRMED]`
+
+To support complete in-game campaign narration without altering canonical characters or ending outcomes:
+
+1. **Research Archive Terminals (10 Optional Logs):** Ten interactive terminal logs (`archive-01-awakening-obs` through `archive-10-core-overload-spec`) are distributed across all five sectors, including three `DIAGNOSTIC`-gated logs revealing how Dr. Mira Sen preserved EVE's empathetic calibration subroutine outside AXON's primary audit tree.
+2. **No Invented Iteration Totals:** In alignment with canonical lore, `"07"` identifies Subject **NK-07** as the current neural kernel threshold; dialogue and ledger records refer to *"earlier iterations"* and *"prior records"* without inventing unconfirmed total iteration counts.
+3. **Gameplay-Integrated Story Pacing:** All 58 narrative sequences (`83` dialogue lines across `EVE`, `AXON`, `SENTINEL`, `MASON`, `PARADOX`, `DR. MIRA SEN [ARCHIVE]`, and `SYSTEM`) fire organically from live gameplay triggers (`campaign:started`, `story:campaignTrigger`, puzzles, encounters, all 13 boss phases, Guardian Cores, Core Overload, and the Definitive Ending).

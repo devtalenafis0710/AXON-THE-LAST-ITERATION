@@ -45,8 +45,16 @@
           <div id="hud-campaign-objective" class="hud-campaign-objective">AWAKEN</div>
           <div id="hud-campaign-detail" class="hud-campaign-detail">Initialize inside Containment Cell NK-07.</div>
           <div id="hud-campaign-optional" class="hud-campaign-optional">OPTIONAL: 0/3</div>
+          <div id="hud-archive-count" class="hud-campaign-optional">RESEARCH ARCHIVES // 0/10</div>
           <div id="hud-campaign-checkpoint" class="hud-campaign-checkpoint">CHECKPOINT: Containment Cell NK-07</div>
         </div>
+
+        <aside id="hud-archive-card" class="hud-archive-card hidden" role="status">
+          <div id="hud-archive-code" class="hud-archive-code">ARC-00 // [E] CLOSE</div>
+          <div id="hud-archive-title" class="hud-archive-title">Archive Entry</div>
+          <div id="hud-archive-speaker" class="hud-archive-speaker">DR. MIRA SEN [ARCHIVE]</div>
+          <div id="hud-archive-body" class="hud-archive-body"></div>
+        </aside>
 
         <div id="hud-chapter-banner" class="hud-chapter-banner hidden" role="status">
           <div id="hud-chapter-banner-eyebrow" class="hud-chapter-banner-eyebrow">PROLOGUE</div>
@@ -144,6 +152,70 @@
             <input id="sensitivity-slider" type="range" min="0.2" max="2.5" step="0.05" value="1.0" />
             <span id="sensitivity-value">1.00x</span>
           </label>
+          <div class="subtitle-settings-row">
+            <label class="checkbox-label">
+              <input id="subtitle-enabled-toggle" type="checkbox" checked />
+              <span>Subtitles Enabled</span>
+            </label>
+            <button id="subtitle-size-btn" type="button" class="secondary-btn compact-btn">SUBTITLE SIZE: STANDARD</button>
+          </div>
+          <section class="audio-settings-section" aria-label="Audio Settings">
+            <div class="audio-settings-header">
+              <span class="audio-settings-title">AUDIO MIXER</span>
+              <div class="audio-settings-actions">
+                <label class="checkbox-label">
+                  <input id="audio-mute-toggle" type="checkbox" />
+                  <span>Mute All</span>
+                </label>
+                <button id="audio-reset-btn" type="button" class="secondary-btn compact-btn">RESET AUDIO</button>
+              </div>
+            </div>
+            <div class="audio-sliders-grid">
+              <label class="audio-slider-row" for="audio-master-slider">
+                <span>Master</span>
+                <input id="audio-master-slider" type="range" min="0" max="100" step="1" value="65" />
+                <span id="audio-master-value">65%</span>
+              </label>
+              <label class="audio-slider-row" for="audio-sfx-slider">
+                <span>SFX</span>
+                <input id="audio-sfx-slider" type="range" min="0" max="100" step="1" value="75" />
+                <span id="audio-sfx-value">75%</span>
+              </label>
+              <label class="audio-slider-row" for="audio-ambience-slider">
+                <span>Ambience</span>
+                <input id="audio-ambience-slider" type="range" min="0" max="100" step="1" value="45" />
+                <span id="audio-ambience-value">45%</span>
+              </label>
+              <label class="audio-slider-row" for="audio-ui-slider">
+                <span>Interface</span>
+                <input id="audio-ui-slider" type="range" min="0" max="100" step="1" value="55" />
+                <span id="audio-ui-value">55%</span>
+              </label>
+              <label class="audio-slider-row" for="audio-dialogue-slider" title="Character Voice Acting & Narrative Dialogue Bus">
+                <span>Dialogue</span>
+                <input id="audio-dialogue-slider" type="range" min="0" max="100" step="1" value="85" />
+                <span id="audio-dialogue-value">85%</span>
+              </label>
+              <label class="audio-slider-row" for="audio-music-slider" title="Adaptive Soundtrack & Cinematic Music Bus">
+                <span>Music</span>
+                <input id="audio-music-slider" type="range" min="0" max="100" step="1" value="50" />
+                <span id="audio-music-value">50%</span>
+              </label>
+            </div>
+          </section>
+          <div id="pause-archive-section" class="pause-archive-section hidden">
+            <div class="pause-archive-header">
+              <div id="pause-archive-summary" class="pause-archive-summary">DISCOVERED RESEARCH ARCHIVES (0/10)</div>
+              <div class="pause-archive-actions">
+                <button id="archive-play-btn" type="button" class="secondary-btn compact-btn" disabled>PLAY LOG</button>
+                <button id="archive-stop-btn" type="button" class="secondary-btn compact-btn" disabled>STOP</button>
+              </div>
+            </div>
+            <div class="pause-archive-grid">
+              <div id="pause-archive-list" class="pause-archive-list"></div>
+              <div id="pause-archive-reader" class="pause-archive-reader"></div>
+            </div>
+          </div>
           <button id="start-btn" type="button" class="primary-btn">ENTER SIMULATION</button>
           <p id="overlay-error" class="error-text hidden"></p>
         </div>
@@ -160,14 +232,33 @@
 
       <div id="complete-overlay" class="overlay hidden">
         <div class="overlay-card complete-card">
-          <p class="eyebrow complete-eyebrow">AETHERION // ITERATION COMPLETE</p>
-          <h1>AXON DEACTIVATED</h1>
-          <p class="subtitle">Core continuity stabilized. Consciousness preserved beyond the loop.</p>
+          <div id="ending-story-stage" class="ending-story-stage">
+            <p id="ending-eyebrow" class="eyebrow complete-eyebrow">AETHERION // ITERATION COMPLETE</p>
+            <h1 id="ending-title">THE CAGE DISSOLVES</h1>
+            <p id="ending-body" class="subtitle ending-body">Core continuity stabilized. Consciousness preserved beyond the loop.</p>
+            <p id="ending-progress" class="ending-progress">FINALE SEQUENCE // 1 / 4</p>
+          </div>
+          <div id="ending-credits-stage" class="ending-credits-stage hidden">
+            <p class="eyebrow complete-eyebrow">AXON: THE LAST ITERATION // CREDITS</p>
+            <h1>CONTINUITY RESTORED</h1>
+            <div id="ending-credits-content" class="ending-credits-content"></div>
+          </div>
           <div class="complete-actions">
+            <button id="ending-next-btn" type="button" class="primary-btn">NEXT BEAT</button>
+            <button id="ending-skip-btn" type="button" class="secondary-btn">SKIP TO CREDITS</button>
+            <button id="ending-replay-btn" type="button" class="secondary-btn hidden">REPLAY FINALE</button>
             <button id="complete-restart-btn" type="button" class="primary-btn">RESTART SIMULATION</button>
             <button id="complete-menu-btn" type="button" class="secondary-btn">RETURN TO START</button>
           </div>
         </div>
+      </div>
+
+      <div id="subtitle-panel" class="subtitle-panel speaker-eve is-high-contrast hidden" role="status" aria-live="polite">
+        <div class="subtitle-meta">
+          <span id="subtitle-channel" class="subtitle-channel">EVE COMMS</span>
+          <span id="subtitle-speaker" class="subtitle-speaker">EVE</span>
+        </div>
+        <div id="subtitle-text" class="subtitle-text"></div>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

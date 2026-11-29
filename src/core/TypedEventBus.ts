@@ -28,6 +28,17 @@ import type {
   CampaignStoryTriggerId,
   ChapterId,
 } from '../campaign/CampaignTypes';
+import type {
+  CommunicationChannel,
+  NarrativeAudioCue,
+  NarrativeDiscoveryFlag,
+  NarrativeSpeakerId,
+} from '../narrative/NarrativeTypes';
+import type {
+  AdaptiveMusicStateHint,
+  AudioChannelId,
+  AudioSettingsSnapshot,
+} from '../audio/AudioTypes';
 import type { Vec3Tuple } from '../world/GreyboxLabLayout';
 import type { CampaignChapterId, WorldAmbienceCue, WorldRegionId } from '../world/WorldTypes';
 
@@ -447,6 +458,78 @@ export interface EngineEventMap {
     chapterId: ChapterId;
     locationId?: string;
   };
+  'narrative:started': {
+    sessionId: string;
+  };
+  'narrative:discoveryRecorded': {
+    flag: NarrativeDiscoveryFlag;
+    chapterId: ChapterId;
+  };
+  'narrative:sequenceQueued': {
+    sequenceId: string;
+    channel: CommunicationChannel;
+    chapterId: ChapterId;
+  };
+  'narrative:sequenceStarted': {
+    sequenceId: string;
+    channel: CommunicationChannel;
+    chapterId: ChapterId;
+  };
+  'narrative:sequenceCompleted': {
+    sequenceId: string;
+    channel: CommunicationChannel;
+    chapterId: ChapterId;
+  };
+  'dialogue:lineStarted': {
+    lineId: string;
+    sequenceId: string;
+    speaker: NarrativeSpeakerId;
+    speakerLabel: string;
+    channel: CommunicationChannel;
+    text: string;
+    subtitleSegments: readonly string[];
+    durationSeconds: number;
+    voiceAssetId: string;
+    chapterId: ChapterId;
+  };
+  'dialogue:lineCompleted': {
+    lineId: string;
+    sequenceId: string;
+    speaker: NarrativeSpeakerId;
+  };
+  'dialogue:lineInterrupted': {
+    lineId: string;
+    sequenceId: string;
+    speaker: NarrativeSpeakerId;
+    reason: 'preempted' | 'skipped' | 'reset';
+  };
+  'archive:discovered': {
+    archiveId: string;
+    title: string;
+    speaker: NarrativeSpeakerId;
+    chapterId: ChapterId;
+    discoveredCount: number;
+    totalCount: number;
+  };
+  'archive:opened': {
+    archiveId: string;
+    title: string;
+    speaker: NarrativeSpeakerId;
+    chapterId: ChapterId;
+    replayed: boolean;
+  };
+  'archive:closed': {
+    archiveId: string;
+  };
+  'narrative:endingStarted': {
+    beatCount: number;
+  };
+  'narrative:endingCompleted': {
+    skipped: boolean;
+  };
+  'narrative:reset': {
+    mode: 'full' | 'boss-checkpoint';
+  };
   'audio:cue': {
     cue:
       | RealityAudioCue
@@ -456,7 +539,125 @@ export interface EngineEventMap {
       | CombatAudioCue
       | EnemyAudioCue
       | BossAudioCue
-      | CampaignAudioCue;
+      | CampaignAudioCue
+      | NarrativeAudioCue;
+  };
+  'audio:initialized': {
+    sampleRate: number;
+    available: boolean;
+  };
+  'audio:availabilityChanged': {
+    available: boolean;
+    state: 'UNINITIALIZED' | 'RUNNING' | 'SUSPENDED' | 'UNAVAILABLE' | 'DISPOSED';
+  };
+  'audio:settingsChanged': {
+    settings: AudioSettingsSnapshot;
+  };
+  'audio:playbackStarted': {
+    soundId: string;
+    channel: AudioChannelId;
+    ownerId?: string | undefined;
+    instanceId: number;
+    spatial: boolean;
+  };
+  'audio:playbackCompleted': {
+    soundId: string;
+    channel: AudioChannelId;
+    ownerId?: string | undefined;
+    instanceId: number;
+  };
+  'audio:playbackInterrupted': {
+    soundId: string;
+    channel: AudioChannelId;
+    ownerId?: string | undefined;
+    instanceId: number;
+    reason: 'evicted' | 'stopped' | 'reset' | 'owner-cleared';
+  };
+  'audio:adaptiveStateHint': {
+    hint: AdaptiveMusicStateHint;
+    bossId?: BossId | undefined;
+    phaseIndex?: number | undefined;
+  };
+  'voice:loadingStarted': {
+    lineId: string;
+    voiceAssetId: string;
+    speakerId: NarrativeSpeakerId;
+    assetPath: string;
+  };
+  'voice:ready': {
+    lineId: string;
+    voiceAssetId: string;
+    actualDurationSeconds: number;
+    fromCache: boolean;
+  };
+  'voice:playbackStarted': {
+    lineId: string;
+    voiceAssetId: string;
+    speakerId: NarrativeSpeakerId;
+    playbackInstanceId: number;
+    sequenceId: string;
+    sessionId: string;
+    actualDurationSeconds: number;
+    offsetSeconds: number;
+  };
+  'voice:playbackPaused': {
+    lineId: string;
+    playbackInstanceId: number;
+    offsetSeconds: number;
+  };
+  'voice:playbackResumed': {
+    lineId: string;
+    playbackInstanceId: number;
+    offsetSeconds: number;
+  };
+  'voice:playbackCompleted': {
+    lineId: string;
+    voiceAssetId: string;
+    playbackInstanceId: number;
+  };
+  'voice:playbackInterrupted': {
+    lineId: string;
+    voiceAssetId: string;
+    playbackInstanceId: number;
+    reason: 'preempted' | 'skipped' | 'paused' | 'reset' | 'replaced';
+  };
+  'voice:playbackUnavailable': {
+    lineId: string;
+    voiceAssetId: string;
+    reason: 'missing' | 'decode_failed' | 'audio_unavailable' | 'stale_request';
+  };
+  'audio:dialogueDuckingChanged': {
+    active: boolean;
+    ambienceGain: number;
+    musicGain: number;
+    sfxGain: number;
+  };
+  'music:stateChanged': {
+    from: string;
+    to: string;
+    cueId: string | null;
+    reason: string;
+  };
+  'music:cueStarted': {
+    cueId: string;
+    title: string;
+    bpm: number;
+    stemIds: readonly string[];
+    startAudioTime: number;
+  };
+  'music:transitionScheduled': {
+    fromCueId: string | null;
+    toCueId: string;
+    scheduledAudioTime: number;
+    beatAligned: boolean;
+  };
+  'music:transitionCompleted': {
+    cueId: string;
+    state: string;
+  };
+  'music:unavailable': {
+    cueId: string;
+    reason: 'audio_unavailable' | 'missing' | 'decode_failed' | 'stale_request';
   };
 }
 
