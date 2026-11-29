@@ -1,0 +1,81 @@
+# Changelog — AXON: THE LAST ITERATION
+
+All notable milestones and changes are documented below.
+
+## [1.0.0-rc.4] — 2026-11-29 (Release Candidate 4 — UNRENDER Exclusive Limited-Energy Skill, Safe Forced Return & Reality Energy Terminals)
+
+### `UNRENDER` Simulation Ability (`src/reality/Unrender*`)
+- Replaced unrestricted `[Q]` reality shifting with NK-07's exclusive finite-energy **`UNRENDER`** power-up skill (`src/reality/UnrenderTypes.ts`, `UnrenderConfig.ts`, `UnrenderController.ts`), keeping Rendered Reality as the primary gameplay layer while preserving full `RealityManager` compatibility.
+- Added the 7-state lifecycle (`LOCKED`, `READY`, `ACTIVE`, `LOW_ENERGY`, `DEPLETED`, `RECHARGING`, `SAFE_RETURN_PENDING`) with difficulty-scaled frame-rate-independent drain (`STORY 3.5/s`, `STANDARD 5.0/s`, `HARD 6.25/s`), `0` passive regeneration, `minActivationEnergy = drainRate * 2.0 s`, zero-cost rejected activations, and energy preservation on early `[Q]` exits.
+- Implemented automatic **`SAFE_RETURN_PENDING`** anti-embed handling when UNRENDER expires inside `RENDERED_ONLY` geometry: blocks `AnchorInteractionSystem` activations (`canInteractWithDiagnosticElements()`), polls Rapier clearance every fixed tick, and exits immediately once clear while preserving permanent stabilized anchors/doors/shields.
+
+### AETHERION Reality Energy Terminals, Anti-Softlock Capacitors, Audio (`160` SFX) & HUD
+- Deployed **7 collision-free `REALITY ENERGY TERMINAL` kiosks** (`UnrenderPowerStationManager.ts`, `UnrenderPowerStationVisuals.ts`) across all five sectors (`Rendered Mode` only, `2.0 s` atomic `[E]` channel, move/pause/reality/dash/defeat cancellation, active-Guardian lockouts).
+- Integrated bounded Guardian phase-transition surges (`SENTINEL +35`, `MASON +45`, `PARADOX +60`, `AXON +60/+90/+90`), a `10.0 s` survival Boss Emergency Suit Capacitor (`+45` energy) preventing Guardian softlocks, checkpoint guarantees (`>= 75` campaign, `100` boss retry, `100` new game), and session preservation.
+- Added **7 original UNRENDER SFX** (`RealitySoundDefinitions.ts`, total **`160`** validated SFX), `#hud-unrender-card` telemetry meter (`%`, est. `s`, color-coded warning/depletion/recharge states), and updated Prologue/Chapter 01 tutorials + `How To Play` / `Controls`. Preserved all `83` voice recordings and `40` adaptive soundtrack assets unchanged.
+
+### Verification & Packaging (`v1.0.0-rc.4`)
+- Added `tests/Phase21UnrenderSkillAndSafety.test.ts` (including complete **HARD difficulty** full-campaign E2E run) bringing verification to **52/52 test files (`138/138` tests passing)**, **`0` TypeScript errors**, **`222` production modules**, **`83/83` voice** & **`40/40` music** strict release checks passing, and packaged `release/axon-the-last-iteration-v1.0.0-rc.4-web.zip` (`43.13 MB`).
+
+---
+
+## [1.0.0-rc.3] — 2026-11-29 (Release Candidate 3 — Combat Expansion, Crouch Mechanics, Dual-Reality Balancing & Visual Stabilization)
+
+### Stage A — Visual Defect Audit & Rendering Stability (`DEF-V01` – `DEF-V07`)
+- Implemented texel-snapped dynamic directional shadow frustum tracking (`SceneManager.updateShadowAnchor`) across all five sectors (`z ∈ [-181, +42]`) with `dirLight.target` attached to scene (`DEF-V01`).
+- Moved combat calibration perimeter border to `DIAGNOSTIC_ONLY` (`DEF-V02`) and added explicit `hidden?: boolean` support in `RealityRenderRegistry` so unlocked gates and disabled shields remain hidden across `Q` toggles (`DEF-V03`).
+- Eliminated translucent depth-write sorting conflicts (`DiagnosticMaterials`, `ArchiveBeaconRenderer`, `GuardianCoreManager`) and flush floor/rim/signage Z-fighting (`ModularFacilityKit`, `EnvironmentSignageFactory`) (`DEF-V04`).
+- Fixed pause-frame animation leaks (`EnvironmentPropFactory`, `ArchiveBeaconRenderer`, `AetherionFacilityBuilder`, `CombatTargetsVisualBuilder`) and replaced wall-clock `performance.now()` core bobbing with simulation `elapsedTime` (`DEF-V05`, `DEF-V06`).
+- Tightened viewmodel camera near plane to `0.015` (`far = 6`) to prevent ADS/reload/crouch clipping (`DEF-V07`).
+
+### Stages B–E — Two-Weapon Combat (`AETHER P-01` & `AETHER AK-47`), Independent Ammo, Reload, Optics & SENTINEL Unlock
+- Added modular `src/weapons/*` (`WeaponTypes`, `WeaponConfig`, `AmmunitionManager`, `WeaponInventory`, `ReloadController`, `AimController`, `WeaponController`, `AmmoSupplyManager`, `AmmoSupplyVisuals`) executing all hitscan damage through unified `CombatSystem.fireWeaponShot(...)`.
+- NK-07 starts strictly with semi-auto **`AETHER P-01`** (`28` dmg, `2.0x` WP, `12 / 60`, `0.24 s`, `1.35 s` reload, micro reflex ADS).
+- Defeating **SENTINEL** activates the post-encounter Security Armory Display (`[E] CLAIM AETHER AK-47`) plus a guaranteed non-missable fallback unlocking full-auto **`AETHER AK-47`** (`18` dmg, `1.75x` WP, `30 / 120`, `0.115 s` frame-rate-independent auto-fire, `2.05 s` reload, top-mounted optical scope + HUD scope overlay) exactly once, persisting across post-SENTINEL checkpoints and resetting on New Campaign.
+- Added timed weapon switching (`1`, `2`, Mouse Wheel), atomic `R` reloading (pause-safe, cancelable on dash/heal/switch/defeat), `RMB` optical aiming (`FOV` interpolation + sensitivity & move-speed scaling), and 7 Rendered-Mode Ammo Supply Stations with anti-exploit cooldowns and difficulty reserve scaling (`STORY 1.25x / STANDARD 1.0x / HARD 0.85x`).
+
+### Stage F — Rapier 3D Crouching & Ducking (`Left Ctrl`)
+- Added real Rapier capsule resizing (`1.80 m → 1.14 m`, floor-anchored), smooth camera eye glide (`1.60 m → 0.91 m`), native `canPlayerStand()` overhead clearance blocking, `0.55x` crouched speed, sprint lockout, `-25%` enemy initial detection range, dynamic crouched projectile hitbox, Hold/Toggle Crouch preference (`Settings → Controls`), and physical `1.45 m` `dimensional-crouch-baffle` geometry in Chapter 03.
+
+### Stages G–H — Dual-Reality Balancing, Audio Expansion (`153` SFX) & HUD
+- Added 5 physically grounded **Rendered-Mode Control Terminals** (`PhysicalSystemsManager` + `PhysicalSystemsVisuals`, one per sector including crouch-gated `term-ch03-phase-stabilizer`), Rendered-Mode Ammo Supply Crates, and a `+15%` Rendered-Mode solid-hull kinetic stability bonus complementing Diagnostic Mode's Geometry Anchors and `1.75x–2.0x` weak points (keeping `Q` unrestricted with zero timers/cooldowns).
+- Added 12 original procedural SFX (`WeaponSoundDefinitions.ts`, total **`153`** SFX) with non-duplicate weapon fire routing and updated HUD (active weapon, mag/reserve ammo, unlocked slots, reload progress, optical scope overlay, crouch indicator).
+
+### Stages I–J — Verification & Packaging (`v1.0.0-rc.3`)
+- Added `tests/Phase19WeaponsAmmoAndReload.test.ts` and `tests/Phase20CrouchDualRealityAndVisuals.test.ts` bringing automated verification to **51/51 test files (133/133 tests)**, **0 TypeScript errors**, **218 production modules**, **83/83 voice** & **40/40 music** strict release gates passing (zero audio assets regenerated), and packaged `release/axon-the-last-iteration-v1.0.0-rc.3-web.zip` (`43.12 MB`).
+
+---
+
+## [1.0.0-rc.2] — 2026-11-29 (Release Candidate 2 — Gameplay Expansion & Cinematic Visual Refinement)
+
+### Part A — Physics-Based Jumping (`Space`) & Revised Control Scheme
+- Authorized and implemented calibrated Rapier 3D kinematic jumping on **`Space`** (`~1.1 m` peak height, `v_jump = 6.633 m/s` at `-20 m/s²`, `40%` air control, `7.4 m/s` horizontal air-speed cap, `100 ms` coyote time, `120 ms` jump input buffer, single jump only, ceiling collision detection, dynamic ground-snap/autostep toggling during ascent, subtle viewmodel/camera landing compression respecting `reducedMotion` / `reducedCameraShake`, no fall damage).
+- Rebound **Phase Dash** cleanly to **`F`** across `InputManager`, `GameEngine`, HUD, Settings, How To Play, tutorials, and defeat hints; blocked mid-jump Phase Dash chaining so Jump + Dash cannot bypass mandatory `6.0 m`/`7.0 m` puzzle chasms or locked `2.8 m–4.0 m` gates.
+
+### Part B — Vitality Recovery System (`H`) & AETHERION Recovery Stations (`E`)
+- Added suit-integrated **Vitality Recovery** (`HealingController`) bound to **`H`** integrating directly into `HealthComponent`: `3` max charges, `1.0 s` channel, `5.0 s` cooldown, passive regeneration disabled, atomic commit on completion (`40 HP` Story / `35 HP` Standard / `30 HP` Hard), clean interruption on incoming unblocked damage or Phase Dash (`0` HP restored, charge preserved), and full checkpoint/restart integration.
+- Placed **5 collision-free AETHERION Recovery Stations** (`RecoveryStationManager` + `RecoveryStationVisuals`) across Awakening exit, Research hub, Structural foundry vestibule, Dimensional wing vestibule, and Core Atrium; `[E]` interaction refills charges to `3 / 3` (prioritized below Core Overload / Guardian Core / Geometry Anchor) and locks during active Guardian encounters.
+- Added Vitality Recovery HUD card (`#hud-healing-card`) and **7 new procedural Web Audio SFX** (`player.jump`, `player.land.soft`, `player.land.heavy`, `healing.start`, `healing.complete`, `healing.interrupt`, `healing.station.refill`), bringing total validated procedural SFX to **141**.
+
+### Parts C–F — Realistic Industrial Sci-Fi Visual Overhaul & Animation Refinement
+- Overhauled Rendered Mode lighting (`SceneManager`, `EnvironmentLightingRegistry`, `RenderSystem`) from dark cyan-heavy ambience to bright physically plausible industrial sci-fi illumination (`hemiLight: 1.25`, `dirLight: 1.95`, exposure `1.24`, reduced fog `0.007–0.009`), reserving dark high-contrast cyan wireframe aesthetics strictly for Diagnostic Mode (`Q`).
+- Added bright procedural textures (`FacilityTextures`) and distinct sector material palettes (`FacilityMaterials`, `ModularFacilityKit`): bright white ceramic labs (Awakening/Central Core), clean light-slate laboratory composites (Research), poured industrial concrete & cast steel (Structural Foundry), and titanium-slate with restrained violet focus (Dimensional Wing).
+- Removed the 4 floating rotating neon rings (`kinetic-*`), constant emissive sine-wave pulsing, neon wall belts, glowing floor laser strips, and Rendered Mode wireframe zone outlines — replacing them with grounded static overhead architectural skylight bays (`arch-bay-*`), brushed aluminium rails, and matte painted floor guides.
+- Redesigned `RendererDeviceViewmodel` with ceramic/steel/brass materials and damped spring animation across idle, walk, sprint, jump, airborne, landing, healing, dash, and pulse states; refined `EnemyVisualFactory`, `SentinelVisualFactory`, `MasonVisualFactory`, `ParadoxVisualFactory`, `AxonVisualFactory`, `CombatEffectsManager` (compact impacts within existing 32-mesh pool), and toned down peripheral CSS screen flashes.
+
+### Part G — Verification & Packaging (`v1.0.0-rc.2`)
+- Added `tests/Phase18JumpHealingAndVisuals.test.ts` (7 comprehensive suites) bringing automated verification to **49/49 test files (125/125 tests)**, **0 TypeScript errors**, **207 production modules**, **83/83 voice** & **40/40 music** strict release gates passing (zero audio assets regenerated), and packaged `release/axon-the-last-iteration-v1.0.0-rc.2-web.zip` (`43.11 MB`, SHA-256 `b6bfb5ebf0a478ba53b0dab83aef1e9b41a2ac2bcec085d3f5cf33066526a17c`).
+
+---
+
+## [1.0.0-rc.1] — 2026-11-29 (Release Candidate 1)
+
+### Phase 17 — Deployment, Documentation & Release Preparation
+- Set release candidate version `1.0.0-rc.1` consistently across `package.json`, UI Credits, release notes, and asset manifest.
+- Added relative base path (`base: './'`), `vercel.json`, GitHub Actions CI release validation workflow, `release:validate-dist`, `release:package`, `public/favicon.svg`, and `public/social-preview.svg`.
+
+### Phase 16 — Quality Assurance & Performance Optimization
+- Resolved `BUG-001` through `BUG-006`: sped up test suite `6.1x`, wired difficulty telegraph/recovery multipliers, upgraded Loading Screen stage indicators, added modal focus trapping & Research Journal audio cleanup, added WebGL context-loss recovery, and split async Rapier WASM + Three.js vendor chunks while disabling public production sourcemaps.
+
+### Phases 00–15 — Core Engine, World, Gameplay, Narrative, Complete Audio & UI/Difficulty
+- Core 60 Hz fixed-timestep engine, Three.js + Rapier 3D physics, Dual Reality (`Q`), Geometry Anchors (`E`), Phase Dash, RENDERER Energy Pulse (`LMB`), 3 mechanical enemy archetypes, 4 Guardians across 13 phases, 5 interconnected sectors, 58 narrative sequences, 10 Dr. Mira Sen Research Archives, 134 baseline procedural SFX, 83 Apache-2.0 Kokoro-82M voice recordings, 40 original procedural adaptive soundtrack stems/stingers, complete UI/Settings/Journal, and `STORY`/`STANDARD`/`HARD` difficulty modes.

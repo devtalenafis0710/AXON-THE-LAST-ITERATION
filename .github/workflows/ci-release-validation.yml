@@ -1,0 +1,47 @@
+name: Release Validation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Strict Assets, Typecheck, Tests, Build & Dist Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Clean dependency install
+        run: npm ci
+
+      - name: Strict voice release validation (83/83 READY)
+        run: npm run voice:validate:release
+
+      - name: Strict music release validation (40/40 READY)
+        run: npm run music:validate:release
+
+      - name: TypeScript strict check
+        run: npm run typecheck
+
+      - name: Automated test suite (Vitest)
+        run: npm test
+
+      - name: Production Vite build
+        run: npm run build
+
+      - name: Production distribution & manifest validation
+        run: npm run release:validate-dist
+
+      - name: Reproducible Web ZIP package & integrity check
+        run: npm run release:package
