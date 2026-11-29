@@ -93,6 +93,11 @@ export class AnchorActionExecutor {
         return { accepted: true, immediateComplete: true };
       }
 
+      case 'DISABLE_SHIELD': {
+        // Shield component state & visuals are driven via anchor:actionCompleted subscribers.
+        return { accepted: true, immediateComplete: true };
+      }
+
       case 'TRANSLATE': {
         if (this.activeTranslations.has(anchorId)) {
           return { accepted: false, reason: 'Structure already moving' };
@@ -186,6 +191,8 @@ export class AnchorActionExecutor {
           this.physics.setColliderUnlocked(targetId, false);
           this.visuals.setObjectUnlocked(targetId, false);
         }
+        break;
+      case 'DISABLE_SHIELD':
         break;
       case 'TRANSLATE':
         for (const targetId of action.targetIds) {

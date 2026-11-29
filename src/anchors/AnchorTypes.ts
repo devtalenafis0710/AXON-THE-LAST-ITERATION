@@ -8,7 +8,7 @@ export type AnchorLifecycleState =
   | 'ACTIVATED'
   | 'LOCKED';
 
-export type AnchorActionType = 'MATERIALIZE' | 'TRANSLATE' | 'UNLOCK';
+export type AnchorActionType = 'MATERIALIZE' | 'TRANSLATE' | 'UNLOCK' | 'DISABLE_SHIELD';
 
 export interface MaterializeAnchorAction {
   readonly type: 'MATERIALIZE';
@@ -28,10 +28,16 @@ export interface UnlockAnchorAction {
   readonly targetIds: readonly string[];
 }
 
+export interface DisableShieldAnchorAction {
+  readonly type: 'DISABLE_SHIELD';
+  readonly targetIds: readonly string[];
+}
+
 export type AnchorActionConfig =
   | MaterializeAnchorAction
   | TranslateAnchorAction
-  | UnlockAnchorAction;
+  | UnlockAnchorAction
+  | DisableShieldAnchorAction;
 
 export interface GeometryAnchorDefinition {
   readonly id: string;
