@@ -54,6 +54,7 @@ import type {
   AudioSettingsSnapshot,
 } from '../audio/AudioTypes';
 import type { Vec3Tuple } from '../world/GreyboxLabLayout';
+import type { InputModePreference, ResolvedInputMode } from '../player/input/InputTypes';
 import type { CampaignChapterId, WorldAmbienceCue, WorldRegionId } from '../world/WorldTypes';
 import type {
   WeaponId,
@@ -151,6 +152,12 @@ export interface EngineEventMap {
   };
   'input:pointerlock': { locked: boolean };
   'input:sensitivity': { sensitivity: number };
+  'input:modeChanged': {
+    from: ResolvedInputMode;
+    to: ResolvedInputMode;
+    preference: InputModePreference;
+  };
+  'tutorial:reset': Record<string, never>;
   'reality:changed': { from: RealityMode; to: RealityMode };
   'reality:transitionRejected': {
     current: RealityMode;
