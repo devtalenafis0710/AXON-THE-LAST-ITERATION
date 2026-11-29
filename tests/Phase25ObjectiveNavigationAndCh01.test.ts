@@ -24,6 +24,8 @@ function createFakeBannerElement() {
   return {
     textContent: '' as string | null,
     classList: {
+      add: (...list: string[]) => list.forEach((c) => classes.add(c)),
+      remove: (...list: string[]) => list.forEach((c) => classes.delete(c)),
       toggle: (cls: string, force?: boolean) => {
         if (force === undefined) {
           if (classes.has(cls)) {
@@ -507,6 +509,8 @@ describe('Phase 25 — Chapter 01 Calibration Accessibility & Dynamic Objective 
       if (targetChapter === 'chapter-04') {
         activeRegion = 'dimensional-sector';
         visitedRegions.add('dimensional-sector');
+        Object.assign(playerPos, { x: -8.0, y: 1.5, z: -97.4 });
+        campaign.updateFixed(1 / 60, false);
         completedPuzzles.add('puzzle-ch03-continuity');
         completedEncounters.add('encounter-ch03-dimensional-security');
         Object.assign(playerPos, { x: 0, y: 1.5, z: -98.5 });
