@@ -93,9 +93,11 @@ src/
   - **Vulnerability Windows:** Shields/invulnerability gates broken only by Diagnostic weak points, arena Geometry Anchors, or countering reality-state mechanics.
   - **Encounter Hooks:** Emits phase dialogue cues, arena lighting shifts, and music intensity transitions via `TypedEventBus`.
 
-### 2.11 Campaign Progression `[CONFIRMED / PROPOSED]`
-- **`CampaignState`:** Tracks current chapter (`PROLOGUE`, `CH01_SENTINEL`, `CH02_MASON`, `CH03_PARADOX`, `CH04_AXON`), acquired Guardian Cores (`ACCESS`, `FORM`, `CONTINUITY`), discovered Mira Sen archival logs, and completion flags.
-- **`SectorTransitionManager`:** Handles seamless end-of-sector Core Acquisition sequence → next chapter load (or ending sequence in Competition Build / Chapter 04).
+### 2.11 Campaign Progression `[IMPLEMENTED — Phase 10]`
+- **`CampaignManager` & `ChapterController` (`src/campaign/`):** Configuration-driven state coordinator owning `prologue` and `chapter-01..04` (`LOCKED` / `AVAILABLE` / `ACTIVE` / `COMPLETED`) without duplicating combat, puzzle, or boss state.
+- **`CampaignObjectiveManager` & `CampaignConditionEvaluator`:** Evaluates prerequisite-ordered mandatory and optional objectives directly against `WorldRegionRegistry`, `PuzzleManager`, `CombatSystem`, `EncounterManager`, `BossManager`, `GuardianCoreManager`, `AxonCoreSynchronizationController`, and `AxonFinalSequence`.
+- **`CampaignGateController`:** Composes active chapter, mandatory pre-boss objectives, and collected Guardian Cores with `BossArenaManager` and `PhysicsWorld` collider locks (`sentinel-entrance-gate`, `mason-entrance-gate`, `paradox-entrance-gate`, `axon-entrance-gate`).
+- **`CampaignCheckpointManager` & `CampaignTutorialManager`:** Session-scoped runtime checkpoints paired cleanly with `BossCheckpointManager` (boss defeat uses BossCheckpointManager; non-boss defeat restores campaign checkpoints and resets unfinished local encounters cleanly) plus action-verified non-blocking contextual tutorials.
 
 ### 2.12 Story and Dialogue `[CONFIRMED]`
 - **`DialogueDirector`:** Priority-queued transmission scheduler preventing overlapping lines using **original voice clips and non-blocking subtitles** (`voice playback must never block gameplay`):
