@@ -202,7 +202,7 @@ describe('Phase 25 — Chapter 01 Calibration Accessibility & Dynamic Objective 
     const anchorPose = aimAt(anchorVantage, COMBAT_CALIBRATION_ANCHORS[0]!.position);
     const targeted = anchorInteraction.update(anchorPose, 'DIAGNOSTIC', true);
     expect(targeted?.anchorId).toBe('anchor-combat-shield');
-    expect(anchorInteraction.tryInteract('DIAGNOSTIC', true).accepted).toBe(true);
+    expect(anchorInteraction.tryInteract('DIAGNOSTIC', true)).toBe(true);
 
     for (let i = 0; i < 6; i++) {
       combat.energyPulse.reset();
@@ -229,13 +229,13 @@ describe('Phase 25 — Chapter 01 Calibration Accessibility & Dynamic Objective 
     const completedEncounters = new Set<string>();
     const destroyedTargets = new Set<string>();
     const shieldedTargets = new Set<string>(['target-shielded-03']);
-    const anchorStates = new Map<string, 'LOCKED' | 'UNLOCKED' | 'ACTIVATED'>([
-      ['anchor-materialize-bridge', 'UNLOCKED'],
+    const anchorStates = new Map<string, 'LOCKED' | 'AVAILABLE' | 'ACTIVATED'>([
+      ['anchor-materialize-bridge', 'AVAILABLE'],
       ['anchor-unlock-annex', 'LOCKED'],
-      ['anchor-combat-shield', 'UNLOCKED'],
-      ['anchor-ch02-foundry-span', 'UNLOCKED'],
-      ['anchor-ch03-continuity-stabilizer', 'UNLOCKED'],
-      ['anchor-ch04-conduit-override', 'UNLOCKED'],
+      ['anchor-combat-shield', 'AVAILABLE'],
+      ['anchor-ch02-foundry-span', 'AVAILABLE'],
+      ['anchor-ch03-continuity-stabilizer', 'AVAILABLE'],
+      ['anchor-ch04-conduit-override', 'AVAILABLE'],
     ]);
     const collectedCores = new Set<'sentinel-core' | 'mason-core' | 'paradox-core'>();
     const defeatedBosses = new Set<string>();
@@ -265,7 +265,7 @@ describe('Phase 25 — Chapter 01 Calibration Accessibility & Dynamic Objective 
           ? { remaining: 0, total: 2 }
           : { remaining: 2, total: 2 },
       getBossState: (id) => ({
-        lifecycleState: defeatedBosses.has(id) ? 'DEFEATED' : 'IDLE',
+        lifecycleState: defeatedBosses.has(id) ? 'DEFEATED' : 'INACTIVE',
         phaseIndex: 1,
       }),
       hasGuardianCore: (id) => collectedCores.has(id),
