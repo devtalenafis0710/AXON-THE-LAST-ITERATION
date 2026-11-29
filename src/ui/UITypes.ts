@@ -1,8 +1,16 @@
+import type {
+  InputModePreference,
+  TouchJoystickMode,
+  TouchSprintMode,
+} from '../player/input/InputTypes';
+
 export type GraphicsPreset = 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA' | 'AUTO';
 
 export type EffectsQualityLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export type SubtitleSizeMode = 'STANDARD' | 'LARGE';
+
+export type HudDisplayMode = 'MINIMAL' | 'DETAILED' | 'IMMERSIVE';
 
 export type SettingsTabId = 'AUDIO' | 'GRAPHICS' | 'CONTROLS' | 'ACCESSIBILITY';
 
@@ -36,12 +44,17 @@ export interface GraphicsSettingsSnapshot {
   readonly particleDensity: number;
   readonly effectsQuality: EffectsQualityLevel;
   readonly fov: number;
+  readonly showPerformanceStats?: boolean;
 }
 
 export interface ControlsSettingsSnapshot {
   readonly mouseSensitivity: number;
   readonly invertY: boolean;
   readonly toggleCrouch: boolean;
+  readonly inputModePreference?: InputModePreference;
+  readonly touchSensitivity?: number;
+  readonly touchJoystickMode?: TouchJoystickMode;
+  readonly touchSprintMode?: TouchSprintMode;
 }
 
 export interface AccessibilitySettingsSnapshot {
@@ -52,6 +65,7 @@ export interface AccessibilitySettingsSnapshot {
   readonly reducedMotion: boolean;
   readonly reducedCameraShake: boolean;
   readonly reducedScreenFlash: boolean;
+  readonly hudMode?: HudDisplayMode;
 }
 
 export interface UserSettingsSnapshot {
@@ -72,6 +86,15 @@ export interface JournalCoreStatusItem {
   readonly collected: boolean;
 }
 
+export interface JournalCausalitySummary {
+  readonly activeInFoundry: boolean;
+  readonly circuitStatus: string;
+  readonly gridStatus: string;
+  readonly routeStatus: string;
+  readonly latestConsequence: string;
+  readonly consequenceLog: readonly string[];
+}
+
 export interface JournalContextData {
   readonly chapterLabel: string;
   readonly chapterSummary: string;
@@ -79,4 +102,5 @@ export interface JournalContextData {
   readonly objectiveDetail: string;
   readonly discoveredRecords: readonly JournalRecordItem[];
   readonly cores: readonly JournalCoreStatusItem[];
+  readonly causality?: JournalCausalitySummary;
 }

@@ -1,11 +1,17 @@
 import type {
   GraphicsPreset,
+  HudDisplayMode,
   JournalContextData,
   JournalTabId,
   LoadingStageId,
   SettingsTabId,
   UserSettingsSnapshot,
 } from './UITypes';
+import type {
+  InputModePreference,
+  TouchJoystickMode,
+  TouchSprintMode,
+} from '../player/input/InputTypes';
 import type { UserSettingsManager } from './UserSettingsManager';
 
 export interface LoadingStageInfo {
@@ -82,6 +88,8 @@ export interface UIScreenCallbacks {
   readonly onRetryInit: () => void;
   readonly onDifficultyChange?: (difficulty: 'STORY' | 'STANDARD' | 'HARD') => void;
   readonly onJournalClosed?: () => void;
+  readonly onResetTutorials?: () => void;
+  readonly onToggleFullscreen?: () => void;
   readonly getJournalContext: () => JournalContextData;
   readonly onUiClickSound?: () => void;
 }
@@ -109,6 +117,8 @@ export interface UIScreenDomElements {
   readonly pauseJournalBtn: HTMLButtonElement;
   readonly pauseHowToPlayBtn: HTMLButtonElement;
   readonly pauseTitleBtn: HTMLButtonElement;
+  readonly pauseFullscreenBtn?: HTMLButtonElement;
+  readonly pauseSubtitle?: HTMLElement;
 
   readonly settingsModal: HTMLElement;
   readonly settingsCloseBtn: HTMLButtonElement;
@@ -125,10 +135,17 @@ export interface UIScreenDomElements {
   readonly gfxEffectsSelect: HTMLSelectElement;
   readonly gfxFovSlider: HTMLInputElement;
   readonly gfxFovValue: HTMLElement;
+  readonly gfxShowPerfToggle?: HTMLInputElement;
   readonly gfxResetBtn: HTMLButtonElement;
 
   readonly ctrlInvertYToggle: HTMLInputElement;
   readonly ctrlToggleCrouchToggle?: HTMLInputElement;
+  readonly ctrlInputModeSelect?: HTMLSelectElement;
+  readonly ctrlTouchSensitivitySlider?: HTMLInputElement;
+  readonly ctrlTouchSensitivityValue?: HTMLElement;
+  readonly ctrlJoystickModeSelect?: HTMLSelectElement;
+  readonly ctrlSprintModeSelect?: HTMLSelectElement;
+  readonly ctrlResetTutorialsBtn?: HTMLButtonElement;
   readonly ctrlResetBtn: HTMLButtonElement;
 
   readonly a11yOpacitySlider: HTMLInputElement;
@@ -137,6 +154,7 @@ export interface UIScreenDomElements {
   readonly a11yReducedMotionToggle: HTMLInputElement;
   readonly a11yReducedShakeToggle: HTMLInputElement;
   readonly a11yReducedFlashToggle: HTMLInputElement;
+  readonly a11yHudModeSelect?: HTMLSelectElement;
   readonly a11yResetBtn: HTMLButtonElement;
 
   readonly journalModal: HTMLElement;
@@ -283,7 +301,23 @@ export class UIScreenController {
     this.dom.titleScreen.classList.add('hidden');
     this.dom.pauseScreen.classList.remove('hidden');
     this.setSessionStatus(this.hasActiveSession, this.hasCheckpoint);
+    if (this.dom.pauseFullscreenBtn) {
+      const supported =
+        typeof document !== 'undefined' && Boolean(document.fullscreenEnabled);
+      this.dom.pauseFullscreenBtn.classList.toggle('hidden', !supported);
+      if (supported) {
+        this.dom.pauseFullscreenBtn.textContent = document.fullscreenElement
+          ? 'EXIT FULLSCREEN'
+          : 'ENTER FULLSCREEN';
+      }
+    }
     this.focusSafe(this.dom.pauseResumeBtn);
+  }
+
+  public setPauseSubtitle(text: string): void {
+    if (this.dom.pauseSubtitle) {
+      this.dom.pauseSubtitle.textContent = text;
+    }
   }
 
   public showEndOverlay(kind: 'DEFEAT' | 'COMPLETE'): void {
@@ -448,10 +482,27 @@ export class UIScreenController {
     this.dom.gfxEffectsSelect.value = snap.graphics.effectsQuality;
     this.dom.gfxFovSlider.value = String(snap.graphics.fov);
     this.dom.gfxFovValue.textContent = `${snap.graphics.fov}°`;
+    if (this.dom.gfxShowPerfToggle) {
+      this.dom.gfxShowPerfToggle.checked = snap.graphics.showPerformanceStats ?? false;
+    }
 
     this.dom.ctrlInvertYToggle.checked = snap.controls.invertY;
     if (this.dom.ctrlToggleCrouchToggle) {
       this.dom.ctrlToggleCrouchToggle.checked = snap.controls.toggleCrouch;
+    }
+    if (this.dom.ctrlInputModeSelect) {
+      this.dom.ctrlInputModeSelect.value = snap.controls.inputModePreference ?? 'AUTO';
+    }
+    if (this.dom.ctrlTouchSensitivitySlider && this.dom.ctrlTouchSensitivityValue) {
+      const tSens = snap.controls.touchSensitivity ?? 1.0;
+      this.dom.ctrlTouchSensitivitySlider.value = String(tSens);
+      this.dom.ctrlTouchSensitivityValue.textContent = `${tSens.toFixed(2)}x`;
+    }
+    if (this.dom.ctrlJoystickModeSelect) {
+      this.dom.ctrlJoystickModeSelect.value = snap.controls.touchJoystickMode ?? 'FLOATING';
+    }
+    if (this.dom.ctrlSprintModeSelect) {
+      this.dom.ctrlSprintModeSelect.value = snap.controls.touchSprintMode ?? 'HOLD_BUTTON';
     }
 
     this.dom.a11yOpacitySlider.value = String(snap.accessibility.subtitleOpacity);
@@ -460,6 +511,9 @@ export class UIScreenController {
     this.dom.a11yReducedMotionToggle.checked = snap.accessibility.reducedMotion;
     this.dom.a11yReducedShakeToggle.checked = snap.accessibility.reducedCameraShake;
     this.dom.a11yReducedFlashToggle.checked = snap.accessibility.reducedScreenFlash;
+    if (this.dom.a11yHudModeSelect) {
+      this.dom.a11yHudModeSelect.value = snap.accessibility.hudMode ?? 'MINIMAL';
+    }
   }
 
   public selectSettingsTab(tab: SettingsTabId): void {
@@ -537,6 +591,26 @@ export class UIScreenController {
     this.dom.journalChapterBox.appendChild(h);
     this.dom.journalChapterBox.appendChild(obj);
     this.dom.journalChapterBox.appendChild(det);
+
+    if (data.causality) {
+      const box = document.createElement('div');
+      box.className = 'journal-causality-box';
+      const title = document.createElement('div');
+      title.className = 'journal-chapter-obj';
+      title.textContent = `CAUSALITY PROTOCOL // ${data.causality.circuitStatus}`;
+      const summary = document.createElement('p');
+      summary.className = 'journal-chapter-detail';
+      summary.textContent = `${data.causality.gridStatus} · ${data.causality.routeStatus}`;
+      box.appendChild(title);
+      box.appendChild(summary);
+      for (const step of data.causality.consequenceLog) {
+        const line = document.createElement('div');
+        line.className = 'journal-causality-step';
+        line.textContent = step;
+        box.appendChild(line);
+      }
+      this.dom.journalChapterBox.appendChild(box);
+    }
   }
 
   public dispose(): void {
@@ -626,6 +700,10 @@ export class UIScreenController {
       click();
       this.openHowToPlay(this.dom.pauseHowToPlayBtn);
     });
+    this.dom.pauseFullscreenBtn?.addEventListener('click', () => {
+      click();
+      this.callbacks.onToggleFullscreen?.();
+    });
     this.dom.pauseTitleBtn.addEventListener('click', () => {
       click();
       this.openConfirm(
@@ -684,6 +762,13 @@ export class UIScreenController {
         this.settings.updateGraphics({ fov: Number.parseInt(this.dom.gfxFovSlider.value, 10) }),
       );
     });
+    this.dom.gfxShowPerfToggle?.addEventListener('change', () => {
+      this.syncSettingsControls(
+        this.settings.updateGraphics({
+          showPerformanceStats: this.dom.gfxShowPerfToggle?.checked ?? false,
+        }),
+      );
+    });
     this.dom.gfxResetBtn.addEventListener('click', () => {
       click();
       this.syncSettingsControls(this.settings.resetCategory('GRAPHICS'));
@@ -701,6 +786,42 @@ export class UIScreenController {
           toggleCrouch: this.dom.ctrlToggleCrouchToggle?.checked ?? false,
         }),
       );
+    });
+    this.dom.ctrlInputModeSelect?.addEventListener('change', () => {
+      const val = this.dom.ctrlInputModeSelect?.value as InputModePreference | undefined;
+      if (val === 'AUTO' || val === 'DESKTOP' || val === 'TOUCH') {
+        this.syncSettingsControls(
+          this.settings.updateControls({ inputModePreference: val }),
+        );
+      }
+    });
+    this.dom.ctrlTouchSensitivitySlider?.addEventListener('input', () => {
+      const val = Number.parseFloat(this.dom.ctrlTouchSensitivitySlider?.value ?? '1');
+      if (Number.isFinite(val)) {
+        this.syncSettingsControls(
+          this.settings.updateControls({ touchSensitivity: val }),
+        );
+      }
+    });
+    this.dom.ctrlJoystickModeSelect?.addEventListener('change', () => {
+      const val = this.dom.ctrlJoystickModeSelect?.value as TouchJoystickMode | undefined;
+      if (val === 'FLOATING' || val === 'FIXED') {
+        this.syncSettingsControls(
+          this.settings.updateControls({ touchJoystickMode: val }),
+        );
+      }
+    });
+    this.dom.ctrlSprintModeSelect?.addEventListener('change', () => {
+      const val = this.dom.ctrlSprintModeSelect?.value as TouchSprintMode | undefined;
+      if (val === 'HOLD_BUTTON' || val === 'JOYSTICK_EDGE') {
+        this.syncSettingsControls(
+          this.settings.updateControls({ touchSprintMode: val }),
+        );
+      }
+    });
+    this.dom.ctrlResetTutorialsBtn?.addEventListener('click', () => {
+      click();
+      this.callbacks.onResetTutorials?.();
     });
     this.dom.ctrlResetBtn.addEventListener('click', () => {
       click();
@@ -742,6 +863,14 @@ export class UIScreenController {
           reducedScreenFlash: this.dom.a11yReducedFlashToggle.checked,
         }),
       );
+    });
+    this.dom.a11yHudModeSelect?.addEventListener('change', () => {
+      const val = this.dom.a11yHudModeSelect?.value as HudDisplayMode | undefined;
+      if (val === 'MINIMAL' || val === 'DETAILED' || val === 'IMMERSIVE') {
+        this.syncSettingsControls(
+          this.settings.updateAccessibility({ hudMode: val }),
+        );
+      }
     });
     this.dom.a11yResetBtn.addEventListener('click', () => {
       click();

@@ -12,13 +12,15 @@
 | **Brave Browser (macOS)** | Yes (`/Applications/Brave Browser.app`) | `UNTESTED` | `UNTESTED` | `UNTESTED` | `UNTESTED` | **`UNTESTED`** | Chromium-based; verify Brave Shields do not block local audio fetches or `localStorage`. |
 | **Firefox (Desktop)** | Not installed | `UNTESTED` | `UNTESTED` | `UNTESTED` | `UNTESTED` | **`UNTESTED`** | Target desktop browser; requires manual testing on machine with Firefox installed. |
 | **Microsoft Edge (Desktop / Windows)** | Not installed | `UNTESTED` | `UNTESTED` | `UNTESTED` | `UNTESTED` | **`UNTESTED`** | Target Chromium desktop browser on Windows. |
-| **Mobile iOS / Android Touch Browsers** | N/A | N/A | N/A | Unsupported | N/A | **`UNSUPPORTED`** | Honest desktop-browser-only requirement displayed on Title Screen (`#title-screen .mobile-notice`). |
+| **Mobile iOS Safari & Android Chrome (Phones / Tablets)** | N/A | `IMPLEMENTED / UNTESTED` | `IMPLEMENTED / UNTESTED` | Not required (Touch Mode) | `IMPLEMENTED / UNTESTED` | **`PENDING DEVICE QA`** | Full multi-touch virtual joystick, camera look drag, contextual `ACT`, expandable tray, Safari `interrupted` audio resume, `100dvh` & safe-area support implemented; real physical-device verification pending. |
+| **Hybrid Touchscreen Laptops** | N/A | `UNTESTED` | `UNTESTED` | Supported (Desktop) | `UNTESTED` | **`PENDING QA`** | `InputModeManager` (`AUTO`) switches seamlessly between keyboard/mouse and touch input; manual override available in Settings. |
 
 ## Code-Level Compatibility Safeguards Implemented
 - **Relative Asset Base Path (`base: './'`):** Ensures static assets, WASM chunks, and 123 audio MP3s resolve cleanly across root and nested paths.
-- **Explicit WebGL Fallback Error (`RenderSystem.ts`):** Catches missing WebGL context and displays clear guidance rather than an uncaught crash.
-- **Retina DPR Scaling Cap (`RenderSystem.ts`, `PerformanceConfig.ts`):** Caps WebGL backbuffer DPR (`LOW: 1.0x`, `MEDIUM/HIGH/AUTO: 1.5x`, `ULTRA: 1.75x`) to prevent excessive pixel fill load on high-DPI macOS Retina displays while leaving CSS HUD sharp.
-- **Tab Visibility Pause & Clock Reset (`GameEngine.ts`):** Handles `visibilitychange` pauses cleanly with `GameLoop.resetClock()` to prevent frame spikes upon tab reactivation.
-- **WebGL Context Loss Hooks (`RenderSystem.ts`):** Prevents default browser termination on `webglcontextlost`, pauses gameplay safely, and restores projection/shadows on `webglcontextrestored`.
-- **Gesture-Gated AudioContext (`AudioManager.ts`):** Defers `AudioContext` creation/resume until explicit user click gesture (`NEW GAME` / `CONTINUE` / `RESUME` / UI click), satisfying Chrome and Safari autoplay policies.
+- **Unified Desktop & Touch Input (`InputManager`, `InputModeManager`, `TouchInputController`):** Capability-based detection + `AUTO / DESKTOP / TOUCH` setting; touch mode runs without Pointer Lock while preserving Pointer Lock on desktop.
+- **Mobile Viewport & Safe Areas (`index.html`, `main.css`, `RenderSystem.ts`):** `viewport-fit=cover`, `100dvh`, `env(safe-area-inset-*)`, `visualViewport` resize + `orientationchange` aspect updates, and `touch-action: none` isolated to gameplay touch surfaces.
+- **Explicit WebGL Fallback Error (`RenderSystem.ts`):** Catches missing WebGL context and displays clear cross-platform guidance rather than an uncaught crash.
+- **Device-Aware DPR & Mobile Defaults (`RenderSystem.ts`, `PerformanceConfig.ts`):** Tighter DPR caps (`1.0x–1.5x`) and `AUTO` mobile defaults (`0.85x` scale, `512px` shadows) on primary touch devices; desktop presets (`1.0x–1.75x`) preserved.
+- **Tab Visibility / Orientation Pause & Clock Reset (`GameEngine.ts`, `InputManager.ts`):** Handles `visibilitychange`, `blur`, `pagehide`, `orientationchange`, `pointercancel`, and `lostpointercapture` cleanly to prevent stuck inputs or frame spikes.
+- **Safari & Mobile Web Audio Resilience (`AudioContextController.ts`, `AudioManager.ts`):** Defers `AudioContext` creation/resume until explicit user gesture, handles iOS Safari `'interrupted'` state, and suspends/resumes cleanly on `visibilitychange` / `pagehide` / `pageshow`.
 - **Safe `localStorage` Access (`UserSettingsManager.ts`, `AudioSettingsManager.ts`, `DifficultyManager.ts`):** Catches private-browsing / quota exceptions and malformed JSON cleanly.
