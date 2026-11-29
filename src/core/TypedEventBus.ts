@@ -710,6 +710,17 @@ export interface EngineEventMap {
   'narrative:endingCompleted': {
     skipped: boolean;
   };
+  'credits:started': {
+    source: 'CAMPAIGN_COMPLETION' | 'MAIN_MENU';
+    reducedMotion: boolean;
+  };
+  'credits:pauseChanged': {
+    paused: boolean;
+  };
+  'credits:completed': {
+    source: 'CAMPAIGN_COMPLETION' | 'MAIN_MENU';
+    skipped: boolean;
+  };
   'narrative:reset': {
     mode: 'full' | 'boss-checkpoint';
   };

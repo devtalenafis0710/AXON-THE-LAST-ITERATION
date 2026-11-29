@@ -49,6 +49,7 @@ Welcome to **AETHERION**. This spoiler-free guide explains everything you need t
 - **Checkpoints:** Campaign milestones and Guardian chambers automatically save runtime checkpoints. Restoring a campaign checkpoint restores full health and ensures at least `2` Recovery charges; Guardian checkpoints restore full health and `3 / 3` Recovery charges.
 - **Session-Only Continuation:** Returning to the Title Screen keeps your active run resumable via **CONTINUE (SESSION ONLY)** until you start a New Game or refresh/close the browser tab.
 - **Research Archives:** Approach archive terminals and press **`E`** to read and hear Dr. Mira Sen's logs. Revisit discovered entries anytime under `PAUSE → RESEARCH JOURNAL → ARCHIVES` (`PLAY LOG` / `STOP`). Unread story events remain spoiler-protected.
+- **Canonical Ending & Cinematic End Credits:** Completing the Central Core Overload plays the canonical narrative finale before smoothly fading to pure black and rolling the full cinematic end credits (`Pause`/`Resume`, `Skip Credits`, static paginated mode when `Reduced Motion` is enabled, and `Return to Main Menu`). You can also replay the cinematic credits anytime from the Title Screen via **CREDITS**.
 
 ---
 

@@ -55,6 +55,11 @@ import { WebAudioVoiceAdapter } from '../audio/WebAudioVoiceAdapter';
 import { ArchiveBeaconRenderer } from '../narrative/archives/ArchiveBeaconRenderer';
 import { ArchiveInteractionController } from '../narrative/archives/ArchiveInteractionController';
 import { ArchivePresentationController } from '../narrative/presentation/ArchivePresentationController';
+import {
+  CinematicCreditsController,
+  type CinematicCreditsDom,
+  type CreditsLaunchSource,
+} from '../narrative/presentation/CinematicCreditsController';
 import { EndingPresentationController } from '../narrative/presentation/EndingPresentationController';
 import { SubtitleController } from '../narrative/presentation/SubtitleController';
 import { NarrativeManager } from '../narrative/NarrativeManager';
@@ -253,6 +258,7 @@ export interface EngineUIDom {
   readonly uiScreenDom?: UIScreenDomElements;
   readonly mobileControlsDom?: MobileControlsDom;
   readonly touchEditorDom?: TouchLayoutEditorDom;
+  readonly cinematicCreditsDom?: CinematicCreditsDom;
   readonly hudBottomLeftLegend?: HTMLElement | null;
   readonly titleInputModeNote?: HTMLElement | null;
   readonly hudDifficultyBadge?: HTMLElement;
@@ -316,6 +322,7 @@ export class GameEngine {
   private subtitleController: SubtitleController | null = null;
   private archivePresentation: ArchivePresentationController | null = null;
   private endingPresentation: EndingPresentationController | null = null;
+  private cinematicCredits: CinematicCreditsController | null = null;
   private audioManager: AudioManager | null = null;
   private audioEventRouter: AudioEventRouter | null = null;
   private audioSettingsUI: AudioSettingsUIController | null = null;
@@ -790,6 +797,28 @@ export class GameEngine {
           },
         },
       );
+      if (this.dom.cinematicCreditsDom) {
+        this.cinematicCredits = new CinematicCreditsController(
+          this.eventBus,
+          this.dom.cinematicCreditsDom,
+          {
+            onPauseStateChanged: (paused) => {
+              this.musicManager?.setPaused(paused);
+            },
+            onCreditsCompleted: () => {
+              this.musicManager?.fadeOutEndingMusic(3.0);
+            },
+            onReturnToMainMenu: (source) => {
+              this.handleCinematicCreditsReturn(source);
+            },
+            onUiClickSound: () => {
+              void this.audioManager?.initialize().then(() => {
+                this.audioManager?.play('ui.button.activate');
+              });
+            },
+          },
+        );
+      }
       this.endingPresentation = new EndingPresentationController(
         this.eventBus,
         this.narrativeManager.getEndingBeats(),
@@ -808,6 +837,13 @@ export class GameEngine {
         undefined,
         () => {
           this.voiceAdapter?.stopCurrentVoice();
+        },
+        {
+          canAutoAdvanceToCredits: () =>
+            !(this.narrativeManager?.getDialogueManager().isPlaying() ?? false),
+          onCreditsRequested: () => {
+            this.launchCinematicCredits('CAMPAIGN_COMPLETION');
+          },
         },
       );
 
@@ -1122,6 +1158,17 @@ export class GameEngine {
       this.sceneManager.setVisibleRegions(this.regionRegistry.getVisibleRegionSet());
     }
     this.defeatedDuringBossId = null;
+    this.cinematicCredits?.stop(true);
+    this.cinematicCredits?.resetCampaignTrigger();
+    this.input.setGameplayActionsSuspended(false);
+    this.dom.hud.classList.remove('is-ending-fading');
+    this.dom.completeOverlay.classList.remove('is-fading-out');
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('cinematic-credits-active', 'is-ending-transition');
+    }
+    this.performanceMonitor.setOverlayEnabled(
+      this.cachedUserSettings.graphics.showPerformanceStats ?? false,
+    );
     this.endingPresentation?.reset();
     this.archivePresentation?.reset();
     this.subtitleController?.clear();
@@ -1344,6 +1391,8 @@ export class GameEngine {
     this.musicManager = null;
     this.audioEventRouter?.dispose();
     this.audioManager?.dispose();
+    this.cinematicCredits?.dispose();
+    this.cinematicCredits = null;
     this.endingPresentation?.dispose();
     this.archivePresentation?.dispose();
     this.subtitleController?.dispose();
@@ -2328,8 +2377,8 @@ export class GameEngine {
         visible: isPlaying,
         activeWeaponId: this.weaponController?.activeWeaponId ?? 'aether-p01',
       });
+      const pausedByHiddenTab = typeof document !== 'undefined' && document.hidden;
       if (this.stateMachine.state === 'COMPLETED') {
-        const pausedByHiddenTab = typeof document !== 'undefined' && document.hidden;
         if (!pausedByHiddenTab) {
           this.narrativeManager?.update(frameDelta);
           this.subtitleController?.update(frameDelta);
@@ -2337,6 +2386,16 @@ export class GameEngine {
           this.musicManager?.update(frameDelta);
         }
         this.endingPresentation?.update(frameDelta, pausedByHiddenTab);
+      } else if (this.cinematicCredits?.isActive && !pausedByHiddenTab) {
+        this.audioManager?.update(frameDelta);
+        this.musicManager?.update(frameDelta);
+      }
+      if (this.cinematicCredits?.isActive) {
+        this.cinematicCredits.update(frameDelta, pausedByHiddenTab);
+        if (this.cinematicCredits.getPhase() !== 'FADE_TO_BLACK') {
+          this.dom.completeOverlay.classList.add('hidden');
+          this.dom.hud.classList.add('hidden');
+        }
       }
     }
 
@@ -2837,6 +2896,11 @@ export class GameEngine {
     }
     switch (state) {
       case 'READY':
+        this.input.setGameplayActionsSuspended(false);
+        this.dom.hud.classList.remove('is-ending-fading');
+        if (typeof document !== 'undefined' && document.body) {
+          document.body.classList.remove('is-ending-transition');
+        }
         this.dom.hud.classList.add('hidden');
         this.dom.defeatOverlay.classList.add('hidden');
         this.dom.completeOverlay.classList.add('hidden');
@@ -2948,6 +3012,7 @@ export class GameEngine {
         this.weaponController?.aim.forceRelease(this.weaponController.activeWeaponId);
         this.sceneManager.setAimFovDelta(0);
         this.input.setTransientSensitivityMultiplier(1.0);
+        this.input.setGameplayActionsSuspended(true);
         if (this.dom.hudScopeOverlay) this.setHudFlag(this.dom.hudScopeOverlay, 'hidden', true);
         this.setHudFlag(this.dom.hudReticle, 'is-aiming', false);
         this.setHudFlag(this.dom.hudReticle, 'is-scoped', false);
@@ -2956,17 +3021,21 @@ export class GameEngine {
         this.anchorInteraction?.clearTarget();
         this.unrenderPowerStationManager?.cancelChannel('COMPLETED');
         this.input.clearState();
+        this.performanceMonitor.setOverlayEnabled(false);
         this.setHudFlag(this.dom.hudTarget, 'hidden', true);
         this.setHudFlag(this.dom.hudBoss, 'hidden', true);
         this.setHudFlag(this.dom.hudPrompt, 'hidden', true);
         this.dom.hudWarning.classList.add('hidden');
         this.setHudFlag(this.dom.hudChapterBanner, 'hidden', true);
         this.setHudFlag(this.dom.hudTutorial, 'hidden', true);
-        this.dom.hud.classList.add('hidden');
+        this.dom.hud.classList.add('is-ending-fading');
+        if (typeof document !== 'undefined' && document.body) {
+          document.body.classList.add('is-ending-transition');
+        }
         this.dom.overlay.classList.add('hidden');
         this.dom.defeatOverlay.classList.add('hidden');
         this.uiScreenController?.showEndOverlay('COMPLETE');
-        this.dom.completeOverlay.classList.remove('hidden');
+        this.dom.completeOverlay.classList.remove('hidden', 'is-fading-out');
         this.endingPresentation?.start();
         break;
       case 'BOOT':
@@ -3177,6 +3246,10 @@ export class GameEngine {
   };
 
   private readonly handleWindowKeyDown = (event: KeyboardEvent): void => {
+    if (this.cinematicCredits?.isActive) {
+      this.cinematicCredits.handleKeyDown(event);
+      return;
+    }
     if (event.code === 'F3') {
       event.preventDefault();
       this.togglePerformanceOverlay();
@@ -3289,6 +3362,13 @@ export class GameEngine {
           this.cachedUserSettings.controls.touchLayout ?? DEFAULT_TOUCH_LAYOUT_PROFILE,
         );
       },
+      onOpenCinematicCredits: () => {
+        if (this.cinematicCredits) {
+          this.launchCinematicCredits('MAIN_MENU');
+        } else {
+          this.uiScreenController?.openStandaloneCredits();
+        }
+      },
       onCaptureStateChanged: (capturing) => {
         this.input.setGameplayActionsSuspended(capturing);
       },
@@ -3376,6 +3456,7 @@ export class GameEngine {
     if (typeof document !== 'undefined' && document.body) {
       document.body.classList.toggle('input-mode-touch', isTouch);
     }
+    this.cinematicCredits?.setInputMode(mode);
     this.updateCampaignHud();
     this.updateCausalityHud();
   }
@@ -3397,6 +3478,9 @@ export class GameEngine {
     this.input.setTouchJoystickMode(snap.controls.touchJoystickMode ?? 'FLOATING');
     this.input.setTouchSprintMode(snap.controls.touchSprintMode ?? 'HOLD_BUTTON');
     this.input.setKeybindings(snap.controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS);
+    this.cinematicCredits?.setKeybindings(
+      snap.controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS,
+    );
     this.mobileControls?.applyTouchLayout(
       snap.controls.touchLayout ?? DEFAULT_TOUCH_LAYOUT_PROFILE,
     );
@@ -3425,6 +3509,7 @@ export class GameEngine {
     this.sceneManager.setReducedMotion(
       snap.accessibility.reducedMotion || snap.accessibility.reducedCameraShake,
     );
+    this.cinematicCredits?.setReducedMotion(snap.accessibility.reducedMotion);
     this.combatEffects.setReducedScreenFlash(snap.accessibility.reducedScreenFlash);
 
     const hudMode = snap.accessibility.hudMode ?? 'MINIMAL';
@@ -3435,6 +3520,75 @@ export class GameEngine {
       document.body.classList.toggle('hud-mode-detailed', hudMode === 'DETAILED');
       document.body.classList.toggle('hud-mode-immersive', hudMode === 'IMMERSIVE');
     }
+  }
+
+  private launchCinematicCredits(source: CreditsLaunchSource): void {
+    if (!this.cinematicCredits) return;
+    if (!this.cinematicCredits.start({ source })) {
+      return;
+    }
+
+    this.notifications.clearActiveAndQueue();
+    this.input.setGameplayActionsSuspended(true);
+    this.input.clearState();
+    this.input.exitPointerLock();
+    this.mobileControls?.setVisible(false);
+    this.subtitleController?.clear();
+    this.performanceMonitor.setOverlayEnabled(false);
+
+    this.dom.hud.classList.add('is-ending-fading');
+    this.dom.overlay.classList.add('hidden');
+    if (source === 'CAMPAIGN_COMPLETION') {
+      this.dom.completeOverlay.classList.add('is-fading-out');
+    } else {
+      this.uiScreenController?.closeSubModal(false);
+    }
+
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.add('cinematic-credits-active', 'is-ending-transition');
+    }
+
+    this.cinematicCredits.setReducedMotion(this.cachedUserSettings.accessibility.reducedMotion);
+    this.cinematicCredits.setKeybindings(this.input.getKeybindings());
+    this.cinematicCredits.setInputMode(this.input.modeManager.getResolvedMode());
+
+    if (source === 'MAIN_MENU') {
+      void this.audioManager?.initialize().then(() => {
+        this.musicManager?.startCreditsCue('main_menu_credits');
+        void this.audioManager?.resume();
+      });
+    }
+  }
+
+  private handleCinematicCreditsReturn(source: CreditsLaunchSource): void {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('cinematic-credits-active', 'is-ending-transition');
+    }
+    this.dom.hud.classList.remove('is-ending-fading');
+    this.dom.completeOverlay.classList.remove('is-fading-out');
+    this.performanceMonitor.setOverlayEnabled(
+      this.cachedUserSettings.graphics.showPerformanceStats ?? false,
+    );
+
+    if (source === 'CAMPAIGN_COMPLETION') {
+      this.resetSession();
+      if (this.stateMachine.canTransition('READY')) {
+        this.stateMachine.transition('READY');
+      } else {
+        this.updateUIForState('READY');
+      }
+      return;
+    }
+
+    this.musicManager?.resetFull();
+    const activeReg = this.regionRegistry?.getActiveRegionId();
+    if (activeReg) {
+      this.musicManager?.stateController.setRegion(activeReg);
+    }
+    this.musicManager?.setPaused(this.stateMachine.state === 'READY');
+    this.input.setGameplayActionsSuspended(false);
+    this.dom.overlay.classList.remove('hidden');
+    this.uiScreenController?.showTitleScreen();
   }
 
   private hasAnyCheckpoint(): boolean {

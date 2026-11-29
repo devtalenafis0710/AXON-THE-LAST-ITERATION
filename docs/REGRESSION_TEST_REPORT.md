@@ -6,8 +6,8 @@
 ---
 
 ## 1. Automated Test Summary
-- **Test Files:** **`57 / 57` passed** (`0` failed, `0` skipped)
-- **Total Tests:** **`162 / 162` passed**
+- **Test Files:** **`58 / 58` passed** (`0` failed, `0` skipped)
+- **Total Tests:** **`166 / 166` passed**
 - **TypeScript Strict Check:** **`0` errors** (`strict`, `exactOptionalPropertyTypes: true`)
 
 ## 2. Coverage Matrix Across Core & Competition Systems
@@ -29,6 +29,7 @@
 | **Cross-Platform Input, Mobile Touch & Minimalist HUD** | `Phase24CrossPlatformUX.test.ts` (capability detection & hybrid switching, multi-touch joystick/look/actions, UNRENDER touch parity, `MobileControlsOverlay`, `NotificationController` priority/dedup, `PromptFormatter`, settings migration & mobile defaults) | 7 | **PASS** |
 | **Objective Navigation, Signage & Ch01 Calibration** | `Phase25ObjectiveNavigationAndCh01.test.ts` (Ch01 calibration unit visibility/culling/Rapier walkability/raycast 0/3→3/3 progression, all-5-chapter `ObjectiveNavigationController` routing/bearing/hide states, locked gate prerequisite feedback & checkpoint recovery) | 2 | **PASS** |
 | **Control Customization & Compact Dialogue UI (`Phase 26`)** | `Phase26ControlCustomizationAndDialogue.test.ts` (Desktop key+mouse rebinding, conflict swap/unbind, reserved shortcuts, `InputManager` capture suspension, `PromptFormatter` dynamic tokens, `TouchLayoutConfig` & `TouchLayoutEditor` portrait/landscape/handedness/bounds/`>=44px`, legacy settings migration & `SubtitleController` compact non-truncating wraps) | 5 | **PASS** |
+| **Cinematic End Credits (`Phase 27`)** | `Phase27CinematicCredits.test.ts` (Canonical ending/dialogue wait -> exact-once campaign trigger, Main Menu replay, 60–90s film sequence & equal-prominence Final Developer Reveal, Pause/Resume/Skip/configured keybindings, `Reduced Motion` pagination, `MusicManager` crossfade/pause/fadeout/reset, mobile portrait compatibility) | 4 | **PASS** |
 
 *Note:* `Phase22DominoCausalityProtocol.test.ts` executes Rapier physics collisions, UNRENDER repair, wall LOS terminal occlusion, shuttle-arrival synchronization, Outcomes A & B, maintenance traversal, checkpoint reset/restore, and full Prologue → Core Overload progression across **3 Vitest test blocks** implementing all **Tests A–K** checks. Live interactive desktop GPU/Chrome playtesting remains separate and pending in [MANUAL_PLAYTEST_GUIDE.md](./MANUAL_PLAYTEST_GUIDE.md).
 

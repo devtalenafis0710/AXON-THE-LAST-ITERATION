@@ -315,6 +315,25 @@ export class MusicManager {
     this.reconcile('boss_checkpoint');
   }
 
+  /** Start or crossfade cleanly into the original CREDITS theme (`end_every_escape` credits loop). */
+  public startCreditsCue(reason = 'credits_started'): void {
+    if (this.disposed) return;
+    this.paused = false;
+    this.stateController.startCredits();
+    this.reconcile(reason);
+  }
+
+  /** Gently fade out ending/credits music (e.g., on Closing Thank You screen or Skip) without mutating user settings. */
+  public fadeOutEndingMusic(durationSeconds = 2.6): void {
+    if (this.disposed) return;
+    if (this.lastResolvedState !== 'ENDING' && this.lastResolvedState !== 'CREDITS') {
+      return;
+    }
+    this.transitionToken += 1;
+    this.stopStingers();
+    this.fadeOutActiveCue(Math.max(0.4, durationSeconds));
+  }
+
   public resetFull(): void {
     this.transitionToken += 1;
     this.paused = false;

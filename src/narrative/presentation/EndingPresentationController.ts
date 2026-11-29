@@ -33,7 +33,10 @@ export class EndingPresentationController {
   private phase: EndingPhase = 'INACTIVE';
   private currentBeatIndex = 0;
   private beatElapsedSeconds = 0;
+  private creditsRequestedForCurrentEnding = false;
   private readonly onCancelEndingVoice: (() => void) | undefined;
+  private readonly canAutoAdvanceToCredits: (() => boolean) | undefined;
+  private readonly onCreditsRequested: ((skipped: boolean) => void) | undefined;
 
   private readonly handleNextClick = (): void => {
     if (this.phase === 'BEATS') {
@@ -60,12 +63,18 @@ export class EndingPresentationController {
     dom: EndingDomElements,
     credits: readonly CreditsEntry[] = CANONICAL_CREDITS_SECTIONS,
     onCancelEndingVoice?: () => void,
+    options?: {
+      readonly canAutoAdvanceToCredits?: () => boolean;
+      readonly onCreditsRequested?: (skipped: boolean) => void;
+    },
   ) {
     this.eventBus = eventBus;
     this.beats = beats;
     this.dom = dom;
     this.credits = credits;
     this.onCancelEndingVoice = onCancelEndingVoice;
+    this.canAutoAdvanceToCredits = options?.canAutoAdvanceToCredits;
+    this.onCreditsRequested = options?.onCreditsRequested;
 
     this.dom.nextButton.addEventListener('click', this.handleNextClick);
     this.dom.skipButton.addEventListener('click', this.handleSkipClick);
@@ -86,6 +95,7 @@ export class EndingPresentationController {
     this.phase = 'BEATS';
     this.currentBeatIndex = 0;
     this.beatElapsedSeconds = 0;
+    this.creditsRequestedForCurrentEnding = false;
 
     this.dom.creditsStage.classList.add('hidden');
     this.dom.storyStage.classList.remove('hidden');
@@ -131,11 +141,18 @@ export class EndingPresentationController {
 
     const beat = this.beats[this.currentBeatIndex];
     if (!beat) {
+      if (this.canAutoAdvanceToCredits && !this.canAutoAdvanceToCredits()) {
+        return;
+      }
       this.enterCredits(false);
       return;
     }
 
     if (this.beatElapsedSeconds >= beat.durationSeconds) {
+      const isLastBeat = this.currentBeatIndex + 1 >= this.beats.length;
+      if (isLastBeat && this.canAutoAdvanceToCredits && !this.canAutoAdvanceToCredits()) {
+        return;
+      }
       this.advanceBeat();
     }
   }
@@ -144,6 +161,7 @@ export class EndingPresentationController {
     this.phase = 'INACTIVE';
     this.currentBeatIndex = 0;
     this.beatElapsedSeconds = 0;
+    this.creditsRequestedForCurrentEnding = false;
     this.dom.storyStage.classList.remove('hidden');
     this.dom.creditsStage.classList.add('hidden');
     this.dom.replayButton.classList.add('hidden');
@@ -174,6 +192,10 @@ export class EndingPresentationController {
   }
 
   private enterCredits(skipped: boolean): void {
+    if (this.creditsRequestedForCurrentEnding) {
+      return;
+    }
+    this.creditsRequestedForCurrentEnding = true;
     this.phase = 'CREDITS';
     this.dom.storyStage.classList.add('hidden');
     this.dom.creditsStage.classList.remove('hidden');
@@ -182,6 +204,7 @@ export class EndingPresentationController {
     this.dom.replayButton.classList.remove('hidden');
     this.eventBus.emit('audio:cue', { cue: 'narrative:credits_started' });
     this.eventBus.emit('narrative:endingCompleted', { skipped });
+    this.onCreditsRequested?.(skipped);
   }
 
   private buildCreditsDom(): void {

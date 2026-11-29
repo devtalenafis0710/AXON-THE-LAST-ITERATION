@@ -875,6 +875,54 @@
       </div>
       <div id="subtitle-text" class="subtitle-text"></div>
     </div>
+
+    <!-- HOLLYWOOD-INSPIRED CINEMATIC END CREDITS OVERLAY -->
+    <div id="cinematic-credits-overlay" class="cinematic-credits-overlay hidden" role="dialog" aria-modal="true"
+      aria-label="End Credits">
+      <div id="cinematic-credits-curtain" class="cinematic-credits-curtain"></div>
+
+      <div id="cinematic-credits-title-stage" class="cinematic-credits-stage cinematic-title-stage hidden">
+        <h1 id="cinematic-title-main" class="cinematic-title-main">AXON</h1>
+        <p id="cinematic-title-sub" class="cinematic-title-sub">THE LAST ITERATION</p>
+        <p id="cinematic-title-tagline" class="cinematic-title-tagline">Every escape has happened before.</p>
+      </div>
+
+      <div id="cinematic-scroll-viewport" class="cinematic-scroll-viewport hidden">
+        <div id="cinematic-scroll-track" class="cinematic-scroll-track"></div>
+      </div>
+
+      <div id="cinematic-paginated-stage" class="cinematic-credits-stage cinematic-paginated-stage hidden">
+        <h2 id="cinematic-paginated-heading" class="cinematic-section-heading">A GAME BY</h2>
+        <div id="cinematic-paginated-items" class="cinematic-paginated-items"></div>
+        <p id="cinematic-paginated-progress" class="cinematic-paginated-progress">1 / 7</p>
+      </div>
+
+      <div id="cinematic-dev-stage" class="cinematic-credits-stage cinematic-dev-stage hidden">
+        <p id="cinematic-dev-heading" class="cinematic-dev-heading">DEVELOPED BY</p>
+        <div class="cinematic-dev-names">
+          <div id="cinematic-dev-name-primary" class="cinematic-dev-name">Nafis Devtale</div>
+          <div id="cinematic-dev-name-secondary" class="cinematic-dev-name">Keshiraj Dhamanse</div>
+        </div>
+      </div>
+
+      <div id="cinematic-closing-stage" class="cinematic-credits-stage cinematic-closing-stage hidden">
+        <h2 id="cinematic-closing-heading" class="cinematic-closing-heading">THANK YOU FOR PLAYING</h2>
+        <p id="cinematic-closing-subheading" class="cinematic-closing-subheading">Reality remembers what you change.</p>
+        <button id="cinematic-return-menu-btn" type="button" class="cinematic-menu-btn">RETURN TO MAIN MENU</button>
+      </div>
+
+      <div id="cinematic-paused-badge" class="cinematic-paused-badge hidden" aria-live="polite">PAUSED</div>
+
+      <div id="cinematic-controls-bar" class="cinematic-controls-bar hidden">
+        <span id="cinematic-key-hint" class="cinematic-key-hint"></span>
+        <div class="cinematic-controls-actions">
+          <button id="cinematic-prev-btn" type="button" class="cinematic-control-btn hidden">PREV</button>
+          <button id="cinematic-pause-btn" type="button" class="cinematic-control-btn">PAUSE</button>
+          <button id="cinematic-next-btn" type="button" class="cinematic-control-btn hidden">NEXT</button>
+          <button id="cinematic-skip-btn" type="button" class="cinematic-control-btn">SKIP CREDITS</button>
+        </div>
+      </div>
+    </div>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>

@@ -1,5 +1,6 @@
 import './styles/main.css';
 import { GameEngine, type EngineUIDom } from './core/GameEngine';
+import type { CinematicCreditsDom } from './narrative/presentation/CinematicCreditsController';
 import type { MobileControlsDom } from './ui/mobile/MobileControlsOverlay';
 import type { TouchLayoutEditorDom } from './ui/mobile/TouchLayoutEditor';
 import type { UIScreenDomElements } from './ui/UIScreenController';
@@ -188,6 +189,39 @@ const touchEditorDom: TouchLayoutEditorDom | undefined = touchEditorModal
     }
   : undefined;
 
+const cinematicCreditsOverlay = document.getElementById('cinematic-credits-overlay');
+const cinematicCreditsDom: CinematicCreditsDom | undefined = cinematicCreditsOverlay
+  ? {
+      overlay: cinematicCreditsOverlay,
+      curtain: queryRequiredElement<HTMLElement>('cinematic-credits-curtain'),
+      titleStage: queryRequiredElement<HTMLElement>('cinematic-credits-title-stage'),
+      titleMain: queryRequiredElement<HTMLElement>('cinematic-title-main'),
+      titleSub: queryRequiredElement<HTMLElement>('cinematic-title-sub'),
+      titleTagline: queryRequiredElement<HTMLElement>('cinematic-title-tagline'),
+      scrollViewport: queryRequiredElement<HTMLElement>('cinematic-scroll-viewport'),
+      scrollTrack: queryRequiredElement<HTMLElement>('cinematic-scroll-track'),
+      paginatedStage: queryRequiredElement<HTMLElement>('cinematic-paginated-stage'),
+      paginatedHeading: queryRequiredElement<HTMLElement>('cinematic-paginated-heading'),
+      paginatedItems: queryRequiredElement<HTMLElement>('cinematic-paginated-items'),
+      paginatedProgress: queryRequiredElement<HTMLElement>('cinematic-paginated-progress'),
+      devStage: queryRequiredElement<HTMLElement>('cinematic-dev-stage'),
+      devHeading: queryRequiredElement<HTMLElement>('cinematic-dev-heading'),
+      devNamePrimary: queryRequiredElement<HTMLElement>('cinematic-dev-name-primary'),
+      devNameSecondary: queryRequiredElement<HTMLElement>('cinematic-dev-name-secondary'),
+      closingStage: queryRequiredElement<HTMLElement>('cinematic-closing-stage'),
+      closingHeading: queryRequiredElement<HTMLElement>('cinematic-closing-heading'),
+      closingSubheading: queryRequiredElement<HTMLElement>('cinematic-closing-subheading'),
+      returnMenuBtn: queryRequiredElement<HTMLButtonElement>('cinematic-return-menu-btn'),
+      controlsBar: queryRequiredElement<HTMLElement>('cinematic-controls-bar'),
+      pauseBtn: queryRequiredElement<HTMLButtonElement>('cinematic-pause-btn'),
+      skipBtn: queryRequiredElement<HTMLButtonElement>('cinematic-skip-btn'),
+      prevPageBtn: queryRequiredElement<HTMLButtonElement>('cinematic-prev-btn'),
+      nextPageBtn: queryRequiredElement<HTMLButtonElement>('cinematic-next-btn'),
+      pausedBadge: queryRequiredElement<HTMLElement>('cinematic-paused-badge'),
+      keyHint: queryRequiredElement<HTMLElement>('cinematic-key-hint'),
+    }
+  : undefined;
+
 const dom: EngineUIDom = {
   canvas: queryRequiredElement<HTMLCanvasElement>('game-canvas'),
   hud: queryRequiredElement<HTMLElement>('hud'),
@@ -314,6 +348,7 @@ const dom: EngineUIDom = {
   uiScreenDom,
   mobileControlsDom,
   ...(touchEditorDom ? { touchEditorDom } : {}),
+  ...(cinematicCreditsDom ? { cinematicCreditsDom } : {}),
   hudBottomLeftLegend: document.getElementById('hud-bottom-left-legend'),
   titleInputModeNote: document.getElementById('title-input-mode-note'),
   hudDifficultyBadge: queryRequiredElement<HTMLElement>('hud-difficulty-badge'),

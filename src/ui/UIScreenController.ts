@@ -105,6 +105,7 @@ export interface UIScreenCallbacks {
   readonly onResetTutorials?: () => void;
   readonly onToggleFullscreen?: () => void;
   readonly onOpenTouchEditor?: () => void;
+  readonly onOpenCinematicCredits?: () => void;
   readonly onCaptureStateChanged?: (capturing: boolean) => void;
   readonly getJournalContext: () => JournalContextData;
   readonly onUiClickSound?: () => void;
@@ -957,7 +958,11 @@ export class UIScreenController {
     });
     this.dom.titleCreditsBtn.addEventListener('click', () => {
       click();
-      this.openStandaloneCredits(this.dom.titleCreditsBtn);
+      if (this.callbacks.onOpenCinematicCredits) {
+        this.callbacks.onOpenCinematicCredits();
+      } else {
+        this.openStandaloneCredits(this.dom.titleCreditsBtn);
+      }
     });
     this.dom.titleDifficultySelect?.addEventListener('change', () => {
       const val = this.dom.titleDifficultySelect?.value;

@@ -11,7 +11,7 @@ All accessibility preferences are managed by `UserSettingsManager` and persisted
 | Subtitle Size | `STANDARD` | Switches between `STANDARD` and `LARGE` typography |
 | Subtitle Backdrop Opacity | `72%` (`0.45`–`0.98`) | Sets `--subtitle-bg-opacity` CSS variable on `#subtitle-panel` |
 | High-Contrast UI & Borders | `false` | Applies `body.a11y-high-contrast` for high-opacity panels, brighter cyan borders, and pure-white body contrast |
-| Reduced Motion | `false` | Applies `body.a11y-reduced-motion`, suppresses rapid Reality/Dash FOV pulses in `SceneManager`, and attenuates animated facility drift and viewmodel bob/sway |
+| Reduced Motion | `false` | Applies `body.a11y-reduced-motion`, suppresses rapid Reality/Dash FOV pulses in `SceneManager`, attenuates animated facility drift and viewmodel bob/sway, and switches Cinematic End Credits to a static paginated reader (`PREV`/`NEXT`) |
 | Reduced Camera Shake | `false` | Suppresses dash/transition camera FOV impulses |
 | Reduced Screen Flash | `false` | Applies `body.a11y-reduced-flash` and attenuates peak combat beam/burst/ring flash opacity in `CombatEffectsManager` |
 | Desktop Key & Mouse Bindings | Standard defaults | Customizable Primary/Secondary keyboard & mouse bindings (`SETTINGS → CONTROLS`), conflict protection, and full reset |
