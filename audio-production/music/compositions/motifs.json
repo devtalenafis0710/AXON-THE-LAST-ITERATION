@@ -1,0 +1,115 @@
+{
+  "AETHERION": {
+    "name": "AETHERION Motif",
+    "key": "D Dorian / D Minor -> D Major (Ending)",
+    "midi": [
+      62,
+      69,
+      65,
+      64,
+      60
+    ],
+    "resolvedMidi": [
+      62,
+      69,
+      66,
+      69,
+      74
+    ],
+    "rhythmBeats": [
+      1.5,
+      1.5,
+      1.0,
+      1.5,
+      2.5
+    ],
+    "description": "Suspended 5th-to-minor-3rd architectural figure representing the AETHERION simulation."
+  },
+  "EVE": {
+    "name": "EVE Motif",
+    "key": "D Dorian -> D Major",
+    "earlyMidi": [
+      65,
+      67,
+      69,
+      64
+    ],
+    "developedMidi": [
+      65,
+      67,
+      69,
+      72,
+      70,
+      69
+    ],
+    "resolvedMidi": [
+      66,
+      67,
+      69,
+      74,
+      76,
+      78,
+      74
+    ],
+    "rhythmBeats": [
+      1.0,
+      0.5,
+      1.5,
+      1.0
+    ],
+    "description": "Ascending restrained motif evolving from clinical curiosity to human agency."
+  },
+  "GUARDIAN_FAMILY": {
+    "name": "Guardian Motif Family",
+    "sharedIntervals": [
+      0,
+      7,
+      6,
+      3
+    ],
+    "sentinelMidi": [
+      54,
+      61,
+      60,
+      57
+    ],
+    "masonMidi": [
+      36,
+      43,
+      42,
+      39
+    ],
+    "paradoxMidi": [
+      64,
+      71,
+      70,
+      67
+    ],
+    "description": "Shared structural 4-note cell transformed across Access, Form, and Continuity."
+  },
+  "AXON": {
+    "name": "AXON Motif",
+    "key": "D Minor (Unified 116 BPM across Phases 1-4)",
+    "midi": [
+      50,
+      57,
+      58,
+      57,
+      55,
+      53,
+      52,
+      50
+    ],
+    "rhythmBeats": [
+      1.0,
+      0.5,
+      0.5,
+      1.0,
+      0.5,
+      0.5,
+      1.0,
+      3.0
+    ],
+    "description": "Ordered, deliberate descending-fifth authority figure evolving across all four final phases."
+  }
+}

@@ -1,0 +1,211 @@
+[
+  {
+    "cueId": "exp_wake_up",
+    "number": "01",
+    "title": "WAKE UP",
+    "category": "exploration",
+    "bpm": 78,
+    "bars": 16,
+    "loop": true,
+    "compositionRevision": "comp_dbffbfed",
+    "stemCount": 2
+  },
+  {
+    "cueId": "exp_initialization",
+    "number": "02",
+    "title": "INITIALIZATION",
+    "category": "exploration",
+    "bpm": 104,
+    "bars": 24,
+    "loop": true,
+    "compositionRevision": "comp_cd0ec401",
+    "stemCount": 3
+  },
+  {
+    "cueId": "boss_sentinel",
+    "number": "03",
+    "title": "ACCESS DENIED",
+    "category": "guardians",
+    "bpm": 124,
+    "bars": 24,
+    "loop": true,
+    "compositionRevision": "comp_aaa23603",
+    "stemCount": 3
+  },
+  {
+    "cueId": "exp_reconstruction",
+    "number": "04",
+    "title": "RECONSTRUCTION",
+    "category": "exploration",
+    "bpm": 92,
+    "bars": 20,
+    "loop": true,
+    "compositionRevision": "comp_ea3be121",
+    "stemCount": 3
+  },
+  {
+    "cueId": "boss_mason",
+    "number": "05",
+    "title": "GUARDIAN OF FORM",
+    "category": "guardians",
+    "bpm": 96,
+    "bars": 20,
+    "loop": true,
+    "compositionRevision": "comp_b02470ac",
+    "stemCount": 3
+  },
+  {
+    "cueId": "exp_the_collapse",
+    "number": "06",
+    "title": "THE COLLAPSE",
+    "category": "exploration",
+    "bpm": 100,
+    "bars": 20,
+    "loop": true,
+    "compositionRevision": "comp_386f10da",
+    "stemCount": 3
+  },
+  {
+    "cueId": "boss_paradox",
+    "number": "07",
+    "title": "CONTINUITY FAILURE",
+    "category": "guardians",
+    "bpm": 112,
+    "bars": 24,
+    "loop": true,
+    "compositionRevision": "comp_d1a6bfd8",
+    "stemCount": 3
+  },
+  {
+    "cueId": "exp_the_core",
+    "number": "08",
+    "title": "THE CORE",
+    "category": "exploration",
+    "bpm": 88,
+    "bars": 20,
+    "loop": true,
+    "compositionRevision": "comp_7c93b598",
+    "stemCount": 3
+  },
+  {
+    "cueId": "axon_creator",
+    "number": "09",
+    "title": "THE CREATOR",
+    "category": "axon",
+    "bpm": 116,
+    "bars": 20,
+    "loop": true,
+    "compositionRevision": "comp_a7519917",
+    "stemCount": 2
+  },
+  {
+    "cueId": "axon_architect",
+    "number": "10",
+    "title": "THE ARCHITECT",
+    "category": "axon",
+    "bpm": 116,
+    "bars": 20,
+    "loop": true,
+    "compositionRevision": "comp_7dcac2f3",
+    "stemCount": 2
+  },
+  {
+    "cueId": "axon_unrendered",
+    "number": "11",
+    "title": "THE UNRENDERED",
+    "category": "axon",
+    "bpm": 116,
+    "bars": 20,
+    "loop": true,
+    "compositionRevision": "comp_ac45be4b",
+    "stemCount": 2
+  },
+  {
+    "cueId": "axon_last_iteration",
+    "number": "12",
+    "title": "THE LAST ITERATION",
+    "category": "axon",
+    "bpm": 116,
+    "bars": 24,
+    "loop": true,
+    "compositionRevision": "comp_e76bd2ae",
+    "stemCount": 3
+  },
+  {
+    "cueId": "end_every_escape",
+    "number": "13",
+    "title": "EVERY ESCAPE HAS HAPPENED BEFORE",
+    "category": "ending",
+    "bpm": 76,
+    "bars": 20,
+    "loop": false,
+    "compositionRevision": "comp_120babba",
+    "stemCount": 2
+  },
+  {
+    "cueId": "stinger_guardian_intro",
+    "number": "ST",
+    "title": "Guardian Introduction Stinger",
+    "category": "transitions",
+    "bpm": 120,
+    "bars": 2,
+    "loop": false,
+    "compositionRevision": "comp_73a9f1fa",
+    "stemCount": 1
+  },
+  {
+    "cueId": "stinger_guardian_defeat",
+    "number": "ST",
+    "title": "Guardian Defeat Resolution Stinger",
+    "category": "transitions",
+    "bpm": 100,
+    "bars": 2,
+    "loop": false,
+    "compositionRevision": "comp_f432a003",
+    "stemCount": 1
+  },
+  {
+    "cueId": "stinger_core_acquired",
+    "number": "ST",
+    "title": "Guardian Core Acquisition Stinger",
+    "category": "transitions",
+    "bpm": 108,
+    "bars": 2,
+    "loop": false,
+    "compositionRevision": "comp_9cf8b9fc",
+    "stemCount": 1
+  },
+  {
+    "cueId": "stinger_axon_phase",
+    "number": "ST",
+    "title": "AXON Phase Transition Stinger",
+    "category": "transitions",
+    "bpm": 116,
+    "bars": 2,
+    "loop": false,
+    "compositionRevision": "comp_f4fc6834",
+    "stemCount": 1
+  },
+  {
+    "cueId": "stinger_core_sync",
+    "number": "ST",
+    "title": "Tri-Core Synchronization Stinger",
+    "category": "transitions",
+    "bpm": 116,
+    "bars": 2,
+    "loop": false,
+    "compositionRevision": "comp_39d6dbb5",
+    "stemCount": 1
+  },
+  {
+    "cueId": "stinger_overload_resolution",
+    "number": "ST",
+    "title": "Core Overload Resolution Stinger",
+    "category": "transitions",
+    "bpm": 96,
+    "bars": 2,
+    "loop": false,
+    "compositionRevision": "comp_2d31ba4d",
+    "stemCount": 1
+  }
+]
