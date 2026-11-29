@@ -8,6 +8,7 @@ export interface DiagnosticMaterialPalette {
   readonly wireframeCyan: THREE.MeshBasicMaterial;
   readonly outlineCyan: THREE.LineBasicMaterial;
   readonly outlineBlue: THREE.LineBasicMaterial;
+  readonly outlineViolet: THREE.LineBasicMaterial;
   readonly hiddenStructureFill: THREE.MeshStandardMaterial;
   readonly inactivePlatformFill: THREE.MeshStandardMaterial;
   readonly inactivePlatformOutline: THREE.LineBasicMaterial;
@@ -70,6 +71,12 @@ export function createDiagnosticMaterials(): DiagnosticMaterialPalette {
     color: 0x2a86ff,
     transparent: true,
     opacity: 0.65,
+  });
+
+  const outlineViolet = new THREE.LineBasicMaterial({
+    color: 0xb455ff,
+    transparent: true,
+    opacity: 0.85,
   });
 
   const hiddenStructureFill = new THREE.MeshStandardMaterial({
@@ -179,6 +186,7 @@ export function createDiagnosticMaterials(): DiagnosticMaterialPalette {
     wireframeCyan,
     outlineCyan,
     outlineBlue,
+    outlineViolet,
     hiddenStructureFill,
     inactivePlatformFill,
     inactivePlatformOutline,
@@ -201,6 +209,7 @@ export function createDiagnosticMaterials(): DiagnosticMaterialPalette {
     wireframeCyan,
     outlineCyan,
     outlineBlue,
+    outlineViolet,
     hiddenStructureFill,
     inactivePlatformFill,
     inactivePlatformOutline,

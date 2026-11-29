@@ -1,7 +1,12 @@
 import * as THREE from 'three';
 import type { AnchorLifecycleState } from '../../anchors/AnchorTypes';
 import type { RealityRenderRegistry } from '../../reality/RealityRenderRegistry';
-import type { GreyboxLabLayout, LabBoxDefinition, LabMaterialTag } from '../../world/GreyboxLabLayout';
+import type {
+  AnchorMarkerDefinition,
+  GreyboxLabLayout,
+  LabBoxDefinition,
+  LabMaterialTag,
+} from '../../world/GreyboxLabLayout';
 import type { DiagnosticMaterialPalette } from './DiagnosticMaterials';
 import type { FacilityMaterialPalette } from './FacilityMaterials';
 
@@ -589,7 +594,10 @@ export class ModularFacilityKit {
    * - Unlockable restricted pathway containment gate + goal zone pad
    * - Interactive Amber Geometry Anchors with outer/inner rings and conduit traces
    */
-  buildRealityDemonstrationArea(layout: GreyboxLabLayout): DemoVisualHandles {
+  buildRealityDemonstrationArea(
+    layout: GreyboxLabLayout,
+    extraAnchorMarkers: readonly AnchorMarkerDefinition[] = [],
+  ): DemoVisualHandles {
     const group = new THREE.Group();
     group.name = 'aetherion-reality-demo-zone';
 
@@ -727,12 +735,43 @@ export class ModularFacilityKit {
       }
     }
 
+    if (layout.kinematicBoxes) {
+      for (const kbox of layout.kinematicBoxes) {
+        const geo = this.tracker.trackGeometry(new THREE.BoxGeometry(kbox.size.x, kbox.size.y, kbox.size.z));
+        const edgesGeo = this.tracker.trackGeometry(new THREE.EdgesGeometry(geo, 15));
+        const mesh = new THREE.Mesh(geo, this.palette.paintedMetal);
+        mesh.name = kbox.id;
+        mesh.position.set(kbox.center.x, kbox.center.y, kbox.center.z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+
+        const trimGeo = this.tracker.trackGeometry(
+          new THREE.BoxGeometry(kbox.size.x + 0.04, 0.08, kbox.size.z + 0.04),
+        );
+        const trimMesh = new THREE.Mesh(trimGeo, this.palette.emissiveAmber);
+        mesh.add(trimMesh);
+
+        const outline = new THREE.LineSegments(edgesGeo, this.diagnosticPalette.outlineCyan);
+        mesh.add(outline);
+
+        group.add(mesh);
+        objectsById.set(kbox.id, mesh);
+        this.registry.register({
+          id: kbox.id,
+          object: mesh,
+          visibility: 'BOTH',
+          diagnosticMaterial: this.diagnosticPalette.darkPlatform,
+          diagnosticOutline: outline,
+        });
+      }
+    }
+
     // Geometry Anchor visual nodes (Amber core + dual rotating rings + conduit links)
     const coreGeo = this.tracker.trackGeometry(new THREE.OctahedronGeometry(0.28, 0));
     const outerRingGeo = this.tracker.trackGeometry(new THREE.EdgesGeometry(new THREE.TorusGeometry(0.46, 0.03, 6, 20)));
     const innerRingGeo = this.tracker.trackGeometry(new THREE.EdgesGeometry(new THREE.TorusGeometry(0.36, 0.02, 6, 16)));
 
-    for (const marker of layout.anchorMarkers) {
+    for (const marker of [...layout.anchorMarkers, ...extraAnchorMarkers]) {
       const anchorGroup = new THREE.Group();
       anchorGroup.name = marker.id;
       anchorGroup.position.set(marker.position.x, marker.position.y, marker.position.z);
