@@ -236,6 +236,7 @@ function mapActionAudioCue(actionType: GeometryAnchorDefinition['action']['type'
     case 'TRANSLATE':
       return 'anchor:move';
     case 'UNLOCK':
+    case 'DISABLE_SHIELD':
       return 'anchor:unlock';
   }
 }
