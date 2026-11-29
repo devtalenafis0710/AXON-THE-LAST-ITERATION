@@ -10,6 +10,17 @@ export interface GatePhysicsAdapter {
   wouldColliderEmbedPlayer(colliderId: string): boolean;
 }
 
+export interface GatePrerequisiteStatus {
+  readonly gateId: string;
+  readonly barrierId: string;
+  readonly chapterId: CampaignGateDefinition['chapterId'];
+  readonly bossId: BossId;
+  readonly authorized: boolean;
+  readonly chapterUnlocked: boolean;
+  readonly missingObjectiveIds: readonly string[];
+  readonly missingCoreIds: readonly GuardianCoreId[];
+}
+
 /**
  * Synchronizes physical boss entrance gates with campaign prerequisites
  * without colliding with BossArenaManager ownership once a boss battle is locked/active.
@@ -59,25 +70,52 @@ export class CampaignGateController {
     objectives: CampaignObjectiveManager,
     hasCore: (coreId: GuardianCoreId) => boolean,
   ): boolean {
+    const status = this.getBossGateStatus(bossId, chapters, objectives, hasCore);
+    return status ? status.authorized : true;
+  }
+
+  /**
+   * Inspect exact authorization breakdown (chapter, objectives, Guardian Cores) for a gate.
+   */
+  getBossGateStatus(
+    bossId: BossId,
+    chapters: ChapterController,
+    objectives: CampaignObjectiveManager,
+    hasCore: (coreId: GuardianCoreId) => boolean,
+  ): GatePrerequisiteStatus | null {
     const gate = this.gateByBoss.get(bossId);
-    if (!gate) return true;
+    if (!gate) return null;
 
     const chapterState = chapters.getChapterState(gate.chapterId);
-    if (chapterState !== 'ACTIVE' && chapterState !== 'COMPLETED') {
-      return false;
-    }
-
-    if (!objectives.areAllCompleted(gate.requiredObjectiveIds)) {
-      return false;
-    }
-
-    for (const coreId of gate.requiredCoreIds) {
-      if (!hasCore(coreId)) {
-        return false;
+    const chapterUnlocked = chapterState === 'ACTIVE' || chapterState === 'COMPLETED';
+    const missingObjectiveIds: string[] = [];
+    for (const objId of gate.requiredObjectiveIds) {
+      if (objectives.getState(objId) !== 'COMPLETED') {
+        missingObjectiveIds.push(objId);
       }
     }
 
-    return true;
+    const missingCoreIds: GuardianCoreId[] = [];
+    for (const coreId of gate.requiredCoreIds) {
+      if (!hasCore(coreId)) {
+        missingCoreIds.push(coreId);
+      }
+    }
+
+    return {
+      gateId: gate.id,
+      barrierId: gate.barrierId,
+      chapterId: gate.chapterId,
+      bossId: gate.bossId,
+      authorized: chapterUnlocked && missingObjectiveIds.length === 0 && missingCoreIds.length === 0,
+      chapterUnlocked,
+      missingObjectiveIds,
+      missingCoreIds,
+    };
+  }
+
+  getAllGateDefinitions(): readonly CampaignGateDefinition[] {
+    return this.gates;
   }
 
   /**

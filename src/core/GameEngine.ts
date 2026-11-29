@@ -20,6 +20,7 @@ import {
 } from '../campaign/CampaignConfig';
 import { CAMPAIGN_ENCOUNTER_DEFINITIONS } from '../campaign/CampaignEncounterDefinitions';
 import { CampaignManager } from '../campaign/CampaignManager';
+import { ObjectiveNavigationController } from '../campaign/ObjectiveNavigationController';
 import { CAMPAIGN_PUZZLE_DEFINITIONS } from '../campaign/CampaignPuzzleDefinitions';
 import { CombatSystem } from '../combat/CombatSystem';
 import { EnergyPulseAbility } from '../combat/EnergyPulseAbility';
@@ -128,6 +129,11 @@ export interface EngineUIDom {
   readonly hudCores: HTMLElement;
   readonly hudCampaignChapter: HTMLElement;
   readonly hudCampaignObjective: HTMLElement;
+  readonly hudNavWaypoint?: HTMLElement;
+  readonly hudNavArrow?: HTMLElement;
+  readonly hudNavLabel?: HTMLElement;
+  readonly hudNavDistance?: HTMLElement;
+  readonly hudNavHint?: HTMLElement;
   readonly hudCampaignDetail: HTMLElement;
   readonly hudCampaignOptional: HTMLElement;
   readonly hudArchiveCount: HTMLElement;
@@ -290,6 +296,7 @@ export class GameEngine {
   private bossManager: BossManager | null = null;
   private regionRegistry: WorldRegionRegistry | null = null;
   private campaignManager: CampaignManager | null = null;
+  private objectiveNav: ObjectiveNavigationController | null = null;
   private narrativeManager: NarrativeManager | null = null;
   private archiveInteraction: ArchiveInteractionController | null = null;
   private archiveBeacons: ArchiveBeaconRenderer | null = null;
@@ -322,6 +329,8 @@ export class GameEngine {
   private lastShadowPlayerX = 0;
   private lastShadowPlayerZ = 0;
   private reticleScanAccum = 0;
+  private lockedGatePromptActive = false;
+  private lastNavArrowTransform = '';
   private disposed = false;
 
   constructor(dom: EngineUIDom) {
@@ -661,6 +670,56 @@ export class GameEngine {
           getCollectedCoreIds: () => this.bossManager?.coreManager.getCollectedCores() ?? [],
           getCurrentRealityMode: () => this.realityManager.mode,
         },
+      });
+      this.objectiveNav = new ObjectiveNavigationController({
+        isTargetDestroyed: (targetId) =>
+          this.combatSystem?.registry.getById(targetId)?.health.isDefeated ?? false,
+        isTargetShieldActive: (targetId) =>
+          this.combatSystem?.registry.getById(targetId)?.shield?.isActive ?? false,
+        getAnchorState: (anchorId) => this.anchorManager?.getState(anchorId),
+        getBossPosition: (bossId) => {
+          const boss =
+            bossId === 'sentinel'
+              ? this.bossManager?.sentinel
+              : bossId === 'mason'
+                ? this.bossManager?.mason
+                : bossId === 'paradox'
+                  ? this.bossManager?.paradox
+                  : this.bossManager?.axon;
+          return boss ? boss.worldPosition : null;
+        },
+        getAvailableCoreInfo: () => this.bossManager?.coreManager.currentAvailableCore ?? null,
+        getCoreOverloadPosition: () => this.bossManager?.axonFinalSequence.terminalPos ?? null,
+        getCausalityState: () => {
+          const cSnap = this.causalityController?.getSnapshot();
+          return cSnap
+            ? {
+                mainRouteRestored: cSnap.mainRouteAccessible,
+                circuitRepaired: cSnap.circuitCondition === 'REPAIRED',
+              }
+            : null;
+        },
+        getBossGateStatus: (bossId) =>
+          this.campaignManager
+            ? this.campaignManager.gates.getBossGateStatus(
+                bossId,
+                this.campaignManager.chapters,
+                this.campaignManager.objectives,
+                (coreId) => this.bossManager?.coreManager.hasCore(coreId) ?? false,
+              )
+            : null,
+        isBossDefeated: (bossId) => {
+          const boss =
+            bossId === 'sentinel'
+              ? this.bossManager?.sentinel
+              : bossId === 'mason'
+                ? this.bossManager?.mason
+                : bossId === 'paradox'
+                  ? this.bossManager?.paradox
+                  : this.bossManager?.axon;
+          return boss ? boss.fsm.state === 'DEFEATED' || boss.fsm.state === 'COMPLETED' : false;
+        },
+        hasGuardianCore: (coreId) => this.bossManager?.coreManager.hasCore(coreId) ?? false,
       });
       this.narrativeManager = new NarrativeManager({
         eventBus: this.eventBus,
@@ -1059,6 +1118,8 @@ export class GameEngine {
     this.applyDifficultySnapshot();
     this.campaignTelemetry.reset(this.difficultyManager.getSnapshot().activeDifficulty);
     this.campaignManager?.resetSession(true);
+    this.objectiveNav?.clear();
+    this.lockedGatePromptActive = false;
     this.syncCameraPose();
     this.updateRealityHud('RENDERED');
     this.updateHealthHud();
@@ -1270,6 +1331,8 @@ export class GameEngine {
     this.subtitleController?.dispose();
     this.archiveBeacons?.dispose();
     this.narrativeManager?.dispose();
+    this.objectiveNav?.clear();
+    this.objectiveNav = null;
     this.campaignManager?.dispose();
     this.encounterManager?.dispose();
     this.bossManager?.dispose();
@@ -2068,6 +2131,7 @@ export class GameEngine {
     }
 
     if (nextPromptText) {
+      this.lockedGatePromptActive = false;
       this.setHudText(this.dom.hudPrompt, formatPromptForInputMode(nextPromptText, inputMode));
       this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
       this.setHudFlag(this.dom.hudPrompt, 'is-locked', promptLocked);
@@ -2075,6 +2139,8 @@ export class GameEngine {
       this.mobileControls?.setInteractContext(!promptLocked, promptLocked ? 'LOCKED' : 'ACT');
     } else if (!this.anchorInteraction?.targetedAnchor) {
       this.mobileControls?.setInteractContext(false, 'ACT');
+    } else {
+      this.lockedGatePromptActive = false;
     }
     this.mobileControls?.syncAbilityStatus({
       unrenderActive: this.realityManager.mode === 'DIAGNOSTIC',
@@ -2086,6 +2152,29 @@ export class GameEngine {
     });
     this.updateBossHud();
     this.updateCampaignHud();
+
+    const gateAlert = this.objectiveNav?.getSnapshot().lockedGateAlert ?? null;
+    if (gateAlert) {
+      this.notifications.notify({
+        key: `gate-locked-${gateAlert.gateId}`,
+        message: formatPromptForInputMode(gateAlert.notificationMessage, inputMode),
+        priority: 'HIGH',
+        durationMs: 3600,
+        cooldownMs: 6500,
+      });
+    }
+    if (!nextPromptText && !this.anchorInteraction?.targetedAnchor) {
+      if (gateAlert) {
+        this.setHudText(this.dom.hudPrompt, formatPromptForInputMode(gateAlert.promptMessage, inputMode));
+        this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+        this.setHudFlag(this.dom.hudPrompt, 'is-locked', true);
+        this.lockedGatePromptActive = true;
+      } else if (this.lockedGatePromptActive) {
+        this.setHudFlag(this.dom.hudPrompt, 'hidden', true);
+        this.setHudFlag(this.dom.hudPrompt, 'is-locked', false);
+        this.lockedGatePromptActive = false;
+      }
+    }
     this.updateReticleTargetHud(fixedDt, camPose.position, camPose.yaw, camPose.pitch, postUnrenderReality);
     this.updateUnrenderHud();
     this.updateCausalityHud();
@@ -2912,6 +3001,47 @@ export class GameEngine {
       );
     }
 
+    const inputMode = this.input.modeManager.getResolvedMode();
+    const camPose = this.playerController?.getCameraPose();
+    const nav = this.objectiveNav?.update({
+      isPlaying: this.stateMachine.isPlaying(),
+      snapshot: snap,
+      playerPosition: this.playerController?.bodyPosition ?? CAMPAIGN_INITIAL_SPAWN,
+      playerYawRad: camPose?.yaw ?? CAMPAIGN_INITIAL_YAW_RAD,
+      realityMode: this.realityManager.mode,
+      hasActiveBoss: this.bossManager?.hasActiveBoss ?? false,
+    });
+
+    if (this.dom.hudNavWaypoint) {
+      if (nav?.visible) {
+        this.setHudFlag(this.dom.hudNavWaypoint, 'hidden', false);
+        if (this.dom.hudNavLabel) {
+          this.setHudText(this.dom.hudNavLabel, nav.destinationLabel);
+        }
+        if (this.dom.hudNavDistance) {
+          this.setHudText(this.dom.hudNavDistance, `${nav.distanceMeters}m`);
+        }
+        if (this.dom.hudNavArrow) {
+          const nextTransform = `rotate(${nav.relativeBearingDeg}deg)`;
+          if (nextTransform !== this.lastNavArrowTransform) {
+            this.lastNavArrowTransform = nextTransform;
+            this.dom.hudNavArrow.style.transform = nextTransform;
+          }
+        }
+      } else {
+        this.setHudFlag(this.dom.hudNavWaypoint, 'hidden', true);
+      }
+    }
+
+    if (this.dom.hudNavHint) {
+      if (nav?.guidanceHint && this.stateMachine.isPlaying()) {
+        this.setHudText(this.dom.hudNavHint, formatPromptForInputMode(nav.guidanceHint, inputMode));
+        this.setHudFlag(this.dom.hudNavHint, 'hidden', false);
+      } else {
+        this.setHudFlag(this.dom.hudNavHint, 'hidden', true);
+      }
+    }
+
     let chapterOptCompleted = 0;
     const chapterOptTotal = snap.activeOptionalObjectives.length;
     for (let i = 0; i < chapterOptTotal; i++) {
@@ -3265,6 +3395,8 @@ export class GameEngine {
 
   private buildJournalContext() {
     const snap = this.campaignManager?.getProgressSnapshot();
+    const navSnap = this.objectiveNav?.getSnapshot();
+    const inputMode = this.input.modeManager.getResolvedMode();
     const history = this.narrativeManager?.getDialogueManager().getHistory() ?? [];
     const collectedCores = new Set(this.bossManager?.coreManager.getCollectedCores() ?? []);
     const causal = this.causalityController?.getSnapshot();
@@ -3276,6 +3408,10 @@ export class GameEngine {
         : 'Containment Wing NK-07 active.',
       objectiveTitle: snap?.activePrimaryObjective?.title ?? 'PROCEED',
       objectiveDetail: snap?.activePrimaryObjective?.description ?? '',
+      ...(navSnap?.destinationLabel ? { destinationLabel: navSnap.destinationLabel } : {}),
+      ...(navSnap?.guidanceHint
+        ? { navigationHint: formatPromptForInputMode(navSnap.guidanceHint, inputMode) }
+        : {}),
       discoveredRecords: history.map((entry) => ({
         speaker: entry.speakerDisplayName,
         text: entry.text,
