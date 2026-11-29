@@ -15,6 +15,7 @@ Welcome to **AETHERION**. This spoiler-free guide explains everything you need t
 ---
 
 ## 2. Movement, Crouching, Jumping & Navigation
+- **Dynamic Objective Waypoint HUD:** The top-right Objective card automatically tracks your active mandatory objective across all five chapters with a directional arrow, destination label, and distance in meters (`m`), routing cleanly through accessible sector doorways and corridors (and noting exact prerequisites if you approach a locked progression gate). Follow illuminated directional facility signage (such as the North-East signs guiding to **Combat Calibration Bay (NE)** in Chapter 01).
 - **Move:** `W A S D` (Desktop) or **Left Virtual Joystick** (Touch; Floating or Fixed in Settings)
 - **Look:** `Mouse` (Desktop) or **Drag Right Screen** (Touch; adjust sensitivity or **Invert Y-Axis** under `SETTINGS → CONTROLS`)
 - **Sprint:** Hold `Shift` (Desktop) or **SPRINT** button / joystick outer edge (Touch) while moving upright on the ground
