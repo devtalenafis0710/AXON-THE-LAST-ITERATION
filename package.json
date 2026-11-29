@@ -1,6 +1,6 @@
 {
   "name": "axon-the-last-iteration",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.4",
   "private": true,
   "description": "AXON: THE LAST ITERATION — First-person 3D sci-fi action-puzzle adventure",
   "type": "module",
@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "release:validate-dist": "node scripts/release/validate-dist.mjs",
+    "release:package": "node scripts/release/package-release.mjs",
     "voice:build-cli": "rolldown scripts/voice/voice-pipeline.ts --format esm --platform node --file scripts/voice/voice-pipeline.mjs",
     "voice:manifest": "npm run voice:build-cli && node scripts/voice/voice-pipeline.mjs --manifest",
     "voice:dry-run": "npm run voice:build-cli && node scripts/voice/voice-pipeline.mjs --dry-run",
