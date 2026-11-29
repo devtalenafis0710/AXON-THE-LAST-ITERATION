@@ -147,7 +147,7 @@
       <div id="hud-prompt" class="hud-prompt hidden" role="status"></div>
 
       <!-- Optional Detailed Controls Legend (hidden in Minimal & Immersive HUD modes) -->
-      <div class="hud-bottom-left hud-detailed-only">
+      <div id="hud-bottom-left-legend" class="hud-bottom-left hud-detailed-only">
         <span class="key-hint">WASD</span> Move
         <span class="key-hint">SHIFT</span> Sprint
         <span class="key-hint">CTRL</span> Crouch
@@ -546,23 +546,30 @@
               <input id="ctrl-invert-y" type="checkbox" />
             </label>
             <label class="setting-row" for="ctrl-toggle-crouch">
-              <span>Toggle Crouch (Desktop Left Ctrl)</span>
+              <span>Toggle Crouch</span>
               <input id="ctrl-toggle-crouch" type="checkbox" />
             </label>
+            <div class="setting-row">
+              <span>Mobile Touch Layout</span>
+              <button id="ctrl-customize-touch-btn" type="button" class="secondary-btn compact-btn">
+                CUSTOMIZE TOUCH CONTROLS
+              </button>
+            </div>
           </div>
-          <div class="controls-grid">
-            <div><kbd>WASD</kbd> / Stick: Move</div>
-            <div><kbd>Shift</kbd> / Sprint: Sprint</div>
-            <div><kbd>Ctrl</kbd> / Crouch: Crouch</div>
-            <div><kbd>Space</kbd> / Jump: Jump</div>
-            <div><kbd>F</kbd> / Dash: Phase Dash</div>
-            <div><kbd>H</kbd> / Heal: Vitality Recovery</div>
-            <div><kbd>LMB</kbd> / Fire: Fire Weapon</div>
-            <div><kbd>RMB</kbd> / Aim: Optical Aim</div>
-            <div><kbd>R</kbd> / Reload: Reload</div>
-            <div><kbd>1/2</kbd> / Swap: Switch Weapon</div>
-            <div><kbd>Q</kbd> / UNRENDER: Switch Reality</div>
-            <div><kbd>E</kbd> / ACT: Interact</div>
+          <div class="keybindings-section">
+            <div class="keybindings-header">
+              <span>DESKTOP KEYBINDINGS (CLICK TO REBIND · ESC TO CANCEL)</span>
+              <span id="ctrl-keybind-status" class="keybind-status" role="status">READY</span>
+            </div>
+            <div id="ctrl-conflict-bar" class="keybind-conflict-bar hidden" role="alert">
+              <span id="ctrl-conflict-text">Conflict detected.</span>
+              <div class="keybind-conflict-actions">
+                <button id="ctrl-conflict-swap-btn" type="button" class="secondary-btn compact-btn">SWAP</button>
+                <button id="ctrl-conflict-override-btn" type="button" class="secondary-btn compact-btn">REPLACE</button>
+                <button id="ctrl-conflict-cancel-btn" type="button" class="secondary-btn compact-btn">CANCEL</button>
+              </div>
+            </div>
+            <div id="ctrl-keybindings-list" class="keybindings-list"></div>
           </div>
         </div>
 
@@ -589,10 +596,18 @@
               <button id="subtitle-size-btn" type="button" class="secondary-btn compact-btn">SUBTITLE SIZE:
                 STANDARD</button>
             </div>
+            <label class="setting-row" for="a11y-subtitle-compact">
+              <span>Compact Dialogue Bar (Default Bottom-Center)</span>
+              <input id="a11y-subtitle-compact" type="checkbox" checked />
+            </label>
+            <label class="setting-row" for="a11y-subtitle-speaker">
+              <span>Show Speaker Name Label</span>
+              <input id="a11y-subtitle-speaker" type="checkbox" checked />
+            </label>
             <label class="setting-row" for="a11y-opacity-slider">
               <span>Subtitle Backdrop Opacity</span>
-              <input id="a11y-opacity-slider" type="range" min="0.45" max="1.0" step="0.05" value="0.88" />
-              <span id="a11y-opacity-value" class="setting-val">88%</span>
+              <input id="a11y-opacity-slider" type="range" min="0.45" max="0.98" step="0.05" value="0.72" />
+              <span id="a11y-opacity-value" class="setting-val">72%</span>
             </label>
             <label class="setting-row" for="a11y-high-contrast">
               <span>High-Contrast UI &amp; Borders</span>
@@ -680,7 +695,7 @@
         <div class="info-sections">
           <div class="info-block">
             <h3>DESKTOP &amp; TOUCHSCREEN CONTROLS</h3>
-            <p><strong>Desktop:</strong> Move with <strong>WASD</strong>, look with <strong>Mouse</strong>, fire with <strong>LMB</strong>, aim with <strong>RMB</strong>, reload with <strong>R</strong>, switch weapons with <strong>1 / 2 / Wheel</strong>, sprint with <strong>Shift</strong>, crouch with <strong>Ctrl</strong>, jump with <strong>Space</strong>, Phase Dash with <strong>F</strong>, heal with <strong>H</strong>, interact with <strong>E</strong>, and toggle UNRENDER with <strong>Q</strong>.</p>
+            <p id="how-to-play-desktop-summary"><strong>Desktop:</strong> Move with <strong>WASD</strong>, look with <strong>Mouse</strong>, fire with <strong>LMB</strong>, aim with <strong>RMB</strong>, reload with <strong>R</strong>, switch weapons with <strong>1 / 2 / Wheel</strong>, sprint with <strong>Shift</strong>, crouch with <strong>Ctrl</strong>, jump with <strong>Space</strong>, Phase Dash with <strong>F</strong>, heal with <strong>H</strong>, interact with <strong>E</strong>, and toggle UNRENDER with <strong>Q</strong>.</p>
             <p><strong>Touchscreen:</strong> Move with the <strong>left virtual joystick</strong>, drag the <strong>right screen</strong> to look, tap <strong>FIRE / AIM / JUMP / CROUCH / DASH / UNRENDER</strong> on the right, tap <strong>ACT</strong> when interacting with terminals or anchors, and open <strong>MORE</strong> for <strong>HEAL / RELOAD / SWAP</strong>. Switch between Auto, Desktop, and Touch anytime in Settings.</p>
           </div>
           <div class="info-block">
@@ -792,8 +807,67 @@
       </div>
     </div>
 
-    <!-- NON-OVERLAPPING BOTTOM-CENTER SUBTITLES -->
-    <div id="subtitle-panel" class="subtitle-panel speaker-eve is-high-contrast hidden" role="status"
+    <!-- VISUAL TOUCH CONTROL LAYOUT EDITOR MODAL -->
+    <div id="touch-editor-modal" class="modal-backdrop touch-editor-modal hidden" role="dialog" aria-modal="true"
+      aria-label="Customize Touch Controls">
+      <div class="touch-editor-shell">
+        <div class="touch-editor-topbar">
+          <div class="touch-editor-group">
+            <button type="button" class="secondary-btn compact-btn touch-editor-pill is-active"
+              data-editor-orientation="LANDSCAPE" data-orientation="LANDSCAPE">LANDSCAPE</button>
+            <button type="button" class="secondary-btn compact-btn touch-editor-pill"
+              data-editor-orientation="PORTRAIT" data-orientation="PORTRAIT">PORTRAIT</button>
+          </div>
+          <div class="touch-editor-group">
+            <button type="button" class="secondary-btn compact-btn touch-editor-pill is-active"
+              data-editor-handedness="RIGHT_HANDED" data-handedness="RIGHT_HANDED">RIGHT-HANDED</button>
+            <button type="button" class="secondary-btn compact-btn touch-editor-pill"
+              data-editor-handedness="LEFT_HANDED" data-handedness="LEFT_HANDED">LEFT-HANDED</button>
+          </div>
+          <div class="touch-editor-group">
+            <button id="touch-editor-reset-btn" type="button" class="secondary-btn compact-btn">RESET</button>
+            <button id="touch-editor-cancel-btn" type="button" class="secondary-btn compact-btn">CANCEL</button>
+            <button id="touch-editor-save-btn" type="button" class="primary-btn compact-btn">SAVE</button>
+          </div>
+        </div>
+
+        <div id="touch-editor-stage" class="touch-editor-stage is-landscape">
+          <div class="editor-safe-zone editor-safe-hud-tl">HUD</div>
+          <div class="editor-safe-zone editor-safe-hud-tr">OBJECTIVE</div>
+          <div class="editor-safe-zone editor-safe-reticle">+</div>
+          <div class="editor-safe-zone editor-safe-subtitles">SUBTITLES</div>
+        </div>
+
+        <div class="touch-editor-inspector">
+          <div class="touch-editor-prop-row">
+            <strong id="touch-editor-selected-label">Primary Fire</strong>
+            <label class="touch-editor-slider">
+              <span>Size</span>
+              <input id="touch-editor-scale-slider" type="range" min="0.75" max="1.45" step="0.05" value="1.0" />
+              <span id="touch-editor-scale-value">100%</span>
+            </label>
+            <label class="touch-editor-slider">
+              <span>Opacity</span>
+              <input id="touch-editor-opacity-slider" type="range" min="0.35" max="1.0" step="0.05" value="0.92" />
+              <span id="touch-editor-opacity-value">92%</span>
+            </label>
+            <label class="checkbox-label">
+              <input id="touch-editor-visible-toggle" type="checkbox" checked />
+              <span>Visible</span>
+            </label>
+          </div>
+          <div class="touch-editor-tray-row">
+            <span class="panel-note">MORE Tray Items:</span>
+            <label class="checkbox-label"><input id="touch-editor-tray-heal" type="checkbox" checked /><span>Heal</span></label>
+            <label class="checkbox-label"><input id="touch-editor-tray-reload" type="checkbox" checked /><span>Reload</span></label>
+            <label class="checkbox-label"><input id="touch-editor-tray-swap" type="checkbox" checked /><span>Swap Weapon</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NON-OVERLAPPING COMPACT BOTTOM-CENTER SUBTITLES -->
+    <div id="subtitle-panel" class="subtitle-panel is-compact speaker-eve is-high-contrast hidden" role="status"
       aria-live="polite">
       <div class="subtitle-meta">
         <span id="subtitle-channel" class="subtitle-channel">EVE COMMS</span>

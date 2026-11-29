@@ -12,6 +12,20 @@ import type {
   TouchJoystickMode,
   TouchSprintMode,
 } from '../player/input/InputTypes';
+import {
+  assignDesktopBinding,
+  DEFAULT_DESKTOP_KEYBINDINGS,
+  DESKTOP_ACTION_METADATA,
+  formatBindingCode,
+  getMovementGroupLabel,
+  getPrimaryBindingLabel,
+  isDangerousBrowserShortcut,
+  mouseButtonToInputCode,
+  resetSingleActionBinding,
+  type BindingSlotIndex,
+  type DesktopBindableActionId,
+  type DesktopKeybindingMap,
+} from '../player/input/KeybindingConfig';
 import type { UserSettingsManager } from './UserSettingsManager';
 
 export interface LoadingStageInfo {
@@ -90,6 +104,8 @@ export interface UIScreenCallbacks {
   readonly onJournalClosed?: () => void;
   readonly onResetTutorials?: () => void;
   readonly onToggleFullscreen?: () => void;
+  readonly onOpenTouchEditor?: () => void;
+  readonly onCaptureStateChanged?: (capturing: boolean) => void;
   readonly getJournalContext: () => JournalContextData;
   readonly onUiClickSound?: () => void;
 }
@@ -145,11 +161,21 @@ export interface UIScreenDomElements {
   readonly ctrlTouchSensitivityValue?: HTMLElement;
   readonly ctrlJoystickModeSelect?: HTMLSelectElement;
   readonly ctrlSprintModeSelect?: HTMLSelectElement;
+  readonly ctrlCustomizeTouchBtn?: HTMLButtonElement;
+  readonly ctrlKeybindingsList?: HTMLElement;
+  readonly ctrlKeybindStatus?: HTMLElement;
+  readonly ctrlConflictBar?: HTMLElement;
+  readonly ctrlConflictText?: HTMLElement;
+  readonly ctrlConflictSwapBtn?: HTMLButtonElement;
+  readonly ctrlConflictOverrideBtn?: HTMLButtonElement;
+  readonly ctrlConflictCancelBtn?: HTMLButtonElement;
   readonly ctrlResetTutorialsBtn?: HTMLButtonElement;
   readonly ctrlResetBtn: HTMLButtonElement;
 
   readonly a11yOpacitySlider: HTMLInputElement;
   readonly a11yOpacityValue: HTMLElement;
+  readonly a11ySubtitleCompactToggle?: HTMLInputElement;
+  readonly a11ySubtitleSpeakerToggle?: HTMLInputElement;
   readonly a11yHighContrastToggle: HTMLInputElement;
   readonly a11yReducedMotionToggle: HTMLInputElement;
   readonly a11yReducedShakeToggle: HTMLInputElement;
@@ -167,6 +193,7 @@ export interface UIScreenDomElements {
 
   readonly howToPlayModal: HTMLElement;
   readonly howToPlayCloseBtn: HTMLButtonElement;
+  readonly howToPlayDesktopSummary?: HTMLElement;
 
   readonly standaloneCreditsModal: HTMLElement;
   readonly standaloneCreditsCloseBtn: HTMLButtonElement;
@@ -203,6 +230,18 @@ export class UIScreenController {
   private hasCheckpoint = false;
   private pendingConfirmAction: (() => void) | null = null;
   private returnFocusElement: HTMLElement | null = null;
+  private pendingCapture: { actionId: DesktopBindableActionId; slot: BindingSlotIndex } | null = null;
+  private pendingConflict: {
+    actionId: DesktopBindableActionId;
+    slot: BindingSlotIndex;
+    code: string;
+    conflictLabel: string;
+  } | null = null;
+  private readonly keybindButtons = new Map<
+    string,
+    HTMLButtonElement
+  >();
+  private captureListenersBound = false;
   private disposed = false;
 
   public constructor(
@@ -214,6 +253,7 @@ export class UIScreenController {
     this.settings = settings;
     this.callbacks = callbacks;
 
+    this.buildKeybindingsList();
     this.bindEvents();
     this.syncSettingsControls(this.settings.getSnapshot());
     this.setLoadingStage('core');
@@ -382,6 +422,7 @@ export class UIScreenController {
 
   public closeSubModal(restoreFocus = true): boolean {
     if (this.activeSubModal === 'NONE') return false;
+    this.cancelKeyCapture();
     const wasJournal = this.activeSubModal === 'JOURNAL';
     this.activeSubModal = 'NONE';
     this.pendingConfirmAction = null;
@@ -403,6 +444,11 @@ export class UIScreenController {
 
   /** Handle Escape key cleanly inside open modals before gameplay pause toggling. */
   public handleEscapeKey(): boolean {
+    if (this.pendingCapture || this.pendingConflict) {
+      this.cancelKeyCapture();
+      this.setKeybindStatus('REBIND CANCELLED', false);
+      return true;
+    }
     if (this.activeSubModal !== 'NONE') {
       this.closeSubModal(true);
       return true;
@@ -507,6 +553,12 @@ export class UIScreenController {
 
     this.dom.a11yOpacitySlider.value = String(snap.accessibility.subtitleOpacity);
     this.dom.a11yOpacityValue.textContent = `${Math.round(snap.accessibility.subtitleOpacity * 100)}%`;
+    if (this.dom.a11ySubtitleCompactToggle) {
+      this.dom.a11ySubtitleCompactToggle.checked = snap.accessibility.subtitleCompact ?? true;
+    }
+    if (this.dom.a11ySubtitleSpeakerToggle) {
+      this.dom.a11ySubtitleSpeakerToggle.checked = snap.accessibility.subtitleShowSpeaker ?? true;
+    }
     this.dom.a11yHighContrastToggle.checked = snap.accessibility.highContrast;
     this.dom.a11yReducedMotionToggle.checked = snap.accessibility.reducedMotion;
     this.dom.a11yReducedShakeToggle.checked = snap.accessibility.reducedCameraShake;
@@ -514,6 +566,10 @@ export class UIScreenController {
     if (this.dom.a11yHudModeSelect) {
       this.dom.a11yHudModeSelect.value = snap.accessibility.hudMode ?? 'MINIMAL';
     }
+
+    const kb = snap.controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS;
+    this.renderKeybindingCaps(kb);
+    this.syncHowToPlayDesktopSummary(kb);
   }
 
   public selectSettingsTab(tab: SettingsTabId): void {
@@ -623,7 +679,236 @@ export class UIScreenController {
 
   public dispose(): void {
     this.disposed = true;
+    this.cancelKeyCapture();
     this.pendingConfirmAction = null;
+  }
+
+  private buildKeybindingsList(): void {
+    const list = this.dom.ctrlKeybindingsList;
+    if (!list || typeof document === 'undefined' || typeof list.appendChild !== 'function') return;
+    list.replaceChildren();
+    this.keybindButtons.clear();
+
+    for (const meta of DESKTOP_ACTION_METADATA) {
+      const row = document.createElement('div');
+      row.className = 'keybind-row';
+
+      const label = document.createElement('span');
+      label.className = 'keybind-action-label';
+      label.textContent = meta.label;
+
+      const btn0 = document.createElement('button');
+      btn0.type = 'button';
+      btn0.className = 'keybind-cap-btn';
+      btn0.dataset.action = meta.id;
+      btn0.dataset.slot = '0';
+      btn0.addEventListener('click', () => {
+        this.callbacks.onUiClickSound?.();
+        this.beginKeyCapture(meta.id, 0);
+      });
+
+      const btn1 = document.createElement('button');
+      btn1.type = 'button';
+      btn1.className = 'keybind-cap-btn';
+      btn1.dataset.action = meta.id;
+      btn1.dataset.slot = '1';
+      btn1.addEventListener('click', () => {
+        this.callbacks.onUiClickSound?.();
+        this.beginKeyCapture(meta.id, 1);
+      });
+
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'keybind-reset-row-btn';
+      resetBtn.textContent = 'Reset';
+      resetBtn.setAttribute('aria-label', `Reset ${meta.label} binding`);
+      resetBtn.addEventListener('click', () => {
+        this.callbacks.onUiClickSound?.();
+        this.cancelKeyCapture();
+        const current = this.settings.getSnapshot().controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS;
+        const nextMap = resetSingleActionBinding(current, meta.id);
+        this.syncSettingsControls(this.settings.updateControls({ keybindings: nextMap }));
+        this.setKeybindStatus(`${meta.label.toUpperCase()} RESET TO DEFAULT`, false);
+      });
+
+      this.keybindButtons.set(`${meta.id}:0`, btn0);
+      this.keybindButtons.set(`${meta.id}:1`, btn1);
+      row.appendChild(label);
+      row.appendChild(btn0);
+      row.appendChild(btn1);
+      row.appendChild(resetBtn);
+      list.appendChild(row);
+    }
+  }
+
+  private renderKeybindingCaps(map: DesktopKeybindingMap): void {
+    for (const meta of DESKTOP_ACTION_METADATA) {
+      const pair = map[meta.id] ?? DEFAULT_DESKTOP_KEYBINDINGS[meta.id];
+      for (const slot of [0, 1] as const) {
+        const btn = this.keybindButtons.get(`${meta.id}:${slot}`);
+        if (!btn) continue;
+        const listening =
+          this.pendingCapture?.actionId === meta.id && this.pendingCapture.slot === slot;
+        const code = pair[slot];
+        btn.textContent = listening ? 'PRESS KEY...' : formatBindingCode(code);
+        btn.classList.toggle('is-listening', listening);
+        btn.classList.toggle('is-unbound', !listening && code === null);
+      }
+    }
+  }
+
+  private beginKeyCapture(actionId: DesktopBindableActionId, slot: BindingSlotIndex): void {
+    this.pendingConflict = null;
+    this.dom.ctrlConflictBar?.classList.add('hidden');
+    this.pendingCapture = { actionId, slot };
+    this.callbacks.onCaptureStateChanged?.(true);
+    this.bindCaptureListeners();
+    const cur = this.settings.getSnapshot().controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS;
+    this.renderKeybindingCaps(cur);
+    this.setKeybindStatus(
+      slot === 1
+        ? 'PRESS KEY OR MOUSE BUTTON (BACKSPACE TO CLEAR, ESC TO CANCEL)'
+        : 'PRESS KEY OR MOUSE BUTTON (ESC TO CANCEL)',
+      false,
+    );
+  }
+
+  private cancelKeyCapture(): void {
+    const wasCapturing = this.pendingCapture !== null;
+    this.pendingCapture = null;
+    this.pendingConflict = null;
+    this.dom.ctrlConflictBar?.classList.add('hidden');
+    this.unbindCaptureListeners();
+    if (wasCapturing) {
+      this.callbacks.onCaptureStateChanged?.(false);
+    }
+    const cur = this.settings.getSnapshot().controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS;
+    this.renderKeybindingCaps(cur);
+  }
+
+  private bindCaptureListeners(): void {
+    if (this.captureListenersBound || typeof window === 'undefined') return;
+    this.captureListenersBound = true;
+    window.addEventListener('keydown', this.handleCaptureKeyDown, true);
+    window.addEventListener('mousedown', this.handleCaptureMouseDown, true);
+  }
+
+  private unbindCaptureListeners(): void {
+    if (!this.captureListenersBound || typeof window === 'undefined') return;
+    this.captureListenersBound = false;
+    window.removeEventListener('keydown', this.handleCaptureKeyDown, true);
+    window.removeEventListener('mousedown', this.handleCaptureMouseDown, true);
+  }
+
+  private readonly handleCaptureKeyDown = (event: KeyboardEvent): void => {
+    if (!this.pendingCapture) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const { actionId, slot } = this.pendingCapture;
+
+    if (event.code === 'Escape') {
+      this.cancelKeyCapture();
+      this.setKeybindStatus('REBIND CANCELLED', false);
+      return;
+    }
+
+    if (slot === 1 && (event.code === 'Backspace' || event.code === 'Delete')) {
+      const cur = this.settings.getSnapshot().controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS;
+      const res = assignDesktopBinding(cur, actionId, slot, null, 'REJECT_CONFLICT');
+      this.cancelKeyCapture();
+      if (res.ok) {
+        this.syncSettingsControls(this.settings.updateControls({ keybindings: res.map }));
+        this.setKeybindStatus('SECONDARY BINDING CLEARED', false);
+      }
+      return;
+    }
+
+    if (isDangerousBrowserShortcut(event)) {
+      this.setKeybindStatus('BROWSER/OS SHORTCUT RESERVED — USE SINGLE KEY OR MOUSE BUTTON', true);
+      return;
+    }
+
+    this.applyCapturedInputCode(actionId, slot, event.code);
+  };
+
+  private readonly handleCaptureMouseDown = (event: MouseEvent): void => {
+    if (!this.pendingCapture) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const code = mouseButtonToInputCode(event.button);
+    if (!code) {
+      this.setKeybindStatus('UNSUPPORTED MOUSE BUTTON', true);
+      return;
+    }
+    const { actionId, slot } = this.pendingCapture;
+    this.applyCapturedInputCode(actionId, slot, code);
+  };
+
+  private applyCapturedInputCode(
+    actionId: DesktopBindableActionId,
+    slot: BindingSlotIndex,
+    code: string,
+  ): void {
+    const cur = this.settings.getSnapshot().controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS;
+    const res = assignDesktopBinding(cur, actionId, slot, code, 'REJECT_CONFLICT');
+    if (res.ok) {
+      this.cancelKeyCapture();
+      this.syncSettingsControls(this.settings.updateControls({ keybindings: res.map }));
+      this.setKeybindStatus(`BOUND TO ${formatBindingCode(code)}`, false);
+      return;
+    }
+
+    if (res.status === 'CONFLICT') {
+      this.pendingCapture = null;
+      this.unbindCaptureListeners();
+      this.callbacks.onCaptureStateChanged?.(false);
+      this.pendingConflict = {
+        actionId,
+        slot,
+        code,
+        conflictLabel: res.conflictActionLabel ?? 'another action',
+      };
+      if (this.dom.ctrlConflictText) {
+        this.dom.ctrlConflictText.textContent =
+          res.reason ?? `${formatBindingCode(code)} conflicts with ${res.conflictActionLabel}.`;
+      }
+      this.dom.ctrlConflictBar?.classList.remove('hidden');
+      this.setKeybindStatus('DUPLICATE BINDING CONFLICT — CHOOSE SWAP OR REPLACE', true);
+      this.renderKeybindingCaps(cur);
+      return;
+    }
+
+    this.setKeybindStatus(res.reason ?? 'RESERVED INPUT — PICK ANOTHER KEY', true);
+  }
+
+  private resolvePendingConflict(resolution: 'SWAP' | 'UNBIND_CONFLICT'): void {
+    if (!this.pendingConflict) return;
+    const { actionId, slot, code } = this.pendingConflict;
+    this.pendingConflict = null;
+    this.dom.ctrlConflictBar?.classList.add('hidden');
+    const cur = this.settings.getSnapshot().controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS;
+    const res = assignDesktopBinding(cur, actionId, slot, code, resolution);
+    if (res.ok) {
+      this.syncSettingsControls(this.settings.updateControls({ keybindings: res.map }));
+      this.setKeybindStatus(
+        res.status === 'SWAPPED'
+          ? `SWAPPED WITH ${res.conflictActionLabel?.toUpperCase()}`
+          : `BOUND TO ${formatBindingCode(code)}`,
+        false,
+      );
+    }
+  }
+
+  private setKeybindStatus(message: string, isError: boolean): void {
+    if (!this.dom.ctrlKeybindStatus) return;
+    this.dom.ctrlKeybindStatus.textContent = message;
+    this.dom.ctrlKeybindStatus.classList.toggle('is-error', isError);
+  }
+
+  private syncHowToPlayDesktopSummary(kb: DesktopKeybindingMap): void {
+    if (!this.dom.howToPlayDesktopSummary) return;
+    this.dom.howToPlayDesktopSummary.textContent =
+      `Desktop: Move with ${getMovementGroupLabel(kb)}, look with Mouse, fire with ${getPrimaryBindingLabel(kb, 'PRIMARY_FIRE')}, aim with ${getPrimaryBindingLabel(kb, 'SECONDARY_AIM')}, reload with ${getPrimaryBindingLabel(kb, 'RELOAD')}, switch weapons with ${getPrimaryBindingLabel(kb, 'WEAPON_SLOT_1')} / ${getPrimaryBindingLabel(kb, 'WEAPON_SLOT_2')} / Wheel, sprint with ${getPrimaryBindingLabel(kb, 'SPRINT')}, crouch with ${getPrimaryBindingLabel(kb, 'CROUCH')}, jump with ${getPrimaryBindingLabel(kb, 'JUMP')}, Phase Dash with ${getPrimaryBindingLabel(kb, 'PHASE_DASH')}, heal with ${getPrimaryBindingLabel(kb, 'HEAL')}, interact with ${getPrimaryBindingLabel(kb, 'INTERACT')}, and toggle UNRENDER with ${getPrimaryBindingLabel(kb, 'UNRENDER')}.`;
   }
 
   private focusSafe(el: HTMLElement | null | undefined): void {
@@ -827,13 +1112,33 @@ export class UIScreenController {
         );
       }
     });
+    this.dom.ctrlCustomizeTouchBtn?.addEventListener('click', () => {
+      click();
+      this.cancelKeyCapture();
+      this.callbacks.onOpenTouchEditor?.();
+    });
+    this.dom.ctrlConflictSwapBtn?.addEventListener('click', () => {
+      click();
+      this.resolvePendingConflict('SWAP');
+    });
+    this.dom.ctrlConflictOverrideBtn?.addEventListener('click', () => {
+      click();
+      this.resolvePendingConflict('UNBIND_CONFLICT');
+    });
+    this.dom.ctrlConflictCancelBtn?.addEventListener('click', () => {
+      click();
+      this.cancelKeyCapture();
+      this.setKeybindStatus('READY', false);
+    });
     this.dom.ctrlResetTutorialsBtn?.addEventListener('click', () => {
       click();
       this.callbacks.onResetTutorials?.();
     });
     this.dom.ctrlResetBtn.addEventListener('click', () => {
       click();
+      this.cancelKeyCapture();
       this.syncSettingsControls(this.settings.resetCategory('CONTROLS'));
+      this.setKeybindStatus('ALL CONTROLS RESET TO DEFAULTS', false);
     });
 
     // Accessibility tab
@@ -841,6 +1146,20 @@ export class UIScreenController {
       this.syncSettingsControls(
         this.settings.updateAccessibility({
           subtitleOpacity: Number.parseFloat(this.dom.a11yOpacitySlider.value),
+        }),
+      );
+    });
+    this.dom.a11ySubtitleCompactToggle?.addEventListener('change', () => {
+      this.syncSettingsControls(
+        this.settings.updateAccessibility({
+          subtitleCompact: this.dom.a11ySubtitleCompactToggle?.checked ?? true,
+        }),
+      );
+    });
+    this.dom.a11ySubtitleSpeakerToggle?.addEventListener('change', () => {
+      this.syncSettingsControls(
+        this.settings.updateAccessibility({
+          subtitleShowSpeaker: this.dom.a11ySubtitleSpeakerToggle?.checked ?? true,
         }),
       );
     });

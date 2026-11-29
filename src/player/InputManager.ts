@@ -1,6 +1,13 @@
 import type { EngineEventMap, TypedEventBus } from '../core/TypedEventBus';
 import type { WeaponSlotNumber } from '../weapons/WeaponTypes';
 import { InputModeManager } from './input/InputModeManager';
+import {
+  cloneDesktopKeybindings,
+  DEFAULT_DESKTOP_KEYBINDINGS,
+  mouseButtonToInputCode,
+  type DesktopBindableActionId,
+  type DesktopKeybindingMap,
+} from './input/KeybindingConfig';
 import type {
   InputModePreference,
   InputModeSnapshot,
@@ -32,6 +39,10 @@ export class InputManager {
   private readonly eventBus: TypedEventBus<EngineEventMap> | undefined;
 
   private readonly keysDown = new Set<string>();
+  private keybindings: DesktopKeybindingMap = cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS);
+  private readonly actionByCode = new Map<string, DesktopBindableActionId>();
+  private actionsSuspended = false;
+
   private realityToggleHandler: (() => void) | undefined;
   private interactHandler: (() => void) | undefined;
   private jumpHandler: (() => void) | undefined;
@@ -43,8 +54,6 @@ export class InputManager {
   private weaponCycleHandler: ((direction: 1 | -1) => void) | undefined;
   private pauseHandler: (() => void) | undefined;
 
-  private primaryFireHeld = false;
-  private aimHeld = false;
   private toggleCrouchMode = false;
   private crouchToggled = false;
   private sensitivityMultiplier = 1.0;
@@ -65,6 +74,7 @@ export class InputManager {
     this.targetElement = targetElement;
     this.eventBus = eventBus;
     this.sensitivity = initialSensitivity;
+    this.rebuildActionLookup();
     this.modeManager = modeManager ?? new InputModeManager({ ...(eventBus ? { eventBus } : {}) });
     this.touch = new TouchInputController({
       onInteract: () => {
@@ -178,7 +188,26 @@ export class InputManager {
     this.touch.setTransientSensitivityMultiplier(multiplier);
   }
 
-  /** Configure whether Left Ctrl uses Hold-to-Crouch (default false) or Toggle-Crouch (true). */
+  /** Apply customized desktop keyboard and mouse bindings cleanly. */
+  setKeybindings(bindings: DesktopKeybindingMap): void {
+    this.keybindings = cloneDesktopKeybindings(bindings);
+    this.rebuildActionLookup();
+    this.keysDown.clear();
+  }
+
+  getKeybindings(): DesktopKeybindingMap {
+    return this.keybindings;
+  }
+
+  /** Temporarily suspend gameplay action triggers while binding keys or editing touch layout. */
+  setGameplayActionsSuspended(suspended: boolean): void {
+    this.actionsSuspended = suspended;
+    if (suspended) {
+      this.keysDown.clear();
+    }
+  }
+
+  /** Configure whether Crouch uses Hold-to-Crouch (default false) or Toggle-Crouch (true). */
   setToggleCrouch(enabled: boolean): void {
     this.toggleCrouchMode = enabled;
     if (!enabled) {
@@ -242,35 +271,34 @@ export class InputManager {
     this.pauseHandler = handler;
   }
 
-  /** Return true while either Shift key is held or touch sprint is active. */
+  /** Return true while any Sprint binding is held or touch sprint is active. */
   isSprinting(): boolean {
     return (
-      this.keysDown.has('ShiftLeft') ||
-      this.keysDown.has('ShiftRight') ||
+      this.isActionHeld('SPRINT') ||
       (this.isTouchModeActive() && this.touch.isSprinting())
     );
   }
 
-  /** Return true when crouch posture is currently requested (Left Ctrl or touch crouch). */
+  /** Return true when crouch posture is currently requested (bound Crouch key/button or touch crouch). */
   isCrouchDesired(): boolean {
     const desktopCrouch = this.toggleCrouchMode
       ? this.crouchToggled
-      : this.keysDown.has('ControlLeft');
+      : this.isActionHeld('CROUCH');
     const touchCrouch = this.isTouchModeActive() && this.touch.isCrouchDesired();
     return desktopCrouch || touchCrouch;
   }
 
-  /** Return true while primary fire is held during active gameplay input. */
+  /** Return true while primary fire binding is held during active gameplay input. */
   isPrimaryFireHeld(): boolean {
-    if (this.pointerLocked && this.primaryFireHeld) {
+    if (this.pointerLocked && !this.actionsSuspended && this.isActionHeld('PRIMARY_FIRE')) {
       return true;
     }
     return this.isTouchModeActive() && this.touch.isPrimaryFireHeld();
   }
 
-  /** Return true while optical aiming is active during gameplay input. */
+  /** Return true while optical aiming binding is active during gameplay input. */
   isAimHeld(): boolean {
-    if (this.pointerLocked && this.aimHeld) {
+    if (this.pointerLocked && !this.actionsSuspended && this.isActionHeld('SECONDARY_AIM')) {
       return true;
     }
     return this.isTouchModeActive() && this.touch.isAimHeld();
@@ -333,15 +361,15 @@ export class InputManager {
     }
   }
 
-  /** Compute combined normalized movement axes from keyboard WASD and virtual touch joystick. */
+  /** Compute combined normalized movement axes from configured movement bindings and virtual touch joystick. */
   getMovementAxes(): MovementAxes {
-    const w = this.keysDown.has('KeyW') ? 1 : 0;
-    const s = this.keysDown.has('KeyS') ? 1 : 0;
-    const d = this.keysDown.has('KeyD') ? 1 : 0;
-    const a = this.keysDown.has('KeyA') ? 1 : 0;
+    const f = this.isActionHeld('MOVE_FORWARD') ? 1 : 0;
+    const b = this.isActionHeld('MOVE_BACKWARD') ? 1 : 0;
+    const r = this.isActionHeld('MOVE_RIGHT') ? 1 : 0;
+    const l = this.isActionHeld('MOVE_LEFT') ? 1 : 0;
 
-    const keyForward = w - s;
-    const keyRight = d - a;
+    const keyForward = f - b;
+    const keyRight = r - l;
     if (keyForward !== 0 || keyRight !== 0) {
       return { forward: keyForward, right: keyRight };
     }
@@ -367,48 +395,94 @@ export class InputManager {
   /** Clear all held keys, mouse buttons, crouch toggle, touch pointers, and pending look deltas. */
   clearState(): void {
     this.keysDown.clear();
-    this.primaryFireHeld = false;
-    this.aimHeld = false;
     this.crouchToggled = false;
     this.lookDeltaX = 0;
     this.lookDeltaY = 0;
     this.touch.clearState();
   }
 
+  private isActionHeld(action: DesktopBindableActionId): boolean {
+    const pair = this.keybindings[action];
+    return (
+      (pair[0] !== null && this.keysDown.has(pair[0])) ||
+      (pair[1] !== null && this.keysDown.has(pair[1]))
+    );
+  }
+
+  private rebuildActionLookup(): void {
+    this.actionByCode.clear();
+    for (const [actionId, pair] of Object.entries(this.keybindings) as Array<
+      [DesktopBindableActionId, readonly [string | null, string | null]]
+    >) {
+      if (pair[0]) this.actionByCode.set(pair[0], actionId);
+      if (pair[1]) this.actionByCode.set(pair[1], actionId);
+    }
+  }
+
+  private triggerDiscreteAction(action: DesktopBindableActionId): void {
+    switch (action) {
+      case 'UNRENDER':
+        this.realityToggleHandler?.();
+        break;
+      case 'INTERACT':
+        this.interactHandler?.();
+        break;
+      case 'JUMP':
+        if (this.toggleCrouchMode && this.crouchToggled) {
+          this.crouchToggled = false;
+        }
+        this.jumpHandler?.();
+        break;
+      case 'PHASE_DASH':
+        this.phaseDashHandler?.();
+        break;
+      case 'HEAL':
+        this.healHandler?.();
+        break;
+      case 'RELOAD':
+        this.reloadHandler?.();
+        break;
+      case 'WEAPON_SLOT_1':
+        this.weaponSlotHandler?.(1);
+        break;
+      case 'WEAPON_SLOT_2':
+        this.weaponSlotHandler?.(2);
+        break;
+      case 'WEAPON_CYCLE':
+        this.weaponCycleHandler?.(1);
+        break;
+      case 'PRIMARY_FIRE':
+        this.primaryFireHandler?.();
+        break;
+      case 'CROUCH':
+        if (this.toggleCrouchMode) {
+          this.crouchToggled = !this.crouchToggled;
+        }
+        break;
+      case 'PAUSE':
+        this.pauseHandler?.();
+        break;
+      default:
+        break;
+    }
+  }
+
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     this.modeManager.notifyPhysicalInput('KEYBOARD_MOUSE');
+    if (this.actionsSuspended) return;
+
     this.keysDown.add(event.code);
+    const mappedAction = this.actionByCode.get(event.code);
     if (
-      (event.code === 'Space' || event.code === 'ControlLeft') &&
+      (event.code === 'Space' || mappedAction === 'JUMP' || mappedAction === 'CROUCH') &&
       this.pointerLocked &&
       typeof event.preventDefault === 'function'
     ) {
       event.preventDefault();
     }
-    if (event.repeat) return;
+    if (event.repeat || !mappedAction) return;
 
-    if (event.code === 'KeyQ') {
-      this.realityToggleHandler?.();
-    } else if (event.code === 'KeyE') {
-      this.interactHandler?.();
-    } else if (event.code === 'Space') {
-      if (this.toggleCrouchMode && this.crouchToggled) {
-        this.crouchToggled = false;
-      }
-      this.jumpHandler?.();
-    } else if (event.code === 'KeyF') {
-      this.phaseDashHandler?.();
-    } else if (event.code === 'KeyH') {
-      this.healHandler?.();
-    } else if (event.code === 'KeyR') {
-      this.reloadHandler?.();
-    } else if (event.code === 'Digit1') {
-      this.weaponSlotHandler?.(1);
-    } else if (event.code === 'Digit2') {
-      this.weaponSlotHandler?.(2);
-    } else if (event.code === 'ControlLeft' && this.toggleCrouchMode) {
-      this.crouchToggled = !this.crouchToggled;
-    }
+    this.triggerDiscreteAction(mappedAction);
   };
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
@@ -425,28 +499,29 @@ export class InputManager {
 
   private readonly handleMouseDown = (event: MouseEvent): void => {
     this.modeManager.notifyPhysicalInput('KEYBOARD_MOUSE');
-    if (!this.pointerLocked) return;
+    if (!this.pointerLocked || this.actionsSuspended) return;
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (event.button === 0) {
-      // Protect against firing on the same click/gesture that acquires pointer lock.
-      if (now - this.lockedAtMs < 120) return;
-      this.primaryFireHeld = true;
-      this.primaryFireHandler?.();
-    } else if (event.button === 2) {
-      this.aimHeld = true;
+    // Protect against firing on the same click/gesture that acquires pointer lock.
+    if (event.button === 0 && now - this.lockedAtMs < 120) return;
+
+    const code = mouseButtonToInputCode(event.button);
+    if (!code) return;
+    this.keysDown.add(code);
+    const mappedAction = this.actionByCode.get(code);
+    if (mappedAction) {
+      this.triggerDiscreteAction(mappedAction);
     }
   };
 
   private readonly handleMouseUp = (event: MouseEvent): void => {
-    if (event.button === 0) {
-      this.primaryFireHeld = false;
-    } else if (event.button === 2) {
-      this.aimHeld = false;
+    const code = mouseButtonToInputCode(event.button);
+    if (code) {
+      this.keysDown.delete(code);
     }
   };
 
   private readonly handleWheel = (event: WheelEvent): void => {
-    if (!this.pointerLocked) return;
+    if (!this.pointerLocked || this.actionsSuspended) return;
     if (Math.abs(event.deltaY) < 4) return;
     this.weaponCycleHandler?.(event.deltaY > 0 ? 1 : -1);
   };

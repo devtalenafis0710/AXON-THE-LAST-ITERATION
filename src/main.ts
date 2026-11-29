@@ -1,6 +1,7 @@
 import './styles/main.css';
 import { GameEngine, type EngineUIDom } from './core/GameEngine';
 import type { MobileControlsDom } from './ui/mobile/MobileControlsOverlay';
+import type { TouchLayoutEditorDom } from './ui/mobile/TouchLayoutEditor';
 import type { UIScreenDomElements } from './ui/UIScreenController';
 import type { JournalTabId, SettingsTabId } from './ui/UITypes';
 
@@ -86,11 +87,21 @@ const uiScreenDom: UIScreenDomElements = {
   ctrlTouchSensitivityValue: queryRequiredElement<HTMLElement>('ctrl-touch-sensitivity-value'),
   ctrlJoystickModeSelect: queryRequiredElement<HTMLSelectElement>('ctrl-joystick-mode'),
   ctrlSprintModeSelect: queryRequiredElement<HTMLSelectElement>('ctrl-sprint-mode'),
+  ctrlCustomizeTouchBtn: document.getElementById('ctrl-customize-touch-btn') as HTMLButtonElement | undefined,
+  ctrlKeybindingsList: document.getElementById('ctrl-keybindings-list') ?? undefined,
+  ctrlKeybindStatus: document.getElementById('ctrl-keybind-status') ?? undefined,
+  ctrlConflictBar: document.getElementById('ctrl-conflict-bar') ?? undefined,
+  ctrlConflictText: document.getElementById('ctrl-conflict-text') ?? undefined,
+  ctrlConflictSwapBtn: document.getElementById('ctrl-conflict-swap-btn') as HTMLButtonElement | undefined,
+  ctrlConflictOverrideBtn: document.getElementById('ctrl-conflict-override-btn') as HTMLButtonElement | undefined,
+  ctrlConflictCancelBtn: document.getElementById('ctrl-conflict-cancel-btn') as HTMLButtonElement | undefined,
   ctrlResetTutorialsBtn: queryRequiredElement<HTMLButtonElement>('ctrl-reset-tutorials-btn'),
   ctrlResetBtn: queryRequiredElement<HTMLButtonElement>('ctrl-reset-btn'),
 
   a11yOpacitySlider: queryRequiredElement<HTMLInputElement>('a11y-opacity-slider'),
   a11yOpacityValue: queryRequiredElement<HTMLElement>('a11y-opacity-value'),
+  a11ySubtitleCompactToggle: document.getElementById('a11y-subtitle-compact') as HTMLInputElement | undefined,
+  a11ySubtitleSpeakerToggle: document.getElementById('a11y-subtitle-speaker') as HTMLInputElement | undefined,
   a11yHighContrastToggle: queryRequiredElement<HTMLInputElement>('a11y-high-contrast'),
   a11yReducedMotionToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-motion'),
   a11yReducedShakeToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-shake'),
@@ -108,6 +119,7 @@ const uiScreenDom: UIScreenDomElements = {
 
   howToPlayModal: queryRequiredElement<HTMLElement>('how-to-play-modal'),
   howToPlayCloseBtn: queryRequiredElement<HTMLButtonElement>('how-to-play-close-btn'),
+  howToPlayDesktopSummary: document.getElementById('how-to-play-desktop-summary') ?? undefined,
 
   standaloneCreditsModal: queryRequiredElement<HTMLElement>('standalone-credits-modal'),
   standaloneCreditsCloseBtn: queryRequiredElement<HTMLButtonElement>('standalone-credits-close-btn'),
@@ -144,6 +156,32 @@ const mobileControlsDom: MobileControlsDom = {
     'mobile-landscape-dismiss',
   ) as HTMLButtonElement | null,
 };
+
+const touchEditorModal = document.getElementById('touch-editor-modal');
+const touchEditorDom: TouchLayoutEditorDom | undefined = touchEditorModal
+  ? {
+      modal: touchEditorModal,
+      canvasStage: queryRequiredElement<HTMLElement>('touch-editor-stage'),
+      orientationBtns: Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-editor-orientation]'),
+      ),
+      handednessBtns: Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-editor-handedness]'),
+      ),
+      selectedLabel: queryRequiredElement<HTMLElement>('touch-editor-selected-label'),
+      scaleSlider: queryRequiredElement<HTMLInputElement>('touch-editor-scale-slider'),
+      scaleValue: queryRequiredElement<HTMLElement>('touch-editor-scale-value'),
+      opacitySlider: queryRequiredElement<HTMLInputElement>('touch-editor-opacity-slider'),
+      opacityValue: queryRequiredElement<HTMLElement>('touch-editor-opacity-value'),
+      visibleToggle: queryRequiredElement<HTMLInputElement>('touch-editor-visible-toggle'),
+      trayHealToggle: queryRequiredElement<HTMLInputElement>('touch-editor-tray-heal'),
+      trayReloadToggle: queryRequiredElement<HTMLInputElement>('touch-editor-tray-reload'),
+      traySwapToggle: queryRequiredElement<HTMLInputElement>('touch-editor-tray-swap'),
+      resetBtn: queryRequiredElement<HTMLButtonElement>('touch-editor-reset-btn'),
+      cancelBtn: queryRequiredElement<HTMLButtonElement>('touch-editor-cancel-btn'),
+      saveBtn: queryRequiredElement<HTMLButtonElement>('touch-editor-save-btn'),
+    }
+  : undefined;
 
 const dom: EngineUIDom = {
   canvas: queryRequiredElement<HTMLCanvasElement>('game-canvas'),
@@ -270,6 +308,8 @@ const dom: EngineUIDom = {
   overlayError: queryRequiredElement<HTMLElement>('overlay-error'),
   uiScreenDom,
   mobileControlsDom,
+  ...(touchEditorDom ? { touchEditorDom } : {}),
+  hudBottomLeftLegend: document.getElementById('hud-bottom-left-legend'),
   titleInputModeNote: document.getElementById('title-input-mode-note'),
   hudDifficultyBadge: queryRequiredElement<HTMLElement>('hud-difficulty-badge'),
   defeatHint: queryRequiredElement<HTMLElement>('defeat-hint'),

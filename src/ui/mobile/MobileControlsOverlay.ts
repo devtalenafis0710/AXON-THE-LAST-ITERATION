@@ -1,5 +1,14 @@
 import type { TouchActionId, JoystickVisualState } from '../../player/input/InputTypes';
 import type { TouchInputController } from '../../player/input/TouchInputController';
+import {
+  cloneTouchLayoutProfile,
+  DEFAULT_TOUCH_LAYOUT_PROFILE,
+  getEffectiveControlSizePx,
+  resolveTouchOrientation,
+  type TouchCustomizableId,
+  type TouchLayoutProfile,
+  type TouchOrientationLayout,
+} from '../../player/input/TouchLayoutConfig';
 
 export interface MobileControlsDom {
   readonly root: HTMLElement;
@@ -41,6 +50,14 @@ export class MobileControlsOverlay {
   private landscapeHintDismissed = false;
   private lastInteractLabel = 'ACT';
   private lastInteractAvailable = false;
+  private hasSecondWeapon = false;
+  private sprintButtonEnabled = true;
+  private customLayoutProfile: TouchLayoutProfile = cloneTouchLayoutProfile(
+    DEFAULT_TOUCH_LAYOUT_PROFILE,
+  );
+  private customLayoutApplied = false;
+  private activeOrientationLayout: TouchOrientationLayout =
+    DEFAULT_TOUCH_LAYOUT_PROFILE.landscape;
 
   constructor(dom: MobileControlsDom, touch: TouchInputController) {
     this.dom = dom;
@@ -81,6 +98,9 @@ export class MobileControlsOverlay {
       this.setTrayOpen(false);
       this.touch.clearState();
     } else {
+      if (this.customLayoutApplied) {
+        this.applyTouchLayout(this.customLayoutProfile);
+      }
       this.updateLandscapeHint();
     }
   }
@@ -97,6 +117,129 @@ export class MobileControlsOverlay {
     this.dom.interactBtn.textContent = label;
   }
 
+  /** Apply personalized normalized portrait/landscape layout profile onto mobile touch overlay. */
+  applyTouchLayout(
+    profile: TouchLayoutProfile,
+    viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 844,
+    viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 390,
+  ): void {
+    this.customLayoutProfile = cloneTouchLayoutProfile(profile);
+    this.customLayoutApplied = true;
+    const orientation = resolveTouchOrientation(viewportWidth, viewportHeight);
+    const active =
+      orientation === 'PORTRAIT'
+        ? this.customLayoutProfile.portrait
+        : this.customLayoutProfile.landscape;
+    this.activeOrientationLayout = active;
+
+    this.dom.root.classList.toggle('is-custom-layout', true);
+    this.dom.root.classList.toggle('is-left-handed', active.handedness === 'LEFT_HANDED');
+
+    // Configure movement vs look zones for right-handed vs left-handed ergonomics
+    if (this.dom.joystickZone.style && this.dom.lookZone.style) {
+      if (active.handedness === 'LEFT_HANDED') {
+        this.dom.joystickZone.style.left = 'auto';
+        this.dom.joystickZone.style.right = '0';
+        this.dom.lookZone.style.left = '0';
+        this.dom.lookZone.style.right = 'auto';
+      } else {
+        this.dom.joystickZone.style.left = '0';
+        this.dom.joystickZone.style.right = 'auto';
+        this.dom.lookZone.style.left = 'auto';
+        this.dom.lookZone.style.right = '0';
+      }
+    }
+
+    const elementById: Readonly<Record<TouchCustomizableId, HTMLElement>> = {
+      JOYSTICK: this.dom.joystickBase,
+      PRIMARY_FIRE: this.dom.fireBtn,
+      AIM: this.dom.aimBtn,
+      INTERACT: this.dom.interactBtn,
+      JUMP: this.dom.jumpBtn,
+      CROUCH: this.dom.crouchBtn,
+      PHASE_DASH: this.dom.dashBtn,
+      UNRENDER: this.dom.unrenderBtn,
+      SPRINT: this.dom.sprintBtn,
+      MORE: this.dom.moreToggleBtn,
+      PAUSE: this.dom.pauseBtn,
+      SECONDARY_TRAY: this.dom.secondaryTray,
+    };
+
+    for (const [id, el] of Object.entries(elementById) as Array<
+      [TouchCustomizableId, HTMLElement]
+    >) {
+      const item = active.items[id];
+      if (!item || !el.style) continue;
+      const size = getEffectiveControlSizePx(id, item.scale);
+
+      if (id === 'JOYSTICK') {
+        this.touch.setJoystickScale(item.scale);
+        el.style.width = `${size.widthPx}px`;
+        el.style.height = `${size.heightPx}px`;
+        el.style.opacity = String(item.opacity);
+        // Position joystick anchor within joystickZone
+        const zoneRect = this.dom.joystickZone.getBoundingClientRect?.();
+        if (zoneRect && zoneRect.width > 0 && zoneRect.height > 0) {
+          const localX = item.x * viewportWidth - zoneRect.left;
+          const localY = item.y * viewportHeight - zoneRect.top;
+          el.style.left = `${localX.toFixed(1)}px`;
+          el.style.top = `${localY.toFixed(1)}px`;
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+          el.style.transform = 'translate(-50%, -50%)';
+        }
+        continue;
+      }
+
+      if (id === 'SECONDARY_TRAY') {
+        el.style.left = `${(item.x * 100).toFixed(2)}%`;
+        el.style.top = `${(item.y * 100).toFixed(2)}%`;
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        el.style.opacity = String(item.opacity);
+        el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
+        continue;
+      }
+
+      el.style.position = 'fixed';
+      el.style.left = `${(item.x * 100).toFixed(2)}%`;
+      el.style.top = `${(item.y * 100).toFixed(2)}%`;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.width = `${size.widthPx}px`;
+      el.style.height = `${size.heightPx}px`;
+      el.style.minWidth = `${size.widthPx}px`;
+      el.style.minHeight = `${size.heightPx}px`;
+      el.style.opacity = String(item.opacity);
+      el.style.transform = 'translate(-50%, -50%)';
+
+      if (id === 'SPRINT') {
+        el.classList.toggle('hidden', !item.visible || !this.sprintButtonEnabled);
+      } else {
+        el.classList.toggle('hidden', !item.visible);
+      }
+    }
+
+    // Apply custom Secondary Tray button order & visibility
+    const trayMap: Readonly<Record<'HEAL' | 'RELOAD' | 'WEAPON_CYCLE', HTMLButtonElement>> = {
+      HEAL: this.dom.healBtn,
+      RELOAD: this.dom.reloadBtn,
+      WEAPON_CYCLE: this.dom.swapWeaponBtn,
+    };
+    const hiddenSet = new Set(active.hiddenSecondaryActions);
+    for (let i = 0; i < active.secondaryOrder.length; i++) {
+      const act = active.secondaryOrder[i]!;
+      const btn = trayMap[act];
+      if (!btn) continue;
+      if (btn.style) {
+        btn.style.order = String(i);
+      }
+      const hidden =
+        hiddenSet.has(act) || (act === 'WEAPON_CYCLE' && !this.hasSecondWeapon);
+      btn.classList.toggle('hidden', hidden);
+    }
+  }
+
   /** Sync compact cooldown/state badges on touch action buttons. */
   syncAbilityStatus(params: {
     readonly unrenderActive: boolean;
@@ -106,6 +249,9 @@ export class MobileControlsOverlay {
     readonly hasSecondWeapon: boolean;
     readonly sprintButtonVisible: boolean;
   }): void {
+    this.hasSecondWeapon = params.hasSecondWeapon;
+    this.sprintButtonEnabled = params.sprintButtonVisible;
+
     this.dom.unrenderBtn.classList.toggle('is-active-mode', params.unrenderActive);
     this.dom.unrenderBtn.textContent = params.unrenderActive
       ? `ON ${Math.round(params.unrenderPercent)}%`
@@ -113,15 +259,26 @@ export class MobileControlsOverlay {
     this.dom.dashBtn.classList.toggle('is-cooldown', !params.dashReady);
     this.dom.healBtn.textContent = `HEAL (${params.healCharges})`;
     this.dom.healBtn.classList.toggle('is-cooldown', params.healCharges <= 0);
-    this.dom.swapWeaponBtn.classList.toggle('hidden', !params.hasSecondWeapon);
-    this.dom.sprintBtn.classList.toggle('hidden', !params.sprintButtonVisible);
+
+    const hiddenSecondary = new Set(this.activeOrientationLayout.hiddenSecondaryActions);
+    this.dom.healBtn.classList.toggle('hidden', hiddenSecondary.has('HEAL'));
+    this.dom.reloadBtn.classList.toggle('hidden', hiddenSecondary.has('RELOAD'));
+    this.dom.swapWeaponBtn.classList.toggle(
+      'hidden',
+      !params.hasSecondWeapon || hiddenSecondary.has('WEAPON_CYCLE'),
+    );
+    const sprintVisible =
+      params.sprintButtonVisible &&
+      (this.customLayoutApplied ? this.activeOrientationLayout.items.SPRINT.visible : true);
+    this.dom.sprintBtn.classList.toggle('hidden', !sprintVisible);
   }
 
   setTrayOpen(open: boolean): void {
-    this.trayOpen = open;
-    this.dom.secondaryTray.classList.toggle('hidden', !open);
-    this.dom.moreToggleBtn.classList.toggle('is-pressed', open);
-    this.dom.moreToggleBtn.setAttribute('aria-expanded', String(open));
+    const allowTray = !this.customLayoutApplied || this.activeOrientationLayout.items.SECONDARY_TRAY.visible;
+    this.trayOpen = allowTray ? open : false;
+    this.dom.secondaryTray.classList.toggle('hidden', !this.trayOpen);
+    this.dom.moreToggleBtn.classList.toggle('is-pressed', this.trayOpen);
+    this.dom.moreToggleBtn.setAttribute('aria-expanded', String(this.trayOpen));
   }
 
   updateLandscapeHint(): void {
@@ -130,6 +287,9 @@ export class MobileControlsOverlay {
       typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.05;
     const show = this.visible && isPortrait && !this.landscapeHintDismissed;
     this.dom.landscapeHint.classList.toggle('hidden', !show);
+    if (this.customLayoutApplied && this.visible) {
+      this.applyTouchLayout(this.customLayoutProfile);
+    }
   }
 
   dispose(): void {
@@ -154,9 +314,23 @@ export class MobileControlsOverlay {
         base.style.transform = 'translate(-50%, -50%)';
       }
     } else if (!state.active || this.touch.getJoystickMode() === 'FIXED') {
-      base.style.left = '';
-      base.style.top = '';
-      base.style.transform = '';
+      if (this.customLayoutApplied) {
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 844;
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 390;
+        const rect = this.dom.joystickZone.getBoundingClientRect?.();
+        const joyItem = this.activeOrientationLayout.items.JOYSTICK;
+        if (rect && rect.width > 0 && rect.height > 0) {
+          const localX = joyItem.x * vw - rect.left;
+          const localY = joyItem.y * vh - rect.top;
+          base.style.left = `${localX.toFixed(1)}px`;
+          base.style.top = `${localY.toFixed(1)}px`;
+          base.style.transform = 'translate(-50%, -50%)';
+        }
+      } else {
+        base.style.left = '';
+        base.style.top = '';
+        base.style.transform = '';
+      }
     }
 
     knob.style.transform = `translate3d(${state.knobX.toFixed(1)}px, ${state.knobY.toFixed(1)}px, 0)`;

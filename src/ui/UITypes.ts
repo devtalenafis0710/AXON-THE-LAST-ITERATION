@@ -3,6 +3,8 @@ import type {
   TouchJoystickMode,
   TouchSprintMode,
 } from '../player/input/InputTypes';
+import type { DesktopKeybindingMap } from '../player/input/KeybindingConfig';
+import type { TouchLayoutProfile } from '../player/input/TouchLayoutConfig';
 
 export type GraphicsPreset = 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA' | 'AUTO';
 
@@ -55,12 +57,16 @@ export interface ControlsSettingsSnapshot {
   readonly touchSensitivity?: number;
   readonly touchJoystickMode?: TouchJoystickMode;
   readonly touchSprintMode?: TouchSprintMode;
+  readonly keybindings?: DesktopKeybindingMap;
+  readonly touchLayout?: TouchLayoutProfile;
 }
 
 export interface AccessibilitySettingsSnapshot {
   readonly subtitlesEnabled: boolean;
   readonly subtitleSize: SubtitleSizeMode;
   readonly subtitleOpacity: number;
+  readonly subtitleCompact?: boolean;
+  readonly subtitleShowSpeaker?: boolean;
   readonly highContrast: boolean;
   readonly reducedMotion: boolean;
   readonly reducedCameraShake: boolean;

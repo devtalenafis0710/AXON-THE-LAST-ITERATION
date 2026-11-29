@@ -35,6 +35,7 @@ export class TouchInputController {
   private sprintMode: TouchSprintMode = 'HOLD_BUTTON';
   private touchSensitivity = 1.0;
   private transientSensitivityMultiplier = 1.0;
+  private joystickScale = 1.0;
 
   // Virtual joystick pointer state
   private joystickPointerId: number | null = null;
@@ -102,6 +103,14 @@ export class TouchInputController {
 
   getTouchSensitivity(): number {
     return this.touchSensitivity;
+  }
+
+  setJoystickScale(scale: number): void {
+    this.joystickScale = Math.min(1.45, Math.max(0.75, scale));
+  }
+
+  getJoystickScale(): number {
+    return this.joystickScale;
   }
 
   setTransientSensitivityMultiplier(multiplier: number): void {
@@ -390,7 +399,7 @@ export class TouchInputController {
     const rawDx = clientX - this.joystickOriginX;
     const rawDy = clientY - this.joystickOriginY;
     const dist = Math.hypot(rawDx, rawDy);
-    const maxR = Math.max(12, this.config.joystickMaxRadiusPx);
+    const maxR = Math.max(18, this.config.joystickMaxRadiusPx * this.joystickScale);
     const clampedDist = Math.min(dist, maxR);
     const ratio = clampedDist / maxR;
 

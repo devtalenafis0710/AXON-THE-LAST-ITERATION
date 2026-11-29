@@ -9,6 +9,16 @@ import type {
   TouchJoystickMode,
   TouchSprintMode,
 } from '../player/input/InputTypes';
+import {
+  cloneDesktopKeybindings,
+  DEFAULT_DESKTOP_KEYBINDINGS,
+  sanitizeDesktopKeybindings,
+} from '../player/input/KeybindingConfig';
+import {
+  cloneTouchLayoutProfile,
+  DEFAULT_TOUCH_LAYOUT_PROFILE,
+  sanitizeTouchLayoutProfile,
+} from '../player/input/TouchLayoutConfig';
 import type {
   AccessibilitySettingsSnapshot,
   ControlsSettingsSnapshot,
@@ -85,12 +95,16 @@ export const DEFAULT_CONTROLS_SETTINGS: Required<ControlsSettingsSnapshot> = {
   touchSensitivity: 1.0,
   touchJoystickMode: 'FLOATING',
   touchSprintMode: 'HOLD_BUTTON',
+  keybindings: cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS),
+  touchLayout: cloneTouchLayoutProfile(DEFAULT_TOUCH_LAYOUT_PROFILE),
 };
 
 export const DEFAULT_ACCESSIBILITY_SETTINGS: Required<AccessibilitySettingsSnapshot> = {
   subtitlesEnabled: true,
   subtitleSize: 'STANDARD',
-  subtitleOpacity: 0.88,
+  subtitleOpacity: 0.72,
+  subtitleCompact: true,
+  subtitleShowSpeaker: true,
   highContrast: false,
   reducedMotion: false,
   reducedCameraShake: false,
@@ -100,7 +114,11 @@ export const DEFAULT_ACCESSIBILITY_SETTINGS: Required<AccessibilitySettingsSnaps
 
 export const DEFAULT_USER_SETTINGS: UserSettingsSnapshot = {
   graphics: { ...GRAPHICS_PRESET_CONFIGS.MEDIUM, showPerformanceStats: false },
-  controls: { ...DEFAULT_CONTROLS_SETTINGS },
+  controls: {
+    ...DEFAULT_CONTROLS_SETTINGS,
+    keybindings: cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS),
+    touchLayout: cloneTouchLayoutProfile(DEFAULT_TOUCH_LAYOUT_PROFILE),
+  },
   accessibility: { ...DEFAULT_ACCESSIBILITY_SETTINGS },
 };
 
@@ -190,7 +208,11 @@ export class UserSettingsManager {
   public getSnapshot(): UserSettingsSnapshot {
     return {
       graphics: { ...this.snapshot.graphics },
-      controls: { ...this.snapshot.controls },
+      controls: {
+        ...this.snapshot.controls,
+        keybindings: cloneDesktopKeybindings(this.snapshot.controls.keybindings),
+        touchLayout: cloneTouchLayoutProfile(this.snapshot.controls.touchLayout),
+      },
       accessibility: { ...this.snapshot.accessibility },
     };
   }
@@ -283,6 +305,12 @@ export class UserSettingsManager {
         touchSprintMode: partial.touchSprintMode
           ? sanitizeSprintMode(partial.touchSprintMode)
           : (cur.touchSprintMode ?? 'HOLD_BUTTON'),
+        keybindings: partial.keybindings
+          ? sanitizeDesktopKeybindings(partial.keybindings)
+          : cloneDesktopKeybindings(cur.keybindings),
+        touchLayout: partial.touchLayout
+          ? sanitizeTouchLayoutProfile(partial.touchLayout)
+          : cloneTouchLayoutProfile(cur.touchLayout),
       },
     };
     this.saveAndNotify();
@@ -311,6 +339,14 @@ export class UserSettingsManager {
             cur.subtitleOpacity,
           ).toFixed(2),
         ),
+        subtitleCompact:
+          typeof partial.subtitleCompact === 'boolean'
+            ? partial.subtitleCompact
+            : (cur.subtitleCompact ?? true),
+        subtitleShowSpeaker:
+          typeof partial.subtitleShowSpeaker === 'boolean'
+            ? partial.subtitleShowSpeaker
+            : (cur.subtitleShowSpeaker ?? true),
         highContrast:
           typeof partial.highContrast === 'boolean' ? partial.highContrast : cur.highContrast,
         reducedMotion:
@@ -337,7 +373,14 @@ export class UserSettingsManager {
         graphics: buildDefaultGraphicsForDevice(this.mobileProfile),
       };
     } else if (category === 'CONTROLS') {
-      this.snapshot = { ...this.snapshot, controls: { ...DEFAULT_CONTROLS_SETTINGS } };
+      this.snapshot = {
+        ...this.snapshot,
+        controls: {
+          ...DEFAULT_CONTROLS_SETTINGS,
+          keybindings: cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS),
+          touchLayout: cloneTouchLayoutProfile(DEFAULT_TOUCH_LAYOUT_PROFILE),
+        },
+      };
     } else {
       this.snapshot = {
         ...this.snapshot,
@@ -351,7 +394,11 @@ export class UserSettingsManager {
   public resetAll(): UserSettingsSnapshot {
     this.snapshot = {
       graphics: buildDefaultGraphicsForDevice(this.mobileProfile),
-      controls: { ...DEFAULT_CONTROLS_SETTINGS },
+      controls: {
+        ...DEFAULT_CONTROLS_SETTINGS,
+        keybindings: cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS),
+        touchLayout: cloneTouchLayoutProfile(DEFAULT_TOUCH_LAYOUT_PROFILE),
+      },
       accessibility: { ...DEFAULT_ACCESSIBILITY_SETTINGS },
     };
     this.saveAndNotify();
@@ -363,7 +410,11 @@ export class UserSettingsManager {
     if (!this.storage) {
       return {
         graphics: fallbackGraphics,
-        controls: { ...DEFAULT_CONTROLS_SETTINGS },
+        controls: {
+          ...DEFAULT_CONTROLS_SETTINGS,
+          keybindings: cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS),
+          touchLayout: cloneTouchLayoutProfile(DEFAULT_TOUCH_LAYOUT_PROFILE),
+        },
         accessibility: { ...DEFAULT_ACCESSIBILITY_SETTINGS },
       };
     }
@@ -372,7 +423,11 @@ export class UserSettingsManager {
       if (!raw) {
         return {
           graphics: fallbackGraphics,
-          controls: { ...DEFAULT_CONTROLS_SETTINGS },
+          controls: {
+            ...DEFAULT_CONTROLS_SETTINGS,
+            keybindings: cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS),
+            touchLayout: cloneTouchLayoutProfile(DEFAULT_TOUCH_LAYOUT_PROFILE),
+          },
           accessibility: { ...DEFAULT_ACCESSIBILITY_SETTINGS },
         };
       }
@@ -406,11 +461,16 @@ export class UserSettingsManager {
           touchSensitivity: Number(clamp(c.touchSensitivity ?? 1.0, 0.2, 2.5, 1.0).toFixed(2)),
           touchJoystickMode: sanitizeJoystickMode(c.touchJoystickMode),
           touchSprintMode: sanitizeSprintMode(c.touchSprintMode),
+          keybindings: sanitizeDesktopKeybindings(c.keybindings),
+          touchLayout: sanitizeTouchLayoutProfile(c.touchLayout),
         },
         accessibility: {
           subtitlesEnabled: typeof a.subtitlesEnabled === 'boolean' ? a.subtitlesEnabled : true,
           subtitleSize: sanitizeSubtitleSize(a.subtitleSize),
-          subtitleOpacity: Number(clamp(a.subtitleOpacity ?? 0.88, 0.45, 0.98, 0.88).toFixed(2)),
+          subtitleOpacity: Number(clamp(a.subtitleOpacity ?? 0.72, 0.45, 0.98, 0.72).toFixed(2)),
+          subtitleCompact: typeof a.subtitleCompact === 'boolean' ? a.subtitleCompact : true,
+          subtitleShowSpeaker:
+            typeof a.subtitleShowSpeaker === 'boolean' ? a.subtitleShowSpeaker : true,
           highContrast: typeof a.highContrast === 'boolean' ? a.highContrast : false,
           reducedMotion: typeof a.reducedMotion === 'boolean' ? a.reducedMotion : false,
           reducedCameraShake:
@@ -423,7 +483,11 @@ export class UserSettingsManager {
     } catch {
       return {
         graphics: fallbackGraphics,
-        controls: { ...DEFAULT_CONTROLS_SETTINGS },
+        controls: {
+          ...DEFAULT_CONTROLS_SETTINGS,
+          keybindings: cloneDesktopKeybindings(DEFAULT_DESKTOP_KEYBINDINGS),
+          touchLayout: cloneTouchLayoutProfile(DEFAULT_TOUCH_LAYOUT_PROFILE),
+        },
         accessibility: { ...DEFAULT_ACCESSIBILITY_SETTINGS },
       };
     }

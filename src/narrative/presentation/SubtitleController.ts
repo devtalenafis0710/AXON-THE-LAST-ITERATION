@@ -1,4 +1,5 @@
 import type { TypedEventBus } from '../../core/TypedEventBus';
+import { splitTextToSubtitleSegments } from '../dialogue/DialogueManager';
 import type {
   CommunicationChannel,
   NarrativeSpeakerId,
@@ -43,9 +44,14 @@ export class SubtitleController {
     size: 'STANDARD',
     highContrastBg: true,
   };
-  private backgroundOpacity = 0.88;
+  private backgroundOpacity = 0.72;
+  private compactMode = true;
+  private showSpeaker = true;
+  private maxCharsPerLine = 50;
 
   private activeLineId: string | null = null;
+  private activeRawText = '';
+  private activeSuppliedSegments: readonly string[] = [];
   private activeSegments: readonly string[] = [];
   private activeDurationSeconds = 0;
   private elapsedSeconds = 0;
@@ -62,6 +68,14 @@ export class SubtitleController {
     return this.settings;
   }
 
+  public isCompactMode(): boolean {
+    return this.compactMode;
+  }
+
+  public isSpeakerVisible(): boolean {
+    return this.showSpeaker;
+  }
+
   public updateSettings(partial: Partial<SubtitleSettings>): void {
     this.settings = {
       ...this.settings,
@@ -72,6 +86,17 @@ export class SubtitleController {
       this.hide();
     } else if (this.activeLineId) {
       this.dom.container.classList.remove('hidden');
+    }
+  }
+
+  /** Set responsive line wrap ceiling (e.g. ~40 chars on compact mobile, 50 on desktop) without truncating text. */
+  public setResponsiveWrapChars(maxCharsPerLine: number): void {
+    const safe = Math.max(32, Math.min(64, Math.round(maxCharsPerLine)));
+    if (safe === this.maxCharsPerLine) return;
+    this.maxCharsPerLine = safe;
+    if (this.activeLineId) {
+      this.recomputeActiveSegments();
+      this.syncSegmentText();
     }
   }
 
@@ -89,6 +114,8 @@ export class SubtitleController {
 
   public clear(): void {
     this.activeLineId = null;
+    this.activeRawText = '';
+    this.activeSuppliedSegments = [];
     this.activeSegments = [];
     this.activeDurationSeconds = 0;
     this.elapsedSeconds = 0;
@@ -107,10 +134,9 @@ export class SubtitleController {
     this.unsubscribers.push(
       this.eventBus.on('dialogue:lineStarted', (payload) => {
         this.activeLineId = payload.lineId;
-        this.activeSegments =
-          payload.subtitleSegments.length > 0
-            ? payload.subtitleSegments
-            : [payload.text];
+        this.activeRawText = payload.text;
+        this.activeSuppliedSegments = payload.subtitleSegments;
+        this.recomputeActiveSegments();
         this.activeDurationSeconds = Math.max(payload.durationSeconds, 0.5);
         this.elapsedSeconds = 0;
 
@@ -148,6 +174,28 @@ export class SubtitleController {
     );
   }
 
+  private recomputeActiveSegments(): void {
+    const raw = this.activeRawText.trim();
+    const supplied = this.activeSuppliedSegments;
+    const fitsCompactLimit =
+      supplied.length > 0 &&
+      supplied.every((seg) => {
+        const lines = seg.split('\n');
+        return (
+          lines.length <= 2 &&
+          lines.every((line) => line.length <= this.maxCharsPerLine)
+        );
+      });
+
+    if (fitsCompactLimit) {
+      this.activeSegments = supplied;
+    } else if (raw.length > 0) {
+      this.activeSegments = splitTextToSubtitleSegments(raw, this.maxCharsPerLine, 2);
+    } else {
+      this.activeSegments = supplied.length > 0 ? supplied : [''];
+    }
+  }
+
   private syncSegmentText(): void {
     if (this.activeSegments.length === 0) {
       return;
@@ -163,12 +211,27 @@ export class SubtitleController {
     this.dom.textBody.textContent = this.activeSegments[index] ?? '';
   }
 
-  public applyAccessibility(opts: { opacity?: number; highContrast?: boolean }): void {
+  public getActiveSegments(): readonly string[] {
+    return this.activeSegments;
+  }
+
+  public applyAccessibility(opts: {
+    opacity?: number;
+    highContrast?: boolean;
+    compactMode?: boolean;
+    showSpeaker?: boolean;
+  }): void {
     if (typeof opts.opacity === 'number' && Number.isFinite(opts.opacity)) {
-      this.backgroundOpacity = Math.max(0.4, Math.min(1.0, opts.opacity));
+      this.backgroundOpacity = Math.max(0.45, Math.min(1.0, opts.opacity));
     }
     if (typeof opts.highContrast === 'boolean') {
       this.settings = { ...this.settings, highContrastBg: opts.highContrast };
+    }
+    if (typeof opts.compactMode === 'boolean') {
+      this.compactMode = opts.compactMode;
+    }
+    if (typeof opts.showSpeaker === 'boolean') {
+      this.showSpeaker = opts.showSpeaker;
     }
     this.applySettingsToDom();
   }
@@ -179,10 +242,13 @@ export class SubtitleController {
 
   private applySettingsToDom(): void {
     this.dom.container.classList.toggle('is-large', this.settings.size === 'LARGE');
+    this.dom.container.classList.toggle('is-compact', this.compactMode);
+    this.dom.container.classList.toggle('is-speaker-hidden', !this.showSpeaker);
     this.dom.container.classList.toggle(
       'is-high-contrast',
       this.settings.highContrastBg,
     );
+    this.dom.speakerLabel.classList?.toggle('hidden', !this.showSpeaker);
     if (this.dom.container.style && typeof this.dom.container.style.setProperty === 'function') {
       this.dom.container.style.setProperty(
         '--subtitle-bg-opacity',

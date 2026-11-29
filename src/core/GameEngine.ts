@@ -39,6 +39,13 @@ import { EnemyProjectileManager } from '../enemies/EnemyProjectileManager';
 import { EnemyVisualFactory } from '../enemies/EnemyVisualFactory';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { InputManager } from '../player/InputManager';
+import {
+  DEFAULT_DESKTOP_KEYBINDINGS,
+  getMovementGroupLabel,
+  getPrimaryBindingLabel,
+  type DesktopKeybindingMap,
+} from '../player/input/KeybindingConfig';
+import { DEFAULT_TOUCH_LAYOUT_PROFILE } from '../player/input/TouchLayoutConfig';
 import { PlayerController } from '../player/PlayerController';
 import { AudioEventRouter } from '../audio/AudioEventRouter';
 import { AudioManager } from '../audio/AudioManager';
@@ -97,6 +104,10 @@ import {
   MobileControlsOverlay,
   type MobileControlsDom,
 } from '../ui/mobile/MobileControlsOverlay';
+import {
+  TouchLayoutEditor,
+  type TouchLayoutEditorDom,
+} from '../ui/mobile/TouchLayoutEditor';
 import type { UserSettingsSnapshot } from '../ui/UITypes';
 import { UserSettingsManager } from '../ui/UserSettingsManager';
 import { type GreyboxLabLayout } from '../world/GreyboxLabLayout';
@@ -241,6 +252,8 @@ export interface EngineUIDom {
   readonly overlayError: HTMLElement;
   readonly uiScreenDom?: UIScreenDomElements;
   readonly mobileControlsDom?: MobileControlsDom;
+  readonly touchEditorDom?: TouchLayoutEditorDom;
+  readonly hudBottomLeftLegend?: HTMLElement | null;
   readonly titleInputModeNote?: HTMLElement | null;
   readonly hudDifficultyBadge?: HTMLElement;
   readonly defeatHint?: HTMLElement;
@@ -316,6 +329,7 @@ export class GameEngine {
   private readonly campaignTelemetry: CampaignTelemetry;
   private uiScreenController: UIScreenController | null = null;
   private mobileControls: MobileControlsOverlay | null = null;
+  private touchLayoutEditor: TouchLayoutEditor | null = null;
   private readonly notifications: NotificationController;
   private hasStartedSession = false;
   private readonly visitedRegions = new Set<WorldRegionId>();
@@ -990,6 +1004,7 @@ export class GameEngine {
       });
       this.input.setPauseHandler(() => {
         if (this.stateMachine.state === 'PLAYING' && this.stateMachine.canTransition('PAUSED')) {
+          this.input.exitPointerLock();
           this.stateMachine.transition('PAUSED');
         }
       });
@@ -1299,6 +1314,8 @@ export class GameEngine {
     this.input.detach();
     this.mobileControls?.dispose();
     this.mobileControls = null;
+    this.touchLayoutEditor?.dispose();
+    this.touchLayoutEditor = null;
 
     for (const unsub of this.unsubscribers) {
       unsub();
@@ -1314,6 +1331,7 @@ export class GameEngine {
     this.dom.subtitleEnabledToggle.removeEventListener('change', this.handleSubtitleToggle);
     this.dom.subtitleSizeButton.removeEventListener('click', this.handleSubtitleSizeClick);
     window.removeEventListener('keydown', this.handleWindowKeyDown);
+    window.removeEventListener('resize', this.handleViewportResize);
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     }
@@ -1414,6 +1432,7 @@ export class GameEngine {
     this.dom.subtitleEnabledToggle.addEventListener('change', this.handleSubtitleToggle);
     this.dom.subtitleSizeButton.addEventListener('click', this.handleSubtitleSizeClick);
     window.addEventListener('keydown', this.handleWindowKeyDown);
+    window.addEventListener('resize', this.handleViewportResize);
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this.handleVisibilityChange);
     }
@@ -1476,11 +1495,10 @@ export class GameEngine {
         this.updateWeaponHud();
       }),
       this.eventBus.on('weapon:empty', ({ reserveRemaining }) => {
-        const mode = this.input.modeManager.getResolvedMode();
         this.showStatusBanner(
           reserveRemaining > 0
-            ? formatPromptForInputMode('MAGAZINE EMPTY — [R] TO RELOAD', mode)
-            : formatPromptForInputMode('OUT OF AMMUNITION — RESUPPLY IN RENDERED MODE [Q]', mode),
+            ? this.formatPrompt('MAGAZINE EMPTY — [R] TO RELOAD')
+            : this.formatPrompt('OUT OF AMMUNITION — RESUPPLY IN RENDERED MODE [Q]'),
           'HIGH',
           'weapon-empty',
         );
@@ -1589,10 +1607,7 @@ export class GameEngine {
       this.eventBus.on('causality:circuitResolved', ({ source }) => {
         if (source === 'ANCHOR_REPAIR') {
           this.showStatusBanner(
-            formatPromptForInputMode(
-              'CIRCUIT REPAIRED — ACTIVATE POWER TERMINAL [E]',
-              this.input.modeManager.getResolvedMode(),
-            ),
+            this.formatPrompt('CIRCUIT REPAIRED — ACTIVATE POWER TERMINAL [E]'),
             'HIGH',
             'causality-repaired',
           );
@@ -1786,10 +1801,7 @@ export class GameEngine {
       }),
       this.eventBus.on('coreOverload:ready', () => {
         this.showStatusBanner(
-          formatPromptForInputMode(
-            'CORE OVERLOAD READY — [E] INITIATE',
-            this.input.modeManager.getResolvedMode(),
-          ),
+          this.formatPrompt('CORE OVERLOAD READY — [E] INITIATE'),
           'HIGH',
           'core-overload-ready',
         );
@@ -1850,10 +1862,7 @@ export class GameEngine {
           this.mobileControls?.setInteractContext(false, 'ACT');
           return;
         }
-        const formatted = formatPromptForInputMode(
-          target.prompt,
-          this.input.modeManager.getResolvedMode(),
-        );
+        const formatted = this.formatPrompt(target.prompt);
         this.setHudText(this.dom.hudPrompt, formatted);
         this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
         this.setHudFlag(this.dom.hudPrompt, 'is-locked', !target.canActivate);
@@ -2132,7 +2141,7 @@ export class GameEngine {
 
     if (nextPromptText) {
       this.lockedGatePromptActive = false;
-      this.setHudText(this.dom.hudPrompt, formatPromptForInputMode(nextPromptText, inputMode));
+      this.setHudText(this.dom.hudPrompt, this.formatPrompt(nextPromptText));
       this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
       this.setHudFlag(this.dom.hudPrompt, 'is-locked', promptLocked);
       this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', reticleTargeted);
@@ -2157,7 +2166,7 @@ export class GameEngine {
     if (gateAlert) {
       this.notifications.notify({
         key: `gate-locked-${gateAlert.gateId}`,
-        message: formatPromptForInputMode(gateAlert.notificationMessage, inputMode),
+        message: this.formatPrompt(gateAlert.notificationMessage),
         priority: 'HIGH',
         durationMs: 3600,
         cooldownMs: 6500,
@@ -2165,7 +2174,7 @@ export class GameEngine {
     }
     if (!nextPromptText && !this.anchorInteraction?.targetedAnchor) {
       if (gateAlert) {
-        this.setHudText(this.dom.hudPrompt, formatPromptForInputMode(gateAlert.promptMessage, inputMode));
+        this.setHudText(this.dom.hudPrompt, this.formatPrompt(gateAlert.promptMessage));
         this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
         this.setHudFlag(this.dom.hudPrompt, 'is-locked', true);
         this.lockedGatePromptActive = true;
@@ -2440,12 +2449,11 @@ export class GameEngine {
       `MAIN: ${snap.mainRouteAccessible ? 'OPEN' : 'SEALED'} // MAINT: ${snap.maintenanceRouteAccessible ? 'OPEN' : 'SEALED'}`,
     );
     const latest = snap.consequenceHistory[snap.consequenceHistory.length - 1];
-    const mode = this.input.modeManager.getResolvedMode();
     this.setHudText(
       conseqEl,
       latest
         ? latest.label
-        : formatPromptForInputMode('Inspect Power Terminal [E] or Circuit [Q]', mode),
+        : this.formatPrompt('Inspect Power Terminal [E] or Circuit [Q]'),
     );
   }
 
@@ -3035,7 +3043,7 @@ export class GameEngine {
 
     if (this.dom.hudNavHint) {
       if (nav?.guidanceHint && this.stateMachine.isPlaying()) {
-        this.setHudText(this.dom.hudNavHint, formatPromptForInputMode(nav.guidanceHint, inputMode));
+        this.setHudText(this.dom.hudNavHint, this.formatPrompt(nav.guidanceHint));
         this.setHudFlag(this.dom.hudNavHint, 'hidden', false);
       } else {
         this.setHudFlag(this.dom.hudNavHint, 'hidden', true);
@@ -3077,6 +3085,7 @@ export class GameEngine {
       const formattedTutorial = formatTutorialForInputMode(
         tutorial,
         this.input.modeManager.getResolvedMode(),
+        this.input.getKeybindings(),
       );
       this.setHudText(this.dom.hudTutorialTitle, formattedTutorial.title);
       this.setHudText(this.dom.hudTutorialPrompt, formattedTutorial.prompt);
@@ -3165,6 +3174,10 @@ export class GameEngine {
     }
   };
 
+  private readonly handleViewportResize = (): void => {
+    this.syncResponsivePresentation();
+  };
+
   private readonly handleWindowKeyDown = (event: KeyboardEvent): void => {
     if (event.code === 'F3') {
       event.preventDefault();
@@ -3176,6 +3189,11 @@ export class GameEngine {
       return;
     }
     if (event.code !== 'Escape') return;
+    if (this.touchLayoutEditor?.isOpen) {
+      event.preventDefault();
+      this.touchLayoutEditor.cancelAndClose();
+      return;
+    }
     if (this.uiScreenController?.handleEscapeKey()) {
       event.preventDefault();
     }
@@ -3190,6 +3208,23 @@ export class GameEngine {
         this.applyDifficultySnapshot();
       }),
     );
+
+    if (this.dom.touchEditorDom) {
+      this.touchLayoutEditor = new TouchLayoutEditor(this.dom.touchEditorDom, {
+        onSave: (profile) => {
+          this.userSettings.updateControls({ touchLayout: profile });
+          this.input.setGameplayActionsSuspended(false);
+        },
+        onCancel: () => {
+          this.input.setGameplayActionsSuspended(false);
+        },
+        onUiClickSound: () => {
+          void this.audioManager?.initialize().then(() => {
+            this.audioManager?.play('ui.button.activate');
+          });
+        },
+      });
+    }
 
     if (!this.dom.uiScreenDom) return;
     if (this.dom.uiScreenDom.titleDifficultySelect) {
@@ -3248,6 +3283,16 @@ export class GameEngine {
         this.updateCampaignHud();
         this.eventBus.emit('tutorial:reset', {});
         this.showStatusBanner('TUTORIALS RESET', 'NORMAL', 'tutorials-reset');
+      },
+      onOpenTouchEditor: () => {
+        if (!this.touchLayoutEditor) return;
+        this.input.setGameplayActionsSuspended(true);
+        this.touchLayoutEditor.open(
+          this.cachedUserSettings.controls.touchLayout ?? DEFAULT_TOUCH_LAYOUT_PROFILE,
+        );
+      },
+      onCaptureStateChanged: (capturing) => {
+        this.input.setGameplayActionsSuspended(capturing);
       },
       onToggleFullscreen: () => {
         if (typeof document === 'undefined' || !document.fullscreenEnabled) return;
@@ -3353,6 +3398,11 @@ export class GameEngine {
     this.input.setTouchSensitivity(snap.controls.touchSensitivity ?? 1.0);
     this.input.setTouchJoystickMode(snap.controls.touchJoystickMode ?? 'FLOATING');
     this.input.setTouchSprintMode(snap.controls.touchSprintMode ?? 'HOLD_BUTTON');
+    this.input.setKeybindings(snap.controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS);
+    this.mobileControls?.applyTouchLayout(
+      snap.controls.touchLayout ?? DEFAULT_TOUCH_LAYOUT_PROFILE,
+    );
+    this.updateHudBottomLeftLegend(snap.controls.keybindings ?? DEFAULT_DESKTOP_KEYBINDINGS);
     this.input.setToggleCrouch(snap.controls.toggleCrouch);
     this.playerController?.setInvertY(snap.controls.invertY);
     this.dom.sensitivitySlider.value = snap.controls.mouseSensitivity.toFixed(2);
@@ -3369,7 +3419,10 @@ export class GameEngine {
     this.subtitleController?.applyAccessibility({
       opacity: snap.accessibility.subtitleOpacity,
       highContrast: snap.accessibility.highContrast,
+      compactMode: snap.accessibility.subtitleCompact ?? true,
+      showSpeaker: snap.accessibility.subtitleShowSpeaker ?? true,
     });
+    this.syncResponsivePresentation();
 
     this.sceneManager.setReducedMotion(
       snap.accessibility.reducedMotion || snap.accessibility.reducedCameraShake,
@@ -3410,7 +3463,7 @@ export class GameEngine {
       objectiveDetail: snap?.activePrimaryObjective?.description ?? '',
       ...(navSnap?.destinationLabel ? { destinationLabel: navSnap.destinationLabel } : {}),
       ...(navSnap?.guidanceHint
-        ? { navigationHint: formatPromptForInputMode(navSnap.guidanceHint, inputMode) }
+        ? { navigationHint: this.formatPrompt(navSnap.guidanceHint) }
         : {}),
       discoveredRecords: history.map((entry) => ({
         speaker: entry.speakerDisplayName,
@@ -3458,8 +3511,54 @@ export class GameEngine {
     };
   }
 
+  private formatPrompt(rawPrompt: string): string {
+    return formatPromptForInputMode(
+      rawPrompt,
+      this.input.modeManager.getResolvedMode(),
+      this.input.getKeybindings(),
+    );
+  }
+
+  private syncResponsivePresentation(): void {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const h = typeof window !== 'undefined' ? window.innerHeight : 720;
+    this.subtitleController?.setResponsiveWrapChars(w < 640 ? 40 : 50);
+    this.mobileControls?.applyTouchLayout(
+      this.cachedUserSettings.controls.touchLayout ?? DEFAULT_TOUCH_LAYOUT_PROFILE,
+      w,
+      h,
+    );
+  }
+
+  private updateHudBottomLeftLegend(kb: DesktopKeybindingMap): void {
+    const el = this.dom.hudBottomLeftLegend;
+    if (!el || typeof document === 'undefined' || typeof el.replaceChildren !== 'function') return;
+    const entries: readonly [string, string][] = [
+      [getMovementGroupLabel(kb), 'Move'],
+      [getPrimaryBindingLabel(kb, 'SPRINT'), 'Sprint'],
+      [getPrimaryBindingLabel(kb, 'CROUCH'), 'Crouch'],
+      [getPrimaryBindingLabel(kb, 'JUMP'), 'Jump'],
+      [getPrimaryBindingLabel(kb, 'PHASE_DASH'), 'Dash'],
+      [getPrimaryBindingLabel(kb, 'HEAL'), 'Heal'],
+      [getPrimaryBindingLabel(kb, 'PRIMARY_FIRE'), 'Fire'],
+      [getPrimaryBindingLabel(kb, 'SECONDARY_AIM'), 'Aim'],
+      [getPrimaryBindingLabel(kb, 'RELOAD'), 'Reload'],
+      [`${getPrimaryBindingLabel(kb, 'WEAPON_SLOT_1')}/${getPrimaryBindingLabel(kb, 'WEAPON_SLOT_2')}`, 'Weapon'],
+      [getPrimaryBindingLabel(kb, 'UNRENDER'), 'Unrender'],
+      [getPrimaryBindingLabel(kb, 'INTERACT'), 'Interact'],
+      [getPrimaryBindingLabel(kb, 'PAUSE'), 'Menu'],
+    ];
+    const nodes: Node[] = [];
+    for (const [keyCap, actionName] of entries) {
+      const kbd = document.createElement('span');
+      kbd.className = 'key-hint';
+      kbd.textContent = keyCap;
+      nodes.push(kbd, document.createTextNode(` ${actionName} `));
+    }
+    el.replaceChildren(...nodes);
+  }
+
   private computeDefeatHint(): string {
-    const mode = this.input.modeManager.getResolvedMode();
     let raw: string;
     switch (this.defeatedDuringBossId) {
       case 'sentinel':
@@ -3478,7 +3577,7 @@ export class GameEngine {
         raw = 'TIP: Toggle Diagnostic Mode [Q] for weak points, [F] Phase Dash to evade, [SPACE] Jump, and [H] Vitality Recovery.';
         break;
     }
-    return formatPromptForInputMode(raw, mode);
+    return this.formatPrompt(raw);
   }
 
   private setHudText(el: HTMLElement, nextText: string): void {
