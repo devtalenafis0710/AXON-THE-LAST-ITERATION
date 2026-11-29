@@ -41,4 +41,21 @@ describe('GameStateMachine', () => {
     expect(() => sm.transition('PAUSED')).toThrow(/Invalid game state transition/);
     expect(sm.state).toBe('READY');
   });
+
+  it('supports DEFEATED transition from PLAYING and clean restart back to PLAYING', () => {
+    const sm = new GameStateMachine('BOOT');
+    sm.transition('READY');
+    sm.transition('PLAYING');
+    expect(sm.canTransition('DEFEATED')).toBe(true);
+
+    sm.transition('DEFEATED');
+    expect(sm.state).toBe('DEFEATED');
+    expect(sm.isPlaying()).toBe(false);
+    expect(sm.canTransition('PAUSED')).toBe(false);
+    expect(sm.canTransition('PLAYING')).toBe(true);
+
+    sm.transition('PLAYING');
+    expect(sm.state).toBe('PLAYING');
+    expect(sm.isPlaying()).toBe(true);
+  });
 });
