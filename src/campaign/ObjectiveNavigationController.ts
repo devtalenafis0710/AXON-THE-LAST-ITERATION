@@ -205,7 +205,7 @@ export class ObjectiveNavigationController {
       this.state.destinationLabel = '';
       this.state.guidanceHint =
         def.id === 'P-04'
-          ? 'Press [Q] to engage UNRENDER and reveal hidden architecture.'
+          ? 'Engage Diagnostic Mode [Q] to reveal hidden architecture.'
           : def.description;
       this.state.distanceMeters = 0;
       this.state.relativeBearingRad = 0;

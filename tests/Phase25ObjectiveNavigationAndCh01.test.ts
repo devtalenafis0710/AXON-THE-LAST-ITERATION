@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnchorActionExecutor } from '../src/anchors/AnchorActionExecutor';
 import { AnchorInteractionSystem } from '../src/anchors/AnchorInteractionSystem';
 import { GeometryAnchorManager } from '../src/anchors/GeometryAnchorManager';
@@ -42,6 +42,38 @@ function createFakeBannerElement() {
   } as unknown as HTMLElement;
 }
 
+function stubMockDocumentCanvas(): void {
+  const ctx = {
+    fillStyle: '#000000',
+    strokeStyle: '#000000',
+    lineWidth: 1,
+    font: '12px monospace',
+    textAlign: 'left',
+    textBaseline: 'middle',
+    fillRect: vi.fn(),
+    strokeRect: vi.fn(),
+    clearRect: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    stroke: vi.fn(),
+    fill: vi.fn(),
+    fillText: vi.fn(),
+  } as unknown as CanvasRenderingContext2D;
+
+  vi.stubGlobal('document', {
+    createElement: (tag: string) =>
+      tag === 'canvas'
+        ? {
+            width: 512,
+            height: 256,
+            getContext: () => ctx,
+          }
+        : {},
+  });
+}
+
 describe('Phase 25 — Chapter 01 Calibration Accessibility & Dynamic Objective Navigation', () => {
   const physicsInstances: PhysicsWorld[] = [];
 
@@ -49,9 +81,11 @@ describe('Phase 25 — Chapter 01 Calibration Accessibility & Dynamic Objective 
     while (physicsInstances.length > 0) {
       physicsInstances.pop()?.dispose();
     }
+    vi.unstubAllGlobals();
   });
 
   it('keeps all Chapter 01 calibration units visible, unobstructed, reachable, and functional from 0/3 to 3/3', async () => {
+    stubMockDocumentCanvas();
     const worldBundle = createWorldLayout();
     const facility = buildAetherionFacility(worldBundle.layout, worldBundle);
 
@@ -329,7 +363,7 @@ describe('Phase 25 — Chapter 01 Calibration Accessibility & Dynamic Objective 
       hasActiveBoss: false,
     });
     expect(navState.visible).toBe(false);
-    expect(formatPromptForInputMode(navState.guidanceHint, 'TOUCH')).toContain('[UNRENDER]');
+    expect(formatPromptForInputMode(navState.guidanceHint, 'TOUCH')).toContain('UNRENDER');
 
     // Cross into Chapter 01 Research Sector -> complete C1-02 (NW) & C1-04 (Security Breach) so C1-03 is active
     completedTutorials.add('tut-reality-shift');
