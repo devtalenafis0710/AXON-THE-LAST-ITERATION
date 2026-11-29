@@ -8,7 +8,7 @@
 
 ## 1. Architectural Philosophy & Constraints
 
-- **Target Runtime:** Modern desktop browsers supporting WebGL2, Pointer Lock API, WebAssembly (Rapier 3D), and Web Audio API (`AudioContext`). `[CONFIRMED]`
+- **Target Runtime:** Modern desktop and mobile/tablet browsers supporting WebGL2, WebAssembly (Rapier 3D), and Web Audio API (`AudioContext`), with Pointer Lock on desktop and multi-touch controls on touchscreen devices. `[CONFIRMED]`
 - **Core Stack:** TypeScript (strict mode), Three.js, Rapier 3D (`KinematicCharacterController`), Vite bundler, Vercel static deployment. `[CONFIRMED]`
 - **Dependency Minimalism:** Avoid unnecessary ECS frameworks, UI framework bloat, or expensive post-processing pipelines. `[CONFIRMED]`
 - **Data-Driven Separation:** Physics world and simulation logic (player kinematics, Rapier collision, reality state, anchor state, enemy/boss FSMs, combat math) live in dedicated TypeScript modules decoupled from Three.js mesh rendering, enabling isolated Vitest verification. `[CONFIRMED]`
@@ -19,7 +19,7 @@
 src/
   core/           # GameEngine, GameLoop, TimeManager, TypedEventBus, GameStateMachine
   render/         # RenderSystem, SceneManager, GreyboxLab, (future RealityMaterialSystem)
-  player/         # PlayerController, InputManager
+  player/         # PlayerController, InputManager, input/ (InputModeManager, TouchInputController, InputTypes)
   physics/        # PhysicsWorld (Rapier 3D), KinematicCharacterController, StaticColliders
   world/          # (Phase 02+) LevelLoader, SectorBuilder, GeometryAnchorSystem
   reality/        # (Phase 02+) RealityManager (RENDERED | DIAGNOSTIC)
