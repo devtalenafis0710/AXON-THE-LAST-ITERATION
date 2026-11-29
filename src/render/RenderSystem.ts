@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PRESET_MAX_PIXEL_RATIO } from '../performance/PerformanceConfig';
+import { getPresetMaxPixelRatio } from '../performance/PerformanceConfig';
 import type { GraphicsSettingsSnapshot } from '../ui/UITypes';
 
 export interface RenderSystemStats {
@@ -31,7 +31,7 @@ export class RenderSystem {
   private readonly onContextLostCallback: (() => void) | undefined;
   private readonly onContextRestoredCallback: (() => void) | undefined;
   private renderScale = 1.0;
-  private maxPixelRatio = PRESET_MAX_PIXEL_RATIO.MEDIUM;
+  private maxPixelRatio = getPresetMaxPixelRatio('MEDIUM');
   private lastAppliedPixelRatio = -1;
   private lastWidth = -1;
   private lastHeight = -1;
@@ -60,7 +60,7 @@ export class RenderSystem {
       });
     } catch (err) {
       throw new Error(
-        `WebGL initialization failed. Please enable hardware-accelerated WebGL in a supported desktop browser. (${err instanceof Error ? err.message : 'WebGL unavailable'})`,
+        `WebGL initialization failed. Please enable hardware-accelerated WebGL in a supported modern browser. (${err instanceof Error ? err.message : 'WebGL unavailable'})`,
       );
     }
 
@@ -75,6 +75,8 @@ export class RenderSystem {
 
     this.handleResize();
     window.addEventListener('resize', this.handleResize);
+    window.addEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.addEventListener('resize', this.handleResize);
     this.canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
     this.canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
   }
@@ -87,7 +89,7 @@ export class RenderSystem {
   applyGraphicsSettings(settings: GraphicsSettingsSnapshot): void {
     if (this.disposed) return;
     this.renderScale = Math.max(0.5, Math.min(1.25, settings.renderScale));
-    this.maxPixelRatio = PRESET_MAX_PIXEL_RATIO[settings.preset] ?? 1.5;
+    this.maxPixelRatio = getPresetMaxPixelRatio(settings.preset);
     this.applyEffectivePixelRatio();
 
     const targetShadowType =
@@ -151,6 +153,8 @@ export class RenderSystem {
     if (this.disposed) return;
     this.disposed = true;
     window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost, false);
     this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored, false);
     this.renderer.dispose();

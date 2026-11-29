@@ -1,6 +1,5 @@
 import type { LookDelta, MovementAxes } from '../InputManager';
 import type {
-  JoystickVisualState,
   TouchActionId,
   TouchControllerCallbacks,
   TouchJoystickMode,
@@ -72,6 +71,10 @@ export class TouchInputController {
 
   setCallbacks(callbacks: TouchControllerCallbacks): void {
     this.callbacks = callbacks;
+  }
+
+  mergeCallbacks(partial: Partial<TouchControllerCallbacks>): void {
+    this.callbacks = { ...this.callbacks, ...partial };
   }
 
   setJoystickMode(mode: TouchJoystickMode): void {
