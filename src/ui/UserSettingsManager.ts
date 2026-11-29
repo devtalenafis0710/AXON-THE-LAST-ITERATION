@@ -51,6 +51,15 @@ export const GRAPHICS_PRESET_CONFIGS: Readonly<
     effectsQuality: 'HIGH',
     fov: 78,
   },
+  AUTO: {
+    preset: 'AUTO',
+    renderScale: 0.95,
+    shadowsEnabled: true,
+    shadowMapSize: 1024,
+    particleDensity: 0.8,
+    effectsQuality: 'MEDIUM',
+    fov: 75,
+  },
 };
 
 export const DEFAULT_CONTROLS_SETTINGS: ControlsSettingsSnapshot = {
@@ -81,7 +90,13 @@ function clamp(v: number, min: number, max: number, fallback: number): number {
 }
 
 function sanitizePreset(raw: unknown): GraphicsPreset {
-  if (raw === 'LOW' || raw === 'MEDIUM' || raw === 'HIGH' || raw === 'ULTRA') {
+  if (
+    raw === 'LOW' ||
+    raw === 'MEDIUM' ||
+    raw === 'HIGH' ||
+    raw === 'ULTRA' ||
+    raw === 'AUTO'
+  ) {
     return raw;
   }
   return 'MEDIUM';

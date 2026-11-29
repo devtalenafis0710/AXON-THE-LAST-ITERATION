@@ -1,4 +1,4 @@
-export type GraphicsPreset = 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+export type GraphicsPreset = 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA' | 'AUTO';
 
 export type EffectsQualityLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 

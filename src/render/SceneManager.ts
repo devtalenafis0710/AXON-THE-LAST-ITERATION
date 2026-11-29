@@ -12,7 +12,7 @@ import {
 } from './environment/AetherionFacilityBuilder';
 import type { TrainingTargetVisualHandle } from './environment/CombatTargetsVisualBuilder';
 import {
-  SECTOR_ACCENT_LIGHT_SPECS,
+  SECTOR_POOLED_LIGHTS,
   getSectorLightingProfile,
 } from './environment/EnvironmentLightingRegistry';
 
@@ -34,20 +34,7 @@ export class SceneManager {
   private dirLight!: THREE.DirectionalLight;
   private spotMain!: THREE.SpotLight;
   private spotRamp!: THREE.SpotLight;
-  private corridorLight!: THREE.PointLight;
-  private doorwayAmber!: THREE.PointLight;
-  private combatSectorLight!: THREE.PointLight;
-  private guardianChamberLight!: THREE.PointLight;
-  private masonChamberLight!: THREE.PointLight;
-  private paradoxChamberLight!: THREE.PointLight;
-  private axonChamberLight!: THREE.PointLight;
-  private readonly sectorAccentLights: Array<{
-    light: THREE.PointLight;
-    renderedColorHex: number;
-    diagnosticColorHex: number;
-    renderedIntensity: number;
-    diagnosticIntensity: number;
-  }> = [];
+  private readonly regionalPointLights: THREE.PointLight[] = [];
 
   private activeRegionId: WorldRegionId = 'research-sector';
   private activeRealityMode: RealityMode = 'RENDERED';
@@ -56,6 +43,8 @@ export class SceneManager {
   private aimFovDelta = 0;
   private fogDensityScale = 1.0;
   private reducedMotion = false;
+  private shadowsEnabled = true;
+  private shadowsDirty = true;
   private transitionPulseRemaining = 0;
   private dashFovOffset = 0;
   private dashFovActive = false;
@@ -111,6 +100,7 @@ export class SceneManager {
     this.camera.fov = this.baseFov + this.dashFovOffset;
     this.camera.updateProjectionMatrix();
 
+    this.shadowsEnabled = settings.shadowsEnabled;
     this.dirLight.castShadow = settings.shadowsEnabled;
     if (
       this.dirLight.shadow.mapSize.x !== settings.shadowMapSize ||
@@ -127,6 +117,25 @@ export class SceneManager {
     this.fogDensityScale =
       settings.effectsQuality === 'LOW' ? 0.85 : settings.effectsQuality === 'MEDIUM' ? 0.95 : 1.0;
     this.applyRegionLightingProfile(this.activeRegionId, this.activeRealityMode);
+    this.shadowsDirty = true;
+  }
+
+  markShadowsDirty(): void {
+    if (this.shadowsEnabled) {
+      this.shadowsDirty = true;
+    }
+  }
+
+  consumeShadowsDirty(): boolean {
+    if (!this.shadowsDirty) return false;
+    this.shadowsDirty = false;
+    return this.shadowsEnabled;
+  }
+
+  setVisibleRegions(visibleRegions: ReadonlySet<WorldRegionId>): void {
+    if (this.disposed) return;
+    this.facility?.setVisibleRegions?.(visibleRegions);
+    this.shadowsDirty = true;
   }
 
   /** Suppress rapid FOV pulses and animated facility drift under Reduced Motion accessibility mode. */
@@ -164,7 +173,7 @@ export class SceneManager {
     this.scene.add(built.root);
   }
 
-  /** Apply calibrated lighting & atmosphere adjustments for the currently occupied sector. */
+  /** Apply calibrated lighting & atmosphere adjustments for the currently occupied sector using pooled lights. */
   applyRegionLightingProfile(regionId: WorldRegionId, mode: RealityMode = this.activeRealityMode): void {
     if (this.disposed) return;
     this.activeRegionId = regionId;
@@ -186,6 +195,27 @@ export class SceneManager {
       this.hemiLight.groundColor.setHex(profile.renderedHemiGroundHex);
       this.dirLight.color.setHex(profile.renderedDirColorHex);
     }
+
+    // Reassign the 3 pooled regional PointLights smoothly with zero shader recompiles
+    const specs = SECTOR_POOLED_LIGHTS[regionId];
+    for (let i = 0; i < this.regionalPointLights.length; i++) {
+      const light = this.regionalPointLights[i]!;
+      const spec = specs[i];
+      if (spec) {
+        light.position.set(spec.position.x, spec.position.y, spec.position.z);
+        light.distance = spec.distance;
+        light.decay = spec.decay;
+        light.color.setHex(isDiagnostic ? spec.diagnosticColorHex : spec.renderedColorHex);
+        light.intensity = isDiagnostic ? spec.diagnosticIntensity : spec.renderedIntensity;
+      } else {
+        light.intensity = 0;
+      }
+    }
+
+    // SpotLights illuminate the main Research Lab Atrium & Ramp; zero intensity in remote sectors
+    const nearResearch = regionId === 'research-sector' || regionId === 'awakening-sector';
+    this.spotMain.intensity = nearResearch ? (isDiagnostic ? 10 : 32) : 0;
+    this.spotRamp.intensity = nearResearch ? (isDiagnostic ? 10 : 28) : 0;
   }
 
   /** Switch facility materials, visibility, fog, and lighting for the target RealityMode. */
@@ -194,19 +224,9 @@ export class SceneManager {
     this.activeRealityMode = mode;
 
     this.facility?.applyRealityMode(mode);
+    this.shadowsDirty = true;
 
-    const profile = getSectorLightingProfile(this.activeRegionId);
     const isDiagnostic = mode === 'DIAGNOSTIC';
-    if (this.scene.background instanceof THREE.Color) {
-      this.scene.background.setHex(isDiagnostic ? profile.diagnosticBgHex : profile.renderedBgHex);
-    }
-    if (this.scene.fog instanceof THREE.FogExp2) {
-      this.scene.fog.color.setHex(isDiagnostic ? profile.diagnosticBgHex : profile.renderedBgHex);
-      this.scene.fog.density =
-        (isDiagnostic ? profile.diagnosticFogDensity : profile.renderedFogDensity) *
-        this.fogDensityScale;
-    }
-
     if (isDiagnostic) {
       this.hemiLight.color.setHex(0x49c6ff);
       this.hemiLight.groundColor.setHex(0x06101c);
@@ -214,54 +234,15 @@ export class SceneManager {
       this.dirLight.color.setHex(0x7ad8ff);
       this.dirLight.intensity = 0.48;
       this.spotMain.color.setHex(0x49c6ff);
-      this.spotMain.intensity = 10;
       this.spotRamp.color.setHex(0x49c6ff);
-      this.spotRamp.intensity = 10;
-      this.corridorLight.color.setHex(0x45c8ff);
-      this.corridorLight.intensity = 5.0;
-      this.doorwayAmber.intensity = 3.0;
-      this.combatSectorLight.color.setHex(0x45c8ff);
-      this.combatSectorLight.intensity = 6.5;
-      this.guardianChamberLight.color.setHex(0x45c8ff);
-      this.guardianChamberLight.intensity = 9.0;
-      this.masonChamberLight.color.setHex(0x45c8ff);
-      this.masonChamberLight.intensity = 9.0;
-      this.paradoxChamberLight.color.setHex(0x62d4ff);
-      this.paradoxChamberLight.intensity = 10.0;
-      this.axonChamberLight.color.setHex(0x72e2ff);
-      this.axonChamberLight.intensity = 12.0;
-      for (const accent of this.sectorAccentLights) {
-        accent.light.color.setHex(accent.diagnosticColorHex);
-        accent.light.intensity = accent.diagnosticIntensity;
-      }
     } else {
-      this.hemiLight.color.setHex(profile.renderedHemiSkyHex);
-      this.hemiLight.groundColor.setHex(profile.renderedHemiGroundHex);
       this.hemiLight.intensity = 1.25;
-      this.dirLight.color.setHex(profile.renderedDirColorHex);
       this.dirLight.intensity = 1.95;
       this.spotMain.color.setHex(0xf4f8fc);
-      this.spotMain.intensity = 32;
       this.spotRamp.color.setHex(0xf0f5fb);
-      this.spotRamp.intensity = 28;
-      this.corridorLight.color.setHex(0xf2f6fa);
-      this.corridorLight.intensity = 14.0;
-      this.doorwayAmber.intensity = 5.5;
-      this.combatSectorLight.color.setHex(0xf2f7fc);
-      this.combatSectorLight.intensity = 20.0;
-      this.guardianChamberLight.color.setHex(0xedf4fc);
-      this.guardianChamberLight.intensity = 26.0;
-      this.masonChamberLight.color.setHex(0xffe0b5);
-      this.masonChamberLight.intensity = 26.0;
-      this.paradoxChamberLight.color.setHex(0xe0d8f8);
-      this.paradoxChamberLight.intensity = 24.0;
-      this.axonChamberLight.color.setHex(0xf0f6fc);
-      this.axonChamberLight.intensity = 30.0;
-      for (const accent of this.sectorAccentLights) {
-        accent.light.color.setHex(accent.renderedColorHex);
-        accent.light.intensity = accent.renderedIntensity;
-      }
     }
+
+    this.applyRegionLightingProfile(this.activeRegionId, mode);
 
     if (triggerPulse && !this.reducedMotion) {
       this.transitionPulseRemaining = TRANSITION_FOV_PULSE_DURATION;
@@ -295,6 +276,7 @@ export class SceneManager {
     this.dirLight.target.position.set(snapX, 0, snapZ);
     this.dirLight.position.set(snapX + 12, 22, snapZ + 14);
     this.dirLight.target.updateMatrixWorld();
+    this.shadowsDirty = true;
   }
 
   /** Return current directional light shadow anchor coordinates (for diagnostics/tests). */
@@ -303,10 +285,10 @@ export class SceneManager {
   }
 
   /** Advance subtle animated facility details and reality/dash/aim FOV effects. */
-  update(deltaSeconds: number): void {
+  update(deltaSeconds: number, decorativeCadenceHz = 60): void {
     if (this.disposed) return;
     if (deltaSeconds <= 0) return;
-    this.facility?.update(this.reducedMotion ? deltaSeconds * 0.15 : deltaSeconds);
+    this.facility?.update(this.reducedMotion ? deltaSeconds * 0.15 : deltaSeconds, decorativeCadenceHz);
 
     let realityFovOffset = 0;
     if (!this.reducedMotion && this.transitionPulseRemaining > 0) {
@@ -346,6 +328,7 @@ export class SceneManager {
       this.scene.remove(target);
     }
     this.lightTargets.length = 0;
+    this.regionalPointLights.length = 0;
 
     this.scene.clear();
   }
@@ -358,13 +341,13 @@ export class SceneManager {
     this.dirLight.position.set(12, 22, 14);
     this.dirLight.target.position.set(0, 0, 0);
     this.dirLight.castShadow = true;
-    this.dirLight.shadow.mapSize.set(2048, 2048);
+    this.dirLight.shadow.mapSize.set(1024, 1024);
     this.dirLight.shadow.camera.near = 2;
-    this.dirLight.shadow.camera.far = 85;
-    this.dirLight.shadow.camera.left = -26;
-    this.dirLight.shadow.camera.right = 26;
-    this.dirLight.shadow.camera.top = 26;
-    this.dirLight.shadow.camera.bottom = -26;
+    this.dirLight.shadow.camera.far = 68;
+    this.dirLight.shadow.camera.left = -22;
+    this.dirLight.shadow.camera.right = 22;
+    this.dirLight.shadow.camera.top = 22;
+    this.dirLight.shadow.camera.bottom = -22;
     this.dirLight.shadow.bias = -0.0004;
     this.dirLight.shadow.normalBias = 0.02;
     this.lightTargets.push(this.dirLight.target);
@@ -393,51 +376,14 @@ export class SceneManager {
       new THREE.Vector3(-8.0, 1.2, -10.5),
     );
 
-    this.corridorLight = new THREE.PointLight(0xf2f6fa, 14.0, 22, 1.35);
-    this.corridorLight.position.set(8.1, 4.1, -4.0);
-    this.scene.add(this.corridorLight);
-
-    this.doorwayAmber = new THREE.PointLight(0xffd28a, 5.5, 11, 1.6);
-    this.doorwayAmber.position.set(8.0, 2.8, 4.0);
-    this.scene.add(this.doorwayAmber);
-
-    this.combatSectorLight = new THREE.PointLight(0xf2f7fc, 20.0, 28, 1.25);
-    this.combatSectorLight.position.set(13.2, 4.6, -15.6);
-    this.scene.add(this.combatSectorLight);
-
-    this.guardianChamberLight = new THREE.PointLight(0xedf4fc, 26.0, 48, 1.15);
-    this.guardianChamberLight.position.set(0, 5.4, -40.0);
-    this.scene.add(this.guardianChamberLight);
-
-    this.masonChamberLight = new THREE.PointLight(0xffe0b5, 26.0, 48, 1.15);
-    this.masonChamberLight.position.set(0, 5.4, -78.0);
-    this.scene.add(this.masonChamberLight);
-
-    this.paradoxChamberLight = new THREE.PointLight(0xe0d8f8, 24.0, 50, 1.15);
-    this.paradoxChamberLight.position.set(0, 5.6, -117.0);
-    this.scene.add(this.paradoxChamberLight);
-
-    this.axonChamberLight = new THREE.PointLight(0xf0f6fc, 30.0, 60, 1.05);
-    this.axonChamberLight.position.set(0, 6.2, -161.0);
-    this.scene.add(this.axonChamberLight);
-
-    for (const spec of SECTOR_ACCENT_LIGHT_SPECS) {
-      const pointLight = new THREE.PointLight(
-        spec.renderedColorHex,
-        spec.renderedIntensity,
-        spec.distance,
-        spec.decay,
-      );
-      pointLight.position.set(spec.position.x, spec.position.y, spec.position.z);
+    // 3 pooled non-shadow regional PointLights (cut simultaneous point lights from 12 -> 3)
+    for (let i = 0; i < 3; i++) {
+      const pointLight = new THREE.PointLight(0xf2f6fa, 18.0, 32, 1.2);
+      pointLight.castShadow = false;
       this.scene.add(pointLight);
-      this.sectorAccentLights.push({
-        light: pointLight,
-        renderedColorHex: spec.renderedColorHex,
-        diagnosticColorHex: spec.diagnosticColorHex,
-        renderedIntensity: spec.renderedIntensity,
-        diagnosticIntensity: spec.diagnosticIntensity,
-      });
+      this.regionalPointLights.push(pointLight);
     }
+    this.applyRegionLightingProfile(this.activeRegionId, this.activeRealityMode);
   }
 
   private addSpotLight(

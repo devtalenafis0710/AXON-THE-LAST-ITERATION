@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PRESET_MAX_PIXEL_RATIO } from '../performance/PerformanceConfig';
 import type { GraphicsSettingsSnapshot } from '../ui/UITypes';
 
 export interface RenderSystemStats {
@@ -7,6 +8,8 @@ export interface RenderSystemStats {
   readonly geometries: number;
   readonly textures: number;
   readonly pixelRatio: number;
+  readonly internalWidth: number;
+  readonly internalHeight: number;
   readonly shadowsEnabled: boolean;
 }
 
@@ -28,6 +31,11 @@ export class RenderSystem {
   private readonly onContextLostCallback: (() => void) | undefined;
   private readonly onContextRestoredCallback: (() => void) | undefined;
   private renderScale = 1.0;
+  private maxPixelRatio = PRESET_MAX_PIXEL_RATIO.MEDIUM;
+  private lastAppliedPixelRatio = -1;
+  private lastWidth = -1;
+  private lastHeight = -1;
+  private readonly drawingBufferSize = new THREE.Vector2();
   private contextLost = false;
   private disposed = false;
 
@@ -57,9 +65,11 @@ export class RenderSystem {
     }
 
     this.renderer.autoClear = false;
-    this.renderer.setPixelRatio(this.computeEffectivePixelRatio());
+    this.applyEffectivePixelRatio();
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.24;
 
@@ -73,27 +83,50 @@ export class RenderSystem {
     return this.contextLost;
   }
 
-  /** Apply validated Phase 13/14 graphics quality settings directly to the WebGLRenderer. */
+  /** Apply validated graphics quality settings with Retina DPR capping cleanly to WebGLRenderer. */
   applyGraphicsSettings(settings: GraphicsSettingsSnapshot): void {
     if (this.disposed) return;
     this.renderScale = Math.max(0.5, Math.min(1.25, settings.renderScale));
-    this.renderer.setPixelRatio(this.computeEffectivePixelRatio());
-    const shadowChanged = this.renderer.shadowMap.enabled !== settings.shadowsEnabled;
+    this.maxPixelRatio = PRESET_MAX_PIXEL_RATIO[settings.preset] ?? 1.5;
+    this.applyEffectivePixelRatio();
+
+    const targetShadowType =
+      settings.preset === 'HIGH' || settings.preset === 'ULTRA'
+        ? THREE.PCFSoftShadowMap
+        : THREE.PCFShadowMap;
+    const shadowChanged =
+      this.renderer.shadowMap.enabled !== settings.shadowsEnabled ||
+      this.renderer.shadowMap.type !== targetShadowType;
     this.renderer.shadowMap.enabled = settings.shadowsEnabled;
+    this.renderer.shadowMap.type = targetShadowType;
     if (shadowChanged || settings.shadowsEnabled) {
       this.renderer.shadowMap.needsUpdate = true;
     }
     this.renderer.toneMappingExposure = settings.preset === 'LOW' ? 1.18 : 1.24;
   }
 
+  /** Trigger shadow map re-render on the next frame (used when geometry/actors/anchor move). */
+  invalidateShadows(): void {
+    if (this.disposed || !this.renderer.shadowMap.enabled) return;
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  getWebGLContext(): WebGLRenderingContext | WebGL2RenderingContext | null {
+    if (this.disposed) return null;
+    return this.renderer.getContext();
+  }
+
   /** Return current WebGL draw/geometry/texture counters for diagnostics and tests. */
   getRenderStats(): RenderSystemStats {
+    this.renderer.getDrawingBufferSize(this.drawingBufferSize);
     return {
       drawCalls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,
       geometries: this.renderer.info.memory.geometries,
       textures: this.renderer.info.memory.textures,
       pixelRatio: this.renderer.getPixelRatio(),
+      internalWidth: Math.round(this.drawingBufferSize.x),
+      internalHeight: Math.round(this.drawingBufferSize.y),
       shadowsEnabled: this.renderer.shadowMap.enabled,
     };
   }
@@ -138,7 +171,16 @@ export class RenderSystem {
 
   private computeEffectivePixelRatio(): number {
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    return Math.max(0.5, Math.min(dpr, 2) * this.renderScale);
+    const raw = Math.min(dpr, this.maxPixelRatio) * this.renderScale;
+    return Math.max(0.5, Math.min(this.maxPixelRatio, raw));
+  }
+
+  private applyEffectivePixelRatio(): void {
+    const target = this.computeEffectivePixelRatio();
+    if (Math.abs(target - this.lastAppliedPixelRatio) > 0.004) {
+      this.lastAppliedPixelRatio = target;
+      this.renderer.setPixelRatio(target);
+    }
   }
 
   private readonly handleResize = (): void => {
@@ -146,8 +188,12 @@ export class RenderSystem {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
 
-    this.renderer.setPixelRatio(this.computeEffectivePixelRatio());
-    this.renderer.setSize(width, height, false);
+    this.applyEffectivePixelRatio();
+    if (width !== this.lastWidth || height !== this.lastHeight) {
+      this.lastWidth = width;
+      this.lastHeight = height;
+      this.renderer.setSize(width, height, false);
+    }
     this.onResizeCallback?.(width, height);
   };
 }

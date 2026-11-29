@@ -1,6 +1,8 @@
 import type { EngineEventMap, TypedEventBus } from '../core/TypedEventBus';
 import type { Vec3Tuple } from './GreyboxLabLayout';
+import { WORLD_CONNECTION_DEFINITIONS } from './WorldConnectionDefinitions';
 import type {
+  WorldConnectionDefinition,
   WorldRegionBounds,
   WorldRegionDefinition,
   WorldRegionId,
@@ -30,17 +32,52 @@ export class WorldRegionRegistry {
   private activeRegionId: WorldRegionId | null = null;
   private previousRegionId: WorldRegionId | null = null;
   private readonly visited = new Set<WorldRegionId>();
+  private readonly adjacency = new Map<WorldRegionId, Set<WorldRegionId>>();
+  private readonly visibleRegionSet = new Set<WorldRegionId>();
 
   constructor(
     regions: readonly WorldRegionDefinition[],
     eventBus?: TypedEventBus<EngineEventMap>,
+    connections: readonly WorldConnectionDefinition[] = WORLD_CONNECTION_DEFINITIONS,
   ) {
     // Sort once descending by priority so overlapping boundaries resolve deterministically.
     this.regions = [...regions].sort((a, b) => b.priority - a.priority);
     for (const region of this.regions) {
       this.byId.set(region.id, region);
+      this.adjacency.set(region.id, new Set<WorldRegionId>());
+      this.visibleRegionSet.add(region.id);
+    }
+    for (const conn of connections) {
+      this.adjacency.get(conn.fromRegion)?.add(conn.toRegion);
+      if (conn.bidirectional) {
+        this.adjacency.get(conn.toRegion)?.add(conn.fromRegion);
+      }
     }
     this.eventBus = eventBus;
+  }
+
+  /** Lightweight allocation-free getter for hot loops. */
+  getActiveRegionId(): WorldRegionId | null {
+    return this.activeRegionId;
+  }
+
+  /** Return precomputed visible region set (active + directly connected sectors) without allocation. */
+  getVisibleRegionSet(): ReadonlySet<WorldRegionId> {
+    if (this.activeRegionId === null) {
+      for (const r of this.regions) {
+        this.visibleRegionSet.add(r.id);
+      }
+      return this.visibleRegionSet;
+    }
+    this.visibleRegionSet.clear();
+    this.visibleRegionSet.add(this.activeRegionId);
+    const neighbors = this.adjacency.get(this.activeRegionId);
+    if (neighbors) {
+      for (const n of neighbors) {
+        this.visibleRegionSet.add(n);
+      }
+    }
+    return this.visibleRegionSet;
   }
 
   /** Locate the highest-priority region containing `position`, or `null` if outside world bounds. */

@@ -40,11 +40,10 @@ body,
   position: fixed;
   top: 18px;
   left: 20px;
-  background: rgba(8, 14, 22, 0.72);
+  background: rgba(8, 14, 22, 0.84);
   border: 1px solid rgba(90, 210, 255, 0.28);
   border-radius: 6px;
   padding: 10px 14px;
-  backdrop-filter: blur(4px);
 }
 
 .hud-badge {
@@ -281,11 +280,10 @@ body,
 }
 
 .hud-ability-card {
-  background: rgba(8, 14, 22, 0.78);
+  background: rgba(8, 14, 22, 0.86);
   border: 1px solid rgba(90, 210, 255, 0.3);
   border-radius: 6px;
   padding: 9px 12px;
-  backdrop-filter: blur(4px);
 }
 
 .hud-health-row {
@@ -2124,9 +2122,8 @@ body.a11y-reduced-flash .dash-fx {
   padding: 8px 10px;
   max-width: 288px;
   border-radius: 6px;
-  background: rgba(11, 19, 30, 0.84);
+  background: rgba(11, 19, 30, 0.9);
   border: 1px solid rgba(110, 175, 225, 0.32);
-  backdrop-filter: blur(4px);
 }
 
 .hud-causality-header {
