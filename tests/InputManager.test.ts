@@ -78,4 +78,50 @@ describe('InputManager Q key repeat protection', () => {
 
     input.detach();
   });
+
+  it('triggers LMB primary fire only when pointer-locked and past acquisition guard', () => {
+    let nowMs = 1000;
+    vi.stubGlobal('performance', { now: () => nowMs });
+
+    const docMock = {
+      pointerLockElement: null as HTMLElement | null,
+      addEventListener: addListener,
+      removeEventListener: removeListener,
+    };
+    vi.stubGlobal('document', docMock);
+
+    const fakeCanvas = {} as HTMLElement;
+    const input = new InputManager(fakeCanvas);
+    const onFire = vi.fn();
+
+    input.setPrimaryFireHandler(onFire);
+    input.attach();
+
+    // Unlocked clicks never fire
+    dispatch('mousedown', { button: 0 });
+    expect(onFire).not.toHaveBeenCalled();
+
+    // Pointer lock acquired at t = 1000ms: click within 120ms is suppressed
+    docMock.pointerLockElement = fakeCanvas;
+    dispatch('pointerlockchange', {});
+    dispatch('mousedown', { button: 0 });
+    expect(onFire).not.toHaveBeenCalled();
+
+    // Non-left mouse buttons never fire even after grace window
+    nowMs = 1200;
+    dispatch('mousedown', { button: 2 });
+    expect(onFire).not.toHaveBeenCalled();
+
+    // Left click after 120ms grace window fires cleanly
+    dispatch('mousedown', { button: 0 });
+    expect(onFire).toHaveBeenCalledTimes(1);
+
+    // Losing pointer lock suppresses further clicks
+    docMock.pointerLockElement = null;
+    dispatch('pointerlockchange', {});
+    dispatch('mousedown', { button: 0 });
+    expect(onFire).toHaveBeenCalledTimes(1);
+
+    input.detach();
+  });
 });
