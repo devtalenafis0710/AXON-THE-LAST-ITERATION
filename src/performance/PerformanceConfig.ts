@@ -1,4 +1,9 @@
-import type { GraphicsPreset } from '../ui/UITypes';
+import {
+  detectDeviceInputCapabilities,
+  isPrimaryTouchDevice,
+} from '../player/input/InputModeManager';
+import type { DeviceInputCapabilities } from '../player/input/InputTypes';
+import type { GraphicsPreset, GraphicsSettingsSnapshot } from '../ui/UITypes';
 import type { AdaptiveQualityConfig, AdaptiveQualityTier } from './PerformanceTypes';
 
 export const TARGET_FPS = 60;
@@ -17,6 +22,43 @@ export const PRESET_MAX_PIXEL_RATIO: Readonly<Record<GraphicsPreset, number>> = 
   HIGH: 1.5,
   ULTRA: 1.75,
   AUTO: 1.5,
+};
+
+/** Tighter DPR caps on mobile/tablet touch hardware to prevent fill-rate thermal throttling. */
+export const MOBILE_PRESET_MAX_PIXEL_RATIO: Readonly<Record<GraphicsPreset, number>> = {
+  LOW: 1.0,
+  MEDIUM: 1.25,
+  HIGH: 1.35,
+  ULTRA: 1.5,
+  AUTO: 1.25,
+};
+
+/** Returns true when hardware capabilities indicate a mobile phone or tablet GPU profile. */
+export function isMobilePerformanceProfile(
+  caps: DeviceInputCapabilities = detectDeviceInputCapabilities(),
+): boolean {
+  return isPrimaryTouchDevice(caps);
+}
+
+/** Resolve device-appropriate pixel ratio cap for the active preset. */
+export function getPresetMaxPixelRatio(
+  preset: GraphicsPreset,
+  isMobile = isMobilePerformanceProfile(),
+): number {
+  const table = isMobile ? MOBILE_PRESET_MAX_PIXEL_RATIO : PRESET_MAX_PIXEL_RATIO;
+  return table[preset] ?? 1.5;
+}
+
+/** Sensible mobile/tablet initial graphics settings targeting smooth 30–60 FPS without thermal throttling. */
+export const MOBILE_INITIAL_GRAPHICS_SETTINGS: GraphicsSettingsSnapshot = {
+  preset: 'AUTO',
+  renderScale: 0.85,
+  shadowsEnabled: true,
+  shadowMapSize: 512,
+  particleDensity: 0.6,
+  effectsQuality: 'MEDIUM',
+  fov: 75,
+  showPerformanceStats: false,
 };
 
 /**

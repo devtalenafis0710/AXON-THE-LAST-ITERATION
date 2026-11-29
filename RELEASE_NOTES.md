@@ -8,6 +8,8 @@
 ---
 
 ## What's New in `v1.0.0-rc.4`
+- **Cross-Platform Desktop & Touchscreen Support (`Phase 24`):** Unified `InputManager` + `InputModeManager` + `TouchInputController` + `MobileControlsOverlay` enabling full campaign play on phones, tablets, hybrid laptops, and desktop browsers (`AUTO / DESKTOP / TOUCH` preference, floating/fixed joystick, right-side touch camera look, contextual `ACT`, expandable `MORE` tray, safe-area insets, and responsive `100dvh` layout).
+- **Minimalist HUD & Centralized Notifications:** Default `MINIMAL` HUD mode keeps >90% of the screen clear (`DETAILED` and `IMMERSIVE` modes selectable in Settings), `NotificationController` eliminates overlapping/spammy status banners, `PromptFormatter` adapts prompts and tutorials to the active input mode, and full Causality Protocol history is inspectable in the Research Journal.
 - **Primary Rendered Reality & Exclusive `UNRENDER` Ability (`[Q]`):** Supersedes unlimited reality switching. Rendered Mode is now the primary simulation environment (Control Terminals, Ammo Supply Stations, Reality Energy Terminals, clear cover, `+15%` kinetic stability), while pressing **`[Q]`** activates **`UNRENDER`** using finite suit energy (`100` max; `3.5 / 5.0 / 6.25 per sec` across `STORY / STANDARD / HARD`; `0` passive regen) to access Diagnostic Mode. Press `[Q]` early to preserve remaining energy cleanly.
 - **Anti-Embed Safety (`SAFE_RETURN_PENDING`) & Permanent World Changes:** Running out of energy while sheltered inside `RENDERED_ONLY` cover never embeds the player in solid walls — the suit safely holds Diagnostic visuals until NK-07 steps into clear space while blocking new Diagnostic Anchor exploits. Stabilized bridges, unlocked doors, and disabled shields stay permanent after returning to Rendered Mode.
 - **Seven `REALITY ENERGY TERMINAL` Stations (`[E]`):** Recharges UNRENDER atomically (`2.0 s` channel -> `100%`) across all five sectors outside active Guardian encounters (walking away, pausing, dashing, or shifting cancels without partial credit).
@@ -23,6 +25,6 @@
 - **Release Package (`release/`):** `axon-the-last-iteration-v1.0.0-rc.4-web.zip` (`43.14 MB`; SHA-256 verified in `release/SHA256SUMS.txt`)
 
 ## Release Candidate Caveats
-- **Desktop Browser Only:** Keyboard + Mouse + Pointer Lock + WebGL2 + Web Audio API required; mobile touch devices are unsupported.
-- **Serve Over HTTP:** Always run via a static HTTP server (`npx serve .` or `npm run preview`), never via `file://`.
-- **Performance & Playtest Verification Status (`PERFORMANCE VERIFICATION PENDING`):** Live Chrome/Safari WebGL2 GPU frame-pacing verification (`F3` telemetry overlay & DevTools Performance trace), subjective audio listening, and interactive full-campaign playtesting remain pending manual desktop execution before tagging `v1.0.0` (see `docs/MANUAL_PLAYTEST_GUIDE.md` and `docs/PERFORMANCE_OPTIMIZATION_REPORT.md`).
+- **Physical Device & Browser Verification:** Desktop and mobile touch controls are verified in automated unit/integration tests, while real-device Android Chrome / iPhone Safari and desktop GPU profiling (`F3` telemetry / Chrome DevTools) remain pending manual verification (see `docs/BROWSER_COMPATIBILITY_MATRIX.md` and `docs/MANUAL_PLAYTEST_GUIDE.md`).
+- **Live Hosting:** Deployed at `https://axon-the-last-iteration.vercel.app` (`HTTP/2 200` verified over HTTPS).
+- **Serve Over HTTP:** Always run local builds via a static HTTP server (`npx serve .` or `npm run preview`), never via `file://`.
