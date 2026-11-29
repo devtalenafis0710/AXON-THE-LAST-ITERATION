@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AXON: THE LAST ITERATION — Phase 12C Original Soundtrack Preview Studio</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 28px 32px 64px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090e15; color: #e4eef9; line-height: 1.5; }
+    header { max-width: 1120px; margin: 0 auto 24px; border-bottom: 1px solid #223247; padding-bottom: 16px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: #7ee8ff; letter-spacing: 0.04em; }
+    .sub { color: #8fa6c2; font-size: 0.85rem; margin: 4px 0; }
+    code { background: #101a28; padding: 2px 6px; border-radius: 4px; color: #a7d8fa; }
+    main { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+    .cue-card { background: #101926; border: 1px solid #21344c; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .cue-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .cue-head h2 { display: inline; margin: 0 8px 0 6px; font-size: 1.08rem; color: #eef7ff; }
+    .num { background: #173652; color: #7ae5ff; border: 1px solid #2d628c; border-radius: 5px; padding: 2px 7px; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+    .tag { background: #1a2a2a; color: #82f0c4; border: 1px solid #29594b; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; }
+    .meta { font-size: 0.82rem; color: #95adc8; }
+    .mood { margin: 0; font-size: 0.92rem; color: #d5e3f2; }
+    .mix-box { background: #152233; border: 1px solid #29415e; border-radius: 8px; padding: 10px 12px; }
+    .mix-label { font-size: 0.8rem; font-weight: 600; color: #9de8ff; margin-bottom: 6px; }
+    audio { width: 100%; height: 36px; }
+    details { font-size: 0.84rem; color: #9eb5ce; }
+    summary { cursor: pointer; color: #8ad8f8; margin-bottom: 6px; }
+    .stems { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+    .stem-row { background: #0c1420; border: 1px solid #1e2e43; border-radius: 6px; padding: 8px 10px; }
+    .stem-meta { font-size: 0.78rem; color: #9bb3cc; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AXON: THE LAST ITERATION — Phase 12C Original Soundtrack Preview Studio</h1>
+    <div class="sub">100% Original Procedural Cinematic Sci-Fi Score · 13 Principal Themes + 6 Transition Stingers · Shared-Mix Mastered Stereo 44.1 kHz MP3</div>
+    <div class="sub">Serve from repo root for full mix + individual stem playback: <code>python3 -m http.server 8766</code> → open <code>http://localhost:8766/audio-production/music/previews/index.html</code></div>
+  </header>
+  <main><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">01</span>
+                  <h2>WAKE UP</h2>
+                  <span class="tag">EXPLORATION</span>
+                </div>
+                <div class="meta">78 BPM · D Dorian · 16 bars · LOOP</div>
+              </div>
+              <p class="mood">Quiet, sparse, mysterious awakening inside Containment Wing NK-07.</p>
+              <div class="sub">Region/Boss: <code>awakening-sector</code> · Motifs: <code>AETHERION, EVE (early)</code> · Rev: <code>comp_dbffbfed</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./exp_wake_up-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (2) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>ATMOSPHERE</strong> · 49.23s · 963 KB · peak -4.9 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-wake-up-atmosphere.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>MELODY</strong> · 49.23s · 963 KB · peak -12.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-wake-up-melody.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">02</span>
+                  <h2>INITIALIZATION</h2>
+                  <span class="tag">EXPLORATION</span>
+                </div>
+                <div class="meta">104 BPM · A Minor · 24 bars · LOOP</div>
+              </div>
+              <p class="mood">Clinical electronic discovery escalating into Research Sector security encounters.</p>
+              <div class="sub">Region/Boss: <code>research-sector</code> · Motifs: <code>AETHERION (A minor), EVE, Early Guardian Fragment</code> · Rev: <code>comp_cd0ec401</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./exp_initialization-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>ATMOSPHERE</strong> · 55.38s · 1083 KB · peak -7.0 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-initialization-atmosphere.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PULSE</strong> · 55.38s · 1083 KB · peak -7.9 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-initialization-pulse.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PERCUSSION</strong> · 55.38s · 1083 KB · peak -7.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-initialization-percussion.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">03</span>
+                  <h2>ACCESS DENIED</h2>
+                  <span class="tag">GUARDIANS</span>
+                </div>
+                <div class="meta">124 BPM · F# Minor · 24 bars · LOOP</div>
+              </div>
+              <p class="mood">Strict security enforcement, clipped precision, and escalating mechanical certainty.</p>
+              <div class="sub">Region/Boss: <code>sentinel</code> · Motifs: <code>GUARDIAN_FAMILY (SENTINEL F#m)</code> · Rev: <code>comp_aaa23603</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./boss_sentinel-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>BASE</strong> · 46.45s · 909 KB · peak -6.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-sentinel-base.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>ESCALATION</strong> · 46.45s · 909 KB · peak -5.6 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-sentinel-escalation.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>CLIMAX</strong> · 46.45s · 909 KB · peak -7.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-sentinel-climax.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">04</span>
+                  <h2>RECONSTRUCTION</h2>
+                  <span class="tag">EXPLORATION</span>
+                </div>
+                <div class="meta">92 BPM · C Minor · 20 bars · LOOP</div>
+              </div>
+              <p class="mood">Heavy architectural scale, deliberate metallic motion, and structural mystery.</p>
+              <div class="sub">Region/Boss: <code>structural-sector</code> · Motifs: <code>AETHERION (C minor), Industrial Architecture</code> · Rev: <code>comp_ea3be121</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./exp_reconstruction-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>ATMOSPHERE</strong> · 52.17s · 1020 KB · peak -8.7 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-reconstruction-atmosphere.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PULSE</strong> · 52.17s · 1020 KB · peak -7.8 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-reconstruction-pulse.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PERCUSSION</strong> · 52.17s · 1020 KB · peak -8.8 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-reconstruction-percussion.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">05</span>
+                  <h2>GUARDIAN OF FORM</h2>
+                  <span class="tag">GUARDIANS</span>
+                </div>
+                <div class="meta">96 BPM · C Minor · 20 bars · LOOP</div>
+              </div>
+              <p class="mood">Monumental industrial weight, hammered low brass, and architectural compression.</p>
+              <div class="sub">Region/Boss: <code>mason</code> · Motifs: <code>GUARDIAN_FAMILY (MASON Cm)</code> · Rev: <code>comp_b02470ac</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./boss_mason-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>BASE</strong> · 50.00s · 978 KB · peak -5.9 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-mason-base.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>ESCALATION</strong> · 50.00s · 978 KB · peak -8.7 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-mason-escalation.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>CLIMAX</strong> · 50.00s · 978 KB · peak -7.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-mason-climax.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">06</span>
+                  <h2>THE COLLAPSE</h2>
+                  <span class="tag">EXPLORATION</span>
+                </div>
+                <div class="meta">100 BPM · E Phrygian / E Minor · 20 bars · LOOP</div>
+              </div>
+              <p class="mood">Ambiguous mirrored harmonies, repeated fragments, and controlled dimensional instability.</p>
+              <div class="sub">Region/Boss: <code>dimensional-sector</code> · Motifs: <code>PARADOX Fragment, EVE (developed), Phrygian Uncertainty</code> · Rev: <code>comp_386f10da</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./exp_the_collapse-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>ATMOSPHERE</strong> · 48.00s · 939 KB · peak -6.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-the-collapse-atmosphere.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PULSE</strong> · 48.00s · 939 KB · peak -7.8 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-the-collapse-pulse.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PERCUSSION</strong> · 48.00s · 939 KB · peak -10.6 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-the-collapse-percussion.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">07</span>
+                  <h2>CONTINUITY FAILURE</h2>
+                  <span class="tag">GUARDIANS</span>
+                </div>
+                <div class="meta">112 BPM · E Minor / Phrygian · 24 bars · LOOP</div>
+              </div>
+              <p class="mood">Recursive stereo canon, polymetric tension, and reality convergence.</p>
+              <div class="sub">Region/Boss: <code>paradox</code> · Motifs: <code>GUARDIAN_FAMILY (PARADOX Em Canon)</code> · Rev: <code>comp_d1a6bfd8</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./boss_paradox-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>BASE</strong> · 51.43s · 1006 KB · peak -5.6 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-paradox-base.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>ESCALATION</strong> · 51.43s · 1006 KB · peak -9.4 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-paradox-escalation.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>CLIMAX</strong> · 51.43s · 1006 KB · peak -6.0 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/guardians/boss-paradox-climax.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">08</span>
+                  <h2>THE CORE</h2>
+                  <span class="tag">EXPLORATION</span>
+                </div>
+                <div class="meta">88 BPM · D Minor · 20 bars · LOOP</div>
+              </div>
+              <p class="mood">Expansive, authoritative central cathedral anticipating the final confrontation with AXON.</p>
+              <div class="sub">Region/Boss: <code>central-core-sector</code> · Motifs: <code>AETHERION, AXON Foreshadowing</code> · Rev: <code>comp_7c93b598</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./exp_the_core-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>ATMOSPHERE</strong> · 54.55s · 1067 KB · peak -5.0 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-the-core-atmosphere.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PULSE</strong> · 54.55s · 1067 KB · peak -10.8 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-the-core-pulse.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PERCUSSION</strong> · 54.55s · 1067 KB · peak -9.0 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/exploration/exp-the-core-percussion.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">09</span>
+                  <h2>THE CREATOR</h2>
+                  <span class="tag">AXON</span>
+                </div>
+                <div class="meta">116 BPM · D Minor · 20 bars · LOOP</div>
+              </div>
+              <p class="mood">Controlled authority, expansive synthetic harmonies, and philosophical certainty.</p>
+              <div class="sub">Region/Boss: <code>axon</code> · Motifs: <code>AXON, AETHERION</code> · Rev: <code>comp_a7519917</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./axon_creator-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (2) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>HARMONY</strong> · 41.38s · 810 KB · peak -5.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-creator-harmony.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PULSE</strong> · 41.38s · 810 KB · peak -5.4 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-creator-pulse.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">10</span>
+                  <h2>THE ARCHITECT</h2>
+                  <span class="tag">AXON</span>
+                </div>
+                <div class="meta">116 BPM · D Minor · 20 bars · LOOP</div>
+              </div>
+              <p class="mood">Architectural expansion, industrial momentum, and transformed Form doctrine.</p>
+              <div class="sub">Region/Boss: <code>axon</code> · Motifs: <code>AXON, MASON (D Minor Transformation)</code> · Rev: <code>comp_7dcac2f3</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./axon_architect-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (2) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>HARMONY</strong> · 41.38s · 810 KB · peak -7.4 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-architect-harmony.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PERCUSSION</strong> · 41.38s · 810 KB · peak -4.0 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-architect-percussion.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">11</span>
+                  <h2>THE UNRENDERED</h2>
+                  <span class="tag">AXON</span>
+                </div>
+                <div class="meta">116 BPM · D Minor · 20 bars · LOOP</div>
+              </div>
+              <p class="mood">Exposed simulation scaffolding, mirrored dimensional phrases, and stark clarity.</p>
+              <div class="sub">Region/Boss: <code>axon</code> · Motifs: <code>AXON (Fragmented), PARADOX (D Minor Canon)</code> · Rev: <code>comp_ac45be4b</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./axon_unrendered-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (2) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>HARMONY</strong> · 41.38s · 810 KB · peak -6.6 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-unrendered-harmony.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>PULSE</strong> · 41.38s · 810 KB · peak -4.6 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-unrendered-pulse.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">12</span>
+                  <h2>THE LAST ITERATION</h2>
+                  <span class="tag">AXON</span>
+                </div>
+                <div class="meta">116 BPM · D Minor · 24 bars · LOOP</div>
+              </div>
+              <p class="mood">Climactic thematic convergence escalating with each Guardian Core synchronization toward Core Overload.</p>
+              <div class="sub">Region/Boss: <code>axon</code> · Motifs: <code>AXON, AETHERION, SENTINEL, MASON, PARADOX, EVE</code> · Rev: <code>comp_e76bd2ae</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./axon_last_iteration-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (3) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>BASE</strong> · 49.66s · 971 KB · peak -4.7 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-last-iteration-base.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>CONVERGENCE</strong> · 49.66s · 971 KB · peak -16.1 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-last-iteration-convergence.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>OVERLOAD</strong> · 49.66s · 971 KB · peak -4.9 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/axon/axon-last-iteration-overload.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">13</span>
+                  <h2>EVERY ESCAPE HAS HAPPENED BEFORE</h2>
+                  <span class="tag">ENDING</span>
+                </div>
+                <div class="meta">76 BPM · D Minor -&gt; D Major · 20 bars · ONE-SHOT</div>
+              </div>
+              <p class="mood">Reflective, restrained emotional resolution honoring Dr. Mira Sen, EVE, and NK-07.</p>
+              <div class="sub">Region/Boss: <code>ending-credits</code> · Motifs: <code>AETHERION (Resolved D Major), EVE (Complete Resolution)</code> · Rev: <code>comp_120babba</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./end_every_escape-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (2) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>ENDING_INTRO</strong> · 63.16s · 1235 KB · peak -2.2 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/ending/end-every-escape-intro.mp3"></audio>
+                </div><div class="stem-row">
+                  <div class="stem-meta"><strong>CREDITS_LOOP</strong> · 50.53s · 988 KB · peak -5.1 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/ending/end-every-escape-credits.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">ST</span>
+                  <h2>Guardian Introduction Stinger</h2>
+                  <span class="tag">TRANSITIONS</span>
+                </div>
+                <div class="meta">120 BPM · D Minor / D Major · 2 bars · ONE-SHOT</div>
+              </div>
+              <p class="mood">Guardian Introduction Stinger</p>
+              <div class="sub">Region/Boss: <code>transition</code> · Motifs: <code>AETHERION / Transition</code> · Rev: <code>comp_73a9f1fa</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./stinger_guardian_intro-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (1) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>STINGER</strong> · 4.00s · 80 KB · peak -3.8 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/transitions/stinger-guardian-intro.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">ST</span>
+                  <h2>Guardian Defeat Resolution Stinger</h2>
+                  <span class="tag">TRANSITIONS</span>
+                </div>
+                <div class="meta">100 BPM · D Minor / D Major · 2 bars · ONE-SHOT</div>
+              </div>
+              <p class="mood">Guardian Defeat Resolution Stinger</p>
+              <div class="sub">Region/Boss: <code>transition</code> · Motifs: <code>AETHERION / Transition</code> · Rev: <code>comp_f432a003</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./stinger_guardian_defeat-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (1) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>STINGER</strong> · 4.80s · 95 KB · peak -3.6 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/transitions/stinger-guardian-defeat.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">ST</span>
+                  <h2>Guardian Core Acquisition Stinger</h2>
+                  <span class="tag">TRANSITIONS</span>
+                </div>
+                <div class="meta">108 BPM · D Minor / D Major · 2 bars · ONE-SHOT</div>
+              </div>
+              <p class="mood">Guardian Core Acquisition Stinger</p>
+              <div class="sub">Region/Boss: <code>transition</code> · Motifs: <code>AETHERION / Transition</code> · Rev: <code>comp_9cf8b9fc</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./stinger_core_acquired-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (1) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>STINGER</strong> · 4.44s · 88 KB · peak -2.9 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/transitions/stinger-core-acquired.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">ST</span>
+                  <h2>AXON Phase Transition Stinger</h2>
+                  <span class="tag">TRANSITIONS</span>
+                </div>
+                <div class="meta">116 BPM · D Minor / D Major · 2 bars · ONE-SHOT</div>
+              </div>
+              <p class="mood">AXON Phase Transition Stinger</p>
+              <div class="sub">Region/Boss: <code>transition</code> · Motifs: <code>AETHERION / Transition</code> · Rev: <code>comp_f4fc6834</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./stinger_axon_phase-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (1) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>STINGER</strong> · 4.14s · 82 KB · peak -1.9 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/transitions/stinger-axon-phase.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">ST</span>
+                  <h2>Tri-Core Synchronization Stinger</h2>
+                  <span class="tag">TRANSITIONS</span>
+                </div>
+                <div class="meta">116 BPM · D Minor / D Major · 2 bars · ONE-SHOT</div>
+              </div>
+              <p class="mood">Tri-Core Synchronization Stinger</p>
+              <div class="sub">Region/Boss: <code>transition</code> · Motifs: <code>AETHERION / Transition</code> · Rev: <code>comp_39d6dbb5</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./stinger_core_sync-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (1) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>STINGER</strong> · 4.14s · 82 KB · peak -3.0 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/transitions/stinger-core-sync.mp3"></audio>
+                </div></div>
+              </details>
+            </section><section class="cue-card">
+              <div class="cue-head">
+                <div>
+                  <span class="num">ST</span>
+                  <h2>Core Overload Resolution Stinger</h2>
+                  <span class="tag">TRANSITIONS</span>
+                </div>
+                <div class="meta">96 BPM · D Minor / D Major · 2 bars · ONE-SHOT</div>
+              </div>
+              <p class="mood">Core Overload Resolution Stinger</p>
+              <div class="sub">Region/Boss: <code>transition</code> · Motifs: <code>AETHERION / Transition</code> · Rev: <code>comp_2d31ba4d</code></div>
+              <div class="mix-box">
+                <div class="mix-label">Full Representative Mix Preview</div>
+                <audio controls preload="metadata" src="./stinger_overload_resolution-mix.mp3"></audio>
+              </div>
+              <details>
+                <summary>Individual Synchronized Stems (1) — serve from repo root for stem playback</summary>
+                <div class="stems"><div class="stem-row">
+                  <div class="stem-meta"><strong>STINGER</strong> · 5.00s · 99 KB · peak -3.7 dB</div>
+                  <audio controls preload="none" src="../../../public/audio/music/transitions/stinger-overload-resolution.mp3"></audio>
+                </div></div>
+              </details>
+            </section></main>
+  <script>
+    document.querySelectorAll('audio').forEach((el) => {
+      el.addEventListener('play', () => {
+        document.querySelectorAll('audio').forEach((other) => {
+          if (other !== el && !other.paused) other.pause();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
