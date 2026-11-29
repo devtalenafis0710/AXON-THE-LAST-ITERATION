@@ -35,7 +35,7 @@
 | Audio Decoded Voice Cache (`VoiceAssetLoader`) | Byte-bounded LRU cache | **`24 MB`** (`25,165,824` bytes), active-line pinned | `src/audio/voice/VoiceAssetLoader.ts` |
 | Audio Decoded Music Cache (`MusicAssetLoader`) | Byte-bounded LRU cache | **`96 MB`** (`100,663,296` bytes), max `2` crossfade groups, active-cue pinned | `src/audio/music/MusicConfig.ts`, `MusicAssetLoader.ts` |
 | Procedural SFX Bank (`AudioBufferCache`) | Synthesized SFX cache (134 definitions) | `~16.57 MB` upper bound if all 134 synthesized; lazy on-demand + shared `AudioBuffer` reuse | `src/audio/AudioBufferCache.ts` |
-| Graphics Quality Presets | Real GPU scaling knobs | `AUTO` (`0.72`–`1.0x`, `1.5x` DPR cap), `LOW` (`0.75x`, `1.0x` DPR cap, shadows off), `MEDIUM` (`1.0x`, `1.5x` DPR cap, `1024px` PCF), `HIGH` (`1.0x`, `1.5x` DPR cap, `2048px` PCFSoft), `ULTRA` (`1.25x`, `1.75x` DPR cap, `2048px` PCFSoft) | `src/performance/PerformanceConfig.ts`, `UserSettingsManager.ts`, `RenderSystem.ts` |
+| Graphics Quality Presets | Real GPU scaling knobs | `AUTO` (`0.72`–`1.0x`, `1.5x` desktop / `1.25x` mobile DPR cap), `LOW` (`0.75x`, `1.0x` DPR cap, shadows off), `MEDIUM` (`1.0x`, `1.5x` / `1.25x` DPR cap, `1024px` PCF), `HIGH`, `ULTRA`; mobile defaults to `AUTO` (`0.85x`, `512px`) | `src/performance/PerformanceConfig.ts`, `UserSettingsManager.ts`, `RenderSystem.ts` |
 
 ---
 

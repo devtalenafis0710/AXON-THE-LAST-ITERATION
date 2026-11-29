@@ -12,8 +12,10 @@ All accessibility preferences are managed by `UserSettingsManager` and persisted
 | Reduced Motion | `false` | Applies `body.a11y-reduced-motion`, suppresses rapid Reality/Dash FOV pulses in `SceneManager`, and attenuates animated facility drift and viewmodel bob/sway |
 | Reduced Camera Shake | `false` | Suppresses dash/transition camera FOV impulses |
 | Reduced Screen Flash | `false` | Applies `body.a11y-reduced-flash` and attenuates peak combat beam/burst/ring flash opacity in `CombatEffectsManager` |
-| Invert Vertical Look (Y-Axis) | `false` | Inverts mouse pitch delta in `PlayerController.applyLookDelta()` |
-| Mouse Sensitivity | `1.00x` (`0.20x`–`2.50x`) | Scales pointer-lock look speed |
+| Invert Vertical Look (Y-Axis) | `false` | Inverts mouse & touch vertical pitch delta in `PlayerController.applyLookDelta()` |
+| Mouse / Touch Sensitivity | `1.00x` (`0.20x`–`2.50x`) | Scales desktop Pointer Lock and touch-drag camera look speeds independently |
+| Input Mode Preference | `AUTO` | Switches automatically between `DESKTOP` and `TOUCH`, or forces either mode manually |
+| HUD Display Mode | `MINIMAL` | Selects `MINIMAL` (clean gameplay), `DETAILED` (full telemetry), or `IMMERSIVE` (critical warnings/prompts only) |
 
 ## 2. Keyboard Focus & Modal Navigation
 - Every interactive button, `<select>`, and `<input>` renders a high-visibility `:focus-visible` outline (`2px solid #48D7F2`).
