@@ -100,6 +100,8 @@ export interface JournalContextData {
   readonly chapterSummary: string;
   readonly objectiveTitle: string;
   readonly objectiveDetail: string;
+  readonly destinationLabel?: string;
+  readonly navigationHint?: string;
   readonly discoveredRecords: readonly JournalRecordItem[];
   readonly cores: readonly JournalCoreStatusItem[];
   readonly causality?: JournalCausalitySummary;

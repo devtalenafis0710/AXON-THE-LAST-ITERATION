@@ -590,6 +590,14 @@ export class UIScreenController {
     det.textContent = `${data.objectiveDetail} ${data.chapterSummary}`.trim();
     this.dom.journalChapterBox.appendChild(h);
     this.dom.journalChapterBox.appendChild(obj);
+    if (data.destinationLabel || data.navigationHint) {
+      const nav = document.createElement('div');
+      nav.className = 'journal-causality-step';
+      nav.textContent = data.destinationLabel
+        ? `WAYPOINT: ${data.destinationLabel}${data.navigationHint ? ` — ${data.navigationHint}` : ''}`
+        : `HINT: ${data.navigationHint}`;
+      this.dom.journalChapterBox.appendChild(nav);
+    }
     this.dom.journalChapterBox.appendChild(det);
 
     if (data.causality) {
