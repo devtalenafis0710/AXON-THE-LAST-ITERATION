@@ -1972,6 +1972,24 @@ export class GameEngine {
           this.showStatusBanner(`CHECKPOINT SAVED // ${label.toUpperCase()}`);
         }
       }),
+      this.eventBus.on('campaign:gateAuthorized', ({ gateId, bossId }) => {
+        if (!this.stateMachine.isPlaying()) return;
+        const chamberLabel =
+          bossId === 'sentinel'
+            ? 'GUARDIAN CHAMBER 01 UNLOCKED (NORTH)'
+            : bossId === 'mason'
+              ? 'GUARDIAN CHAMBER 02 UNLOCKED (NORTH)'
+              : bossId === 'paradox'
+                ? 'GUARDIAN CHAMBER 03 UNLOCKED (NORTH)'
+                : 'CENTRAL CORE CHAMBER UNLOCKED (NORTH)';
+        this.notifications.notify({
+          key: `gate-authorized-${gateId}`,
+          message: `ACCESS GRANTED — ${chamberLabel}`,
+          priority: 'HIGH',
+          durationMs: 4200,
+          cooldownMs: 4000,
+        });
+      }),
     );
   }
 
@@ -2054,10 +2072,10 @@ export class GameEngine {
       playerMaxHealth: this.combatSystem?.playerHealth.maxHealth ?? 100,
       currentReality: realityMode,
       completedEncounterIds: [...(this.encounterManager?.getCompletedEncounterIds() ?? [])],
-      completedPuzzleIds:
-        this.puzzleManager?.getPuzzleState('calibration-sequence-01') === 'COMPLETED'
-          ? ['calibration-sequence-01']
-          : [],
+      completedPuzzleIds: [
+        CALIBRATION_SEQUENCE_01_PUZZLE.id,
+        ...CAMPAIGN_PUZZLE_DEFINITIONS.map((p) => p.id),
+      ].filter((id) => this.puzzleManager?.getPuzzleState(id) === 'COMPLETED'),
       activatedEnvironmentAnchorIds: [],
       collectedCoreIds: this.bossManager?.coreManager.getCollectedCores() ?? [],
     }));

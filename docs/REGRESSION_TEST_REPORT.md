@@ -6,8 +6,8 @@
 ---
 
 ## 1. Automated Test Summary
-- **Test Files:** **`58 / 58` passed** (`0` failed, `0` skipped)
-- **Total Tests:** **`166 / 166` passed**
+- **Test Files:** **`59 / 59` passed** (`0` failed, `0` skipped)
+- **Total Tests:** **`169 / 169` passed**
 - **TypeScript Strict Check:** **`0` errors** (`strict`, `exactOptionalPropertyTypes: true`)
 
 ## 2. Coverage Matrix Across Core & Competition Systems
@@ -30,8 +30,9 @@
 | **Objective Navigation, Signage & Ch01 Calibration** | `Phase25ObjectiveNavigationAndCh01.test.ts` (Ch01 calibration unit visibility/culling/Rapier walkability/raycast 0/3→3/3 progression, all-5-chapter `ObjectiveNavigationController` routing/bearing/hide states, locked gate prerequisite feedback & checkpoint recovery) | 2 | **PASS** |
 | **Control Customization & Compact Dialogue UI (`Phase 26`)** | `Phase26ControlCustomizationAndDialogue.test.ts` (Desktop key+mouse rebinding, conflict swap/unbind, reserved shortcuts, `InputManager` capture suspension, `PromptFormatter` dynamic tokens, `TouchLayoutConfig` & `TouchLayoutEditor` portrait/landscape/handedness/bounds/`>=44px`, legacy settings migration & `SubtitleController` compact non-truncating wraps) | 5 | **PASS** |
 | **Cinematic End Credits (`Phase 27`)** | `Phase27CinematicCredits.test.ts` (Canonical ending/dialogue wait -> exact-once campaign trigger, Main Menu replay, 60–90s film sequence & equal-prominence Final Developer Reveal, Pause/Resume/Skip/configured keybindings, `Reduced Motion` pagination, `MusicManager` crossfade/pause/fadeout/reset, mobile portrait compatibility) | 4 | **PASS** |
+| **Campaign Progression Audit & Gate Traversal (`Phase 28`)** | `Phase28ProgressionAuditAndGateTraversal.test.ts` (Rapier collision-resolved Prologue → Chapters 01–04 walk-throughs, locked-gate proximity alerts & physical blocking, `C1-01..C1-04` -> `sentinel-entrance-gate` unlock -> `SENTINEL` activation, idempotent gate sync & static barrier overlap safety across Reality shifts/resets/boss checkpoints, `MASON` Causality branches, `PARADOX`, `AXON`, and exit gates; `CampaignFullProgression.test.ts` updated to walk all entrance gates without teleports) | 3 | **PASS** |
 
-*Note:* `Phase22DominoCausalityProtocol.test.ts` executes Rapier physics collisions, UNRENDER repair, wall LOS terminal occlusion, shuttle-arrival synchronization, Outcomes A & B, maintenance traversal, checkpoint reset/restore, and full Prologue → Core Overload progression across **3 Vitest test blocks** implementing all **Tests A–K** checks. Live interactive desktop GPU/Chrome playtesting remains separate and pending in [MANUAL_PLAYTEST_GUIDE.md](./MANUAL_PLAYTEST_GUIDE.md).
+*Note:* `Phase22DominoCausalityProtocol.test.ts` executes Rapier physics collisions, UNRENDER repair, wall LOS terminal occlusion, shuttle-arrival synchronization, Outcomes A & B, maintenance traversal, checkpoint reset/restore, and full Prologue → Core Overload progression across **3 Vitest test blocks** implementing all **Tests A–K** checks. Live interactive Chrome DevTools automation remains `BLOCKED` locally (`DevToolsActivePort` `ENOENT` and subagent `RESOURCE_EXHAUSTED` quota limit); manual desktop playtesting remains pending in [MANUAL_PLAYTEST_GUIDE.md](./MANUAL_PLAYTEST_GUIDE.md).
 
 ## 3. Strict Asset Release Validators
 - `npm run voice:validate:release`: **`83 / 83 READY`** (`PROVISIONAL=0`, `MISSING=0`, `STALE=0`, `INVALID=0`)

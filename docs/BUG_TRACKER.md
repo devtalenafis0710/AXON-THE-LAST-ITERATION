@@ -13,7 +13,8 @@
 | `BUG-004` | P2 | **FIXED & VERIFIED** | Open UI modals lacked trigger focus restoration, `Tab` focus trapping, and Journal close archive-voice cleanup |
 | `BUG-005` | P2 | **FIXED & VERIFIED** | `RenderSystem` lacked explicit player-facing WebGL unavailability error and `webglcontextlost` / `webglcontextrestored` handling |
 | `BUG-006` | P2 | **FIXED & VERIFIED** | Monolithic `5.68 MB` JS bundle bundled Rapier WASM synchronously and shipped `9.81 MB` public `.js.map` in `dist/` |
-| `QA-BLOCK-01` | P2 (Gate) | **OPEN (MANUAL ACTION)** | Live Chrome DevTools automation blocked by missing `DevToolsActivePort` (`chrome://inspect/#remote-debugging` disabled); manual desktop browser & listening QA required prior to v1.0.0 public release |
+| `BUG-007` | P0 | **FIXED & VERIFIED** | Per-frame redundant gate `world.step()`/visual thrashing, disabled static barrier `wouldColliderEmbedPlayer()` blind spot, duplicate `mason-entrance-gate` lock, checkpoint puzzle omission, and gate UX/test gaps |
+| `QA-BLOCK-01` | P2 (Gate) | **OPEN (MANUAL ACTION)** | Live Chrome DevTools automation blocked by missing `DevToolsActivePort` (`chrome://inspect/#remote-debugging` disabled) and subagent `RESOURCE_EXHAUSTED` quota limit; manual desktop browser & listening QA required prior to v1.0.0 public release |
 
 ---
 
@@ -73,10 +74,19 @@
 - **Regression Test:** `npm run build` + `tests/PhysicsWorld.test.ts` + `tests/CampaignFullProgression.test.ts`.
 - **Verification Status:** **VERIFIED** (`index.js` reduced `-85.8%` to `806.23 kB` / `187.55 kB` gzip; `dist/assets/` reduced `-63.2%` from `15,160 KB` to `5,584 KB`).
 
+### `BUG-007` — Progression Gate Sync Thrashing, Static Barrier Overlap Blind Spot & Test Teleporting (P0 — FIXED)
+- **Reproduction Steps:** Progress through Prologue → Chapter 01 (`C1-01..C1-04`), approach or traverse `sentinel-entrance-gate`, `mason-entrance-gate`, `paradox-entrance-gate`, or `axon-entrance-gate`, toggle Reality or trigger campaign resets/boss checkpoints inside gate volumes.
+- **Expected Behaviour:** Gate synchronization updates Rapier colliders and Three.js meshes idempotently only on state changes; disabled static gate barriers still report capsule overlap in `wouldColliderEmbedPlayer()`; `mason-entrance-gate` honors `CampaignGateController` state without fighting active boss encounters; boss checkpoints retain all completed puzzles; players receive clear missing-prerequisite and `ACCESS GRANTED` HUD feedback.
+- **Actual Behaviour:** `PhysicsWorld.setColliderUnlocked()` and `setAnchorColliderActivated()` executed redundant `world.step()` and visual updates every fixed tick; `wouldColliderEmbedPlayer()` returned `false` for disabled static barriers because static boxes were stored in `realityColliders` rather than `kinematicBoxes`; `CampaignManager.syncGates()` independently locked `mason-entrance-gate`; `GameEngine.tryTriggerArenaEntry` omitted Ch02–Ch04 puzzles from checkpoint snapshots; `ObjectiveNavigationController` proximity windows missed outer chamber vestibule doorways and multi-prerequisite counts; and `tests/CampaignFullProgression.test.ts` teleported past all four entrance gates with `resetTo()`.
+- **Root Cause:** Missing state-change diffing across `PhysicsWorld` and `CampaignGateController`, missing half-extents tracking on `TrackedRealityCollider`, duplicate gate sync in `CampaignManager.syncGates()`, narrow chamber proximity bounds/missing `campaign:gateAuthorized` listener, and teleporting acceptance helpers.
+- **Fix:** Added `PhysicsWorld.isColliderUnlocked()`, idempotency guards on `setColliderUnlocked()`/`setAnchorColliderActivated()`, `halfExtents` tracking on `TrackedRealityCollider`, and disabled static barrier capsule-overlap checks in `wouldColliderEmbedPlayer()`; added `appliedBarrierStates` diffing and `isAdditionalRequirementMet` in `CampaignGateController`; removed duplicate raw `mason-entrance-gate` lock from `CampaignManager.syncGates()`; widened chamber proximity bounds and `(+N MORE)` labels in `ObjectiveNavigationController`; wired `campaign:gateAuthorized` (`ACCESS GRANTED — ... UNLOCKED (NORTH)`) and complete `completedPuzzleIds` capture in `GameEngine`; replaced gate teleports in `tests/CampaignFullProgression.test.ts` and added `tests/Phase28ProgressionAuditAndGateTraversal.test.ts`.
+- **Regression Test:** `tests/CampaignFullProgression.test.ts` (`2/2`), `tests/Phase28ProgressionAuditAndGateTraversal.test.ts` (`3/3`); full `59`-file (`169`-test) suite passing.
+- **Verification Status:** **VERIFIED**.
+
 ### `QA-BLOCK-01` — Live Graphical Browser Verification Pending (External Environment Blocker)
-- **Reproduction Steps:** Invoke `chrome_devtools` MCP `list_pages` against installed Google Chrome `158.0.8127.38`.
-- **Expected Behaviour:** Attach to live Chrome tab at `http://localhost:5173` / `http://localhost:4173` for live FPS, WebGL, Pointer Lock, and audio QA.
-- **Actual Behaviour:** `ENOENT: ~/Library/Application Support/Google/Chrome/DevToolsActivePort`.
-- **Root Cause:** Remote debugging (`chrome://inspect/#remote-debugging`) is not enabled on the local user's Chrome instance and Playwright is not installed.
-- **Resolution Path:** User manual desktop playtest per `docs/MANUAL_PLAYTEST_GUIDE.md` OR user enables `chrome://inspect/#remote-debugging` / approves Playwright installation prior to promoting `v1.0.0-rc.1` to `v1.0.0`.
+- **Reproduction Steps:** Invoke `browser` subagent (`chrome_devtools` MCP `list_pages`) against production (`https://axon-the-last-iteration.vercel.app`) / local preview.
+- **Expected Behaviour:** Attach to live Chrome tab for WebGL, Pointer Lock, walkthrough, and audio QA.
+- **Actual Behaviour:** Initial attempt failed with `ENOENT: ~/Library/Application Support/Google/Chrome/DevToolsActivePort`; retry subagent failed to start with `RESOURCE_EXHAUSTED (code 429): Individual quota reached`.
+- **Root Cause:** Remote debugging (`chrome://inspect/#remote-debugging`) is not enabled on the local user's Chrome instance and subagent model quota was exhausted during retry.
+- **Resolution Path:** User manual desktop playtest per `docs/MANUAL_PLAYTEST_GUIDE.md` OR user enables `chrome://inspect/#remote-debugging` prior to promoting to `v1.0.0`.
 - **Verification Status:** **OPEN (EXPLICIT RELEASE BLOCKER FOR v1.0.0)**.

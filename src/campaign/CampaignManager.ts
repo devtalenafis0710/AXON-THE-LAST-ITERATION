@@ -99,6 +99,10 @@ export class CampaignManager {
       ...(options.bridge.physics ? { physics: options.bridge.physics } : {}),
       ...(options.bridge.visualDriver ? { visualDriver: options.bridge.visualDriver } : {}),
       ...(options.bridge.getArenaState ? { getArenaState: options.bridge.getArenaState } : {}),
+      isAdditionalRequirementMet: (bossId) =>
+        bossId !== 'mason' ||
+        !this.bridge.isCausalityMainRouteRestored ||
+        this.bridge.isCausalityMainRouteRestored(),
       ...(this.eventBus ? { eventBus: this.eventBus } : {}),
     });
 
@@ -473,13 +477,6 @@ export class CampaignManager {
       this.objectives,
       (coreId) => this.bridge.hasGuardianCore(coreId),
     );
-    if (
-      this.bridge.isCausalityMainRouteRestored &&
-      !this.bridge.isCausalityMainRouteRestored()
-    ) {
-      this.bridge.physics?.setColliderUnlocked('mason-entrance-gate', false);
-      this.bridge.visualDriver?.setObjectUnlocked('mason-entrance-gate', false);
-    }
   }
 
   private maybeCapturePostCalibrationCheckpoint(): void {

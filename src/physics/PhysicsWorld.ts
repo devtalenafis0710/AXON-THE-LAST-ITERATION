@@ -113,6 +113,7 @@ export interface KinematicMoveResult {
 interface TrackedRealityCollider {
   readonly collider: RAPIER_NS.Collider;
   readonly mode: RealityCollisionMode;
+  readonly halfExtents: Vec3Tuple;
   activated: boolean;
   unlocked: boolean;
 }
@@ -253,10 +254,15 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
   ): RAPIER_NS.Collider {
     const world = this.requireWorld();
     const membership = getColliderMembership(collisionMode, activated);
+    const halfExtents: Vec3Tuple = {
+      x: box.size.x * 0.5,
+      y: box.size.y * 0.5,
+      z: box.size.z * 0.5,
+    };
     const colliderDesc = RAPIER.ColliderDesc.cuboid(
-      box.size.x * 0.5,
-      box.size.y * 0.5,
-      box.size.z * 0.5,
+      halfExtents.x,
+      halfExtents.y,
+      halfExtents.z,
     )
       .setTranslation(box.center.x, box.center.y, box.center.z)
       .setCollisionGroups(packCollisionGroups(membership, GROUP_PLAYER));
@@ -269,6 +275,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     this.realityColliders.set(box.id, {
       collider,
       mode: collisionMode,
+      halfExtents,
       activated,
       unlocked: false,
     });
@@ -309,6 +316,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     this.realityColliders.set(box.id, {
       collider,
       mode: collisionMode,
+      halfExtents,
       activated,
       unlocked: false,
     });
@@ -493,8 +501,8 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
   }
 
   /**
-   * Check via Rapier's native intersection query whether materializing/enabling a specific
-   * collider (`ANCHOR_ACTIVATED`) would overlap and embed the player character.
+   * Check whether enabling/materializing a specific collider (`ANCHOR_ACTIVATED` or an
+   * unlocked `unlockable_gate_barrier`) would overlap and embed the player character.
    */
   wouldColliderEmbedPlayer(colliderId: string): boolean {
     const world = this.requireWorld();
@@ -505,6 +513,51 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     if (!shape || !tracked) return false;
 
     const pos = playerBody.translation();
+
+    // Rapier skips disabled colliders during intersectionsWithShape, so evaluate stored
+    // barrier bounds directly whenever an unlocked gate collider is currently disabled.
+    if (!tracked.collider.isEnabled()) {
+      const kbox = this.kinematicBoxes.get(colliderId);
+      const boxCenter = kbox ? kbox.body.translation() : tracked.collider.translation();
+      const rot = kbox ? kbox.body.rotation() : tracked.collider.rotation();
+      const { x: hx, y: hy, z: hz } = tracked.halfExtents;
+      const hh = this.getActiveCapsuleHalfHeight();
+      const radiusSq = this.config.capsuleRadius * this.config.capsuleRadius;
+
+      if (Math.abs(rot.x) < 1e-4 && Math.abs(rot.y) < 1e-4 && Math.abs(rot.z) < 1e-4) {
+        const dx = Math.max(0, Math.abs(pos.x - boxCenter.x) - hx);
+        const dz = Math.max(0, Math.abs(pos.z - boxCenter.z) - hz);
+        const capMinY = pos.y - hh;
+        const capMaxY = pos.y + hh;
+        const boxMinY = boxCenter.y - hy;
+        const boxMaxY = boxCenter.y + hy;
+        const dy = capMaxY < boxMinY ? boxMinY - capMaxY : capMinY > boxMaxY ? capMinY - boxMaxY : 0;
+        return dx * dx + dy * dy + dz * dz <= radiusSq;
+      }
+
+      // Inverse unit quaternion conjugate (-x, -y, -z, w) transforms world offset into box local space
+      const qx = -rot.x;
+      const qy = -rot.y;
+      const qz = -rot.z;
+      const qw = rot.w;
+      for (const s of [-1, -0.5, 0, 0.5, 1]) {
+        const vx = pos.x - boxCenter.x;
+        const vy = pos.y + s * hh - boxCenter.y;
+        const vz = pos.z - boxCenter.z;
+        const tx = 2 * (qy * vz - qz * vy);
+        const ty = 2 * (qz * vx - qx * vz);
+        const tz = 2 * (qx * vy - qy * vx);
+        const lx = vx + qw * tx + (qy * tz - qz * ty);
+        const ly = vy + qw * ty + (qz * tx - qx * tz);
+        const lz = vz + qw * tz + (qx * ty - qy * tx);
+        const dx = Math.max(0, Math.abs(lx) - hx);
+        const dy = Math.max(0, Math.abs(ly) - hy);
+        const dz = Math.max(0, Math.abs(lz) - hz);
+        if (dx * dx + dy * dy + dz * dz <= radiusSq) return true;
+      }
+      return false;
+    }
+
     let overlaps = false;
     world.intersectionsWithShape(
       { x: pos.x, y: pos.y, z: pos.z },
@@ -541,16 +594,27 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
   setAnchorColliderActivated(colliderId: string, activated: boolean): void {
     const tracked = this.realityColliders.get(colliderId);
     if (!tracked || tracked.mode !== 'ANCHOR_ACTIVATED') return;
+    if (tracked.activated === activated) return;
     tracked.activated = activated;
     const membership = getColliderMembership(tracked.mode, activated);
     tracked.collider.setCollisionGroups(packCollisionGroups(membership, GROUP_PLAYER));
     this.requireWorld().step();
   }
 
+  /** Return whether a tracked barrier collider is currently unlocked (non-blocking). */
+  isColliderUnlocked(colliderId: string): boolean {
+    const tracked = this.realityColliders.get(colliderId);
+    if (!tracked) return false;
+    return tracked.unlocked && !tracked.collider.isEnabled();
+  }
+
   /** Enable or disable a barrier collider cleanly (used by UNLOCK anchor actions). */
   setColliderUnlocked(colliderId: string, unlocked: boolean): void {
     const tracked = this.realityColliders.get(colliderId);
     if (!tracked) return;
+    if (tracked.unlocked === unlocked && tracked.collider.isEnabled() === !unlocked) {
+      return;
+    }
     tracked.unlocked = unlocked;
     tracked.collider.setEnabled(!unlocked);
     this.requireWorld().step();

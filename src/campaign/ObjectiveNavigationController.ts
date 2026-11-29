@@ -1065,7 +1065,7 @@ export class ObjectiveNavigationController {
         bossId: 'sentinel',
         gateZ: -26.2,
         minZ: -26.8,
-        maxZ: -22.2,
+        maxZ: -20.2,
         halfWidthX: 2.5,
         chamberLabel: 'GUARDIAN CHAMBER 01',
       },
@@ -1073,7 +1073,7 @@ export class ObjectiveNavigationController {
         bossId: 'mason',
         gateZ: -63.0,
         minZ: -63.6,
-        maxZ: -59.0,
+        maxZ: -58.2,
         halfWidthX: 2.5,
         chamberLabel: 'GUARDIAN CHAMBER 02',
       },
@@ -1081,7 +1081,7 @@ export class ObjectiveNavigationController {
         bossId: 'paradox',
         gateZ: -101.5,
         minZ: -102.1,
-        maxZ: -97.6,
+        maxZ: -97.0,
         halfWidthX: 2.5,
         chamberLabel: 'GUARDIAN CHAMBER 03',
       },
@@ -1089,7 +1089,7 @@ export class ObjectiveNavigationController {
         bossId: 'axon',
         gateZ: -142.5,
         minZ: -143.1,
-        maxZ: -138.4,
+        maxZ: -137.5,
         halfWidthX: 3.0,
         chamberLabel: 'CENTRAL CORE CHAMBER',
       },
@@ -1208,11 +1208,15 @@ export class ObjectiveNavigationController {
     if (status.missingObjectiveIds.length > 0) {
       const firstId = status.missingObjectiveIds[0]!;
       const def = this.definitionsById.get(firstId);
+      const moreSuffix =
+        status.missingObjectiveIds.length > 1
+          ? ` (+${status.missingObjectiveIds.length - 1} MORE)`
+          : '';
       if (def) {
         const dest = def.waypoint ? ` -> ${def.waypoint.label.toUpperCase()}` : '';
-        return `COMPLETE: ${def.title}${dest}`;
+        return `COMPLETE: ${def.title}${dest}${moreSuffix}`;
       }
-      return `COMPLETE OBJECTIVE ${firstId}`;
+      return `COMPLETE OBJECTIVE ${firstId}${moreSuffix}`;
     }
 
     if (status.missingCoreIds.length > 0) {

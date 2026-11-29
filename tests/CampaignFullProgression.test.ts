@@ -403,11 +403,17 @@ describe('Phase 10 Complete Rapier Campaign Progression: Prologue -> Chapters 01
     expect(campaign.getObjectiveState('C1-02')).toBe('COMPLETED');
     expect(campaign.getObjectiveState('C1-04')).toBe('COMPLETED');
 
-    // Enter Guardian Chamber 01 & defeat SENTINEL
-    controller.resetTo({ x: 0, y: 0.9, z: -22.8 }, 0);
-    stepTick();
-    controller.resetTo({ x: 0, y: 0.9, z: -30.0 }, 0);
-    stepTick();
+    const walkThroughGateNorth = (startZ: number, targetZ: number) => {
+      controller.resetTo({ x: 0, y: 0.9, z: startZ }, 0);
+      stepTick();
+      for (let i = 0; i < 120 && controller.bodyPosition.z > targetZ; i++) {
+        stepTick({ forward: 1, right: 0 }, true);
+      }
+      expect(controller.bodyPosition.z).toBeLessThanOrEqual(targetZ);
+    };
+
+    // Enter Guardian Chamber 01 by physically walking across unlocked sentinel-entrance-gate (z=-26.2) & defeat SENTINEL
+    walkThroughGateNorth(-22.8, -29.0);
     expect(bossManager.currentBossId).toBe('sentinel');
     advanceSeconds(2.2);
     for (const [p, anchorId] of [
@@ -453,8 +459,10 @@ describe('Phase 10 Complete Rapier Campaign Progression: Prologue -> Chapters 01
 
     controller.resetTo({ x: 0, y: 0.9, z: -59.5 }, 0);
     stepTick();
-    controller.resetTo({ x: 0, y: 0.9, z: -66.8 }, 0);
-    stepTick();
+    for (let i = 0; i < 120 && controller.bodyPosition.z > -66.0; i++) {
+      stepTick({ forward: 1, right: 0 }, true);
+    }
+    expect(controller.bodyPosition.z).toBeLessThanOrEqual(-66.0);
     expect(bossManager.currentBossId).toBe('mason');
     advanceSeconds(2.2);
     ensureReality('DIAGNOSTIC');
@@ -508,8 +516,10 @@ describe('Phase 10 Complete Rapier Campaign Progression: Prologue -> Chapters 01
 
     controller.resetTo({ x: 0, y: 0.9, z: -98.5 }, 0);
     stepTick();
-    controller.resetTo({ x: 0, y: 0.9, z: -105.0 }, 0);
-    stepTick();
+    for (let i = 0; i < 120 && controller.bodyPosition.z > -104.5; i++) {
+      stepTick({ forward: 1, right: 0 }, true);
+    }
+    expect(controller.bodyPosition.z).toBeLessThanOrEqual(-104.5);
     expect(bossManager.currentBossId).toBe('paradox');
     advanceSeconds(2.1);
     ensureReality('RENDERED');
@@ -564,11 +574,13 @@ describe('Phase 10 Complete Rapier Campaign Progression: Prologue -> Chapters 01
     expect(campaign.getObjectiveState('C4-04')).toBe('COMPLETED');
     expect(campaign.canEnterBossArena('axon')).toBe(true);
 
-    // Enter Central Core Chamber -> Boss checkpoint test before finishing AXON
+    // Enter Central Core Chamber by walking across unlocked axon-entrance-gate -> Boss checkpoint test before finishing AXON
     controller.resetTo({ x: 0, y: 0.9, z: -139.2 }, 0);
     stepTick();
-    controller.resetTo({ x: 0, y: 0.9, z: -146.5 }, 0);
-    stepTick();
+    for (let i = 0; i < 120 && controller.bodyPosition.z > -145.5; i++) {
+      stepTick({ forward: 1, right: 0 }, true);
+    }
+    expect(controller.bodyPosition.z).toBeLessThanOrEqual(-145.5);
     expect(bossManager.currentBossId).toBe('axon');
     advanceSeconds(2.1);
 
@@ -585,9 +597,13 @@ describe('Phase 10 Complete Rapier Campaign Progression: Prologue -> Chapters 01
     ]);
     expect(bossManager.coreManager.getCollectedCores()).toHaveLength(3);
 
-    // Re-enter AXON chamber and clear Phases 1..4 -> Sync -> Core Overload
-    controller.resetTo({ x: 0, y: 0.9, z: -146.5 }, 0);
+    // Re-enter AXON chamber by walking across unlocked axon-entrance-gate & clear Phases 1..4 -> Sync -> Core Overload
+    controller.resetTo({ x: 0, y: 0.9, z: -139.2 }, 0);
     stepTick();
+    for (let i = 0; i < 120 && controller.bodyPosition.z > -145.5; i++) {
+      stepTick({ forward: 1, right: 0 }, true);
+    }
+    expect(bossManager.currentBossId).toBe('axon');
     advanceSeconds(2.1);
 
     // Phase 1: THE CREATOR
