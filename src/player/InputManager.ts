@@ -1,4 +1,5 @@
 import type { EngineEventMap, TypedEventBus } from '../core/TypedEventBus';
+import type { WeaponSlotNumber } from '../weapons/WeaponTypes';
 
 export interface MovementAxes {
   forward: number; // +1 forward (W), -1 backward (S)
@@ -12,7 +13,8 @@ export interface LookDelta {
 
 /**
  * Manages keyboard state, Pointer Lock lifecycle, mouse look deltas,
- * and sensitivity settings for desktop browser FPS control.
+ * sensitivity scaling, crouch (hold default / optional toggle), optical aiming (RMB),
+ * semi/full-auto fire (LMB), reload (`R`), and weapon switching (`1`/`2`/wheel).
  */
 export class InputManager {
   private readonly targetElement: HTMLElement;
@@ -21,8 +23,20 @@ export class InputManager {
   private readonly keysDown = new Set<string>();
   private realityToggleHandler: (() => void) | undefined;
   private interactHandler: (() => void) | undefined;
+  private jumpHandler: (() => void) | undefined;
   private phaseDashHandler: (() => void) | undefined;
+  private healHandler: (() => void) | undefined;
   private primaryFireHandler: (() => void) | undefined;
+  private reloadHandler: (() => void) | undefined;
+  private weaponSlotHandler: ((slot: WeaponSlotNumber) => void) | undefined;
+  private weaponCycleHandler: ((direction: 1 | -1) => void) | undefined;
+
+  private primaryFireHeld = false;
+  private aimHeld = false;
+  private toggleCrouchMode = false;
+  private crouchToggled = false;
+  private sensitivityMultiplier = 1.0;
+
   private lookDeltaX = 0;
   private lookDeltaY = 0;
   private sensitivity: number;
@@ -48,10 +62,32 @@ export class InputManager {
     return this.sensitivity;
   }
 
+  get isToggleCrouchEnabled(): boolean {
+    return this.toggleCrouchMode;
+  }
+
   setMouseSensitivity(value: number): void {
     const clamped = Math.min(3.0, Math.max(0.1, value));
     this.sensitivity = clamped;
     this.eventBus?.emit('input:sensitivity', { sensitivity: clamped });
+  }
+
+  /** Apply temporary ADS sensitivity multiplier without mutating user's stored sensitivity. */
+  setTransientSensitivityMultiplier(multiplier: number): void {
+    this.sensitivityMultiplier = Math.max(0.2, Math.min(1.5, multiplier));
+  }
+
+  /** Configure whether Left Ctrl uses Hold-to-Crouch (default false) or Toggle-Crouch (true). */
+  setToggleCrouch(enabled: boolean): void {
+    this.toggleCrouchMode = enabled;
+    if (!enabled) {
+      this.crouchToggled = false;
+    }
+  }
+
+  /** Force-clear crouch toggle state (e.g. on checkpoint restore, defeat, or restart). */
+  resetCrouchToggle(): void {
+    this.crouchToggled = false;
   }
 
   /** Register a discrete callback invoked on non-repeating Q key presses. */
@@ -64,9 +100,19 @@ export class InputManager {
     this.interactHandler = handler;
   }
 
-  /** Register a discrete callback invoked on non-repeating Space key presses. */
+  /** Register a discrete callback invoked on non-repeating Space key presses (Jump). */
+  setJumpHandler(handler: (() => void) | undefined): void {
+    this.jumpHandler = handler;
+  }
+
+  /** Register a discrete callback invoked on non-repeating F key presses (Phase Dash). */
   setPhaseDashHandler(handler: (() => void) | undefined): void {
     this.phaseDashHandler = handler;
+  }
+
+  /** Register a discrete callback invoked on non-repeating H key presses (Vitality Recovery). */
+  setHealHandler(handler: (() => void) | undefined): void {
+    this.healHandler = handler;
   }
 
   /** Register a discrete callback invoked on Left Mouse primary fire while pointer-locked. */
@@ -74,12 +120,45 @@ export class InputManager {
     this.primaryFireHandler = handler;
   }
 
+  /** Register a discrete callback invoked on non-repeating R key presses (Reload). */
+  setReloadHandler(handler: (() => void) | undefined): void {
+    this.reloadHandler = handler;
+  }
+
+  /** Register a discrete callback invoked on Digit1 / Digit2 weapon selection presses. */
+  setWeaponSlotHandler(handler: ((slot: WeaponSlotNumber) => void) | undefined): void {
+    this.weaponSlotHandler = handler;
+  }
+
+  /** Register a discrete callback invoked on mouse wheel weapon cycling while pointer-locked. */
+  setWeaponCycleHandler(handler: ((direction: 1 | -1) => void) | undefined): void {
+    this.weaponCycleHandler = handler;
+  }
+
   /** Return true while either Shift key is held for sprinting. */
   isSprinting(): boolean {
     return this.keysDown.has('ShiftLeft') || this.keysDown.has('ShiftRight');
   }
 
-  /** Attach DOM listeners for keyboard, mouse, pointer lock, and window blur. */
+  /** Return true when crouch posture is currently requested (Left Ctrl hold or toggle). */
+  isCrouchDesired(): boolean {
+    if (this.toggleCrouchMode) {
+      return this.crouchToggled;
+    }
+    return this.keysDown.has('ControlLeft');
+  }
+
+  /** Return true while Left Mouse Button is held during pointer-locked gameplay. */
+  isPrimaryFireHeld(): boolean {
+    return this.pointerLocked && this.primaryFireHeld;
+  }
+
+  /** Return true while Right Mouse Button is held for optical aiming during pointer-locked gameplay. */
+  isAimHeld(): boolean {
+    return this.pointerLocked && this.aimHeld;
+  }
+
+  /** Attach DOM listeners for keyboard, mouse, wheel, contextmenu, pointer lock, and window blur. */
   attach(): void {
     if (this.attached) return;
     this.attached = true;
@@ -88,7 +167,10 @@ export class InputManager {
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('blur', this.handleWindowBlur);
     document.addEventListener('mousedown', this.handleMouseDown);
+    document.addEventListener('mouseup', this.handleMouseUp);
     document.addEventListener('mousemove', this.handleMouseMove);
+    document.addEventListener('wheel', this.handleWheel, { passive: true });
+    this.targetElement.addEventListener?.('contextmenu', this.handleContextMenu);
     document.addEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
@@ -101,7 +183,10 @@ export class InputManager {
     window.removeEventListener('keyup', this.handleKeyUp);
     window.removeEventListener('blur', this.handleWindowBlur);
     document.removeEventListener('mousedown', this.handleMouseDown);
+    document.removeEventListener('mouseup', this.handleMouseUp);
     document.removeEventListener('mousemove', this.handleMouseMove);
+    document.removeEventListener('wheel', this.handleWheel);
+    this.targetElement.removeEventListener?.('contextmenu', this.handleContextMenu);
     document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
 
     this.clearState();
@@ -138,9 +223,9 @@ export class InputManager {
     };
   }
 
-  /** Consume accumulated mouse look delta (scaled by sensitivity) and reset buffer. */
+  /** Consume accumulated mouse look delta (scaled by sensitivity & ADS multiplier) and reset buffer. */
   consumeLookDelta(): LookDelta {
-    const scale = 0.0022 * this.sensitivity;
+    const scale = 0.0022 * this.sensitivity * this.sensitivityMultiplier;
     const delta: LookDelta = {
       x: this.lookDeltaX * scale,
       y: this.lookDeltaY * scale,
@@ -150,24 +235,48 @@ export class InputManager {
     return delta;
   }
 
-  /** Clear all held keys and pending mouse movement. */
+  /** Clear all held keys, mouse buttons, crouch toggle, and pending mouse movement. */
   clearState(): void {
     this.keysDown.clear();
+    this.primaryFireHeld = false;
+    this.aimHeld = false;
+    this.crouchToggled = false;
     this.lookDeltaX = 0;
     this.lookDeltaY = 0;
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     this.keysDown.add(event.code);
-    if (event.code === 'Space' && this.pointerLocked && typeof event.preventDefault === 'function') {
+    if (
+      (event.code === 'Space' || event.code === 'ControlLeft') &&
+      this.pointerLocked &&
+      typeof event.preventDefault === 'function'
+    ) {
       event.preventDefault();
     }
-    if (event.code === 'KeyQ' && !event.repeat) {
+    if (event.repeat) return;
+
+    if (event.code === 'KeyQ') {
       this.realityToggleHandler?.();
-    } else if (event.code === 'KeyE' && !event.repeat) {
+    } else if (event.code === 'KeyE') {
       this.interactHandler?.();
-    } else if (event.code === 'Space' && !event.repeat) {
+    } else if (event.code === 'Space') {
+      if (this.toggleCrouchMode && this.crouchToggled) {
+        this.crouchToggled = false;
+      }
+      this.jumpHandler?.();
+    } else if (event.code === 'KeyF') {
       this.phaseDashHandler?.();
+    } else if (event.code === 'KeyH') {
+      this.healHandler?.();
+    } else if (event.code === 'KeyR') {
+      this.reloadHandler?.();
+    } else if (event.code === 'Digit1') {
+      this.weaponSlotHandler?.(1);
+    } else if (event.code === 'Digit2') {
+      this.weaponSlotHandler?.(2);
+    } else if (event.code === 'ControlLeft' && this.toggleCrouchMode) {
+      this.crouchToggled = !this.crouchToggled;
     }
   };
 
@@ -179,13 +288,35 @@ export class InputManager {
     this.clearState();
   };
 
+  private readonly handleContextMenu = (event: MouseEvent): void => {
+    event.preventDefault();
+  };
+
   private readonly handleMouseDown = (event: MouseEvent): void => {
-    if (event.button !== 0) return;
     if (!this.pointerLocked) return;
-    // Protect against firing on the same click/gesture that acquires pointer lock.
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (now - this.lockedAtMs < 120) return;
-    this.primaryFireHandler?.();
+    if (event.button === 0) {
+      // Protect against firing on the same click/gesture that acquires pointer lock.
+      if (now - this.lockedAtMs < 120) return;
+      this.primaryFireHeld = true;
+      this.primaryFireHandler?.();
+    } else if (event.button === 2) {
+      this.aimHeld = true;
+    }
+  };
+
+  private readonly handleMouseUp = (event: MouseEvent): void => {
+    if (event.button === 0) {
+      this.primaryFireHeld = false;
+    } else if (event.button === 2) {
+      this.aimHeld = false;
+    }
+  };
+
+  private readonly handleWheel = (event: WheelEvent): void => {
+    if (!this.pointerLocked) return;
+    if (Math.abs(event.deltaY) < 4) return;
+    this.weaponCycleHandler?.(event.deltaY > 0 ? 1 : -1);
   };
 
   private readonly handleMouseMove = (event: MouseEvent): void => {

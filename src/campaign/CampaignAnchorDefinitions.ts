@@ -1,4 +1,5 @@
 import type { GeometryAnchorDefinition } from '../anchors/AnchorTypes';
+import { CAUSALITY_CIRCUIT_ANCHOR_DEF } from '../causality/CausalityConfig';
 import type { AnchorMarkerDefinition } from '../world/GreyboxLabLayout';
 
 /**
@@ -6,6 +7,7 @@ import type { AnchorMarkerDefinition } from '../world/GreyboxLabLayout';
  * 23 protected baseline world/boss anchors without mutating protected anchor lists.
  */
 export const CAMPAIGN_ANCHOR_DEFINITIONS: readonly GeometryAnchorDefinition[] = [
+  CAUSALITY_CIRCUIT_ANCHOR_DEF,
   // Chapter 02 — Structural Foundry reconstruction puzzle & WARDEN shield conduit
   {
     id: 'anchor-ch02-foundry-span',

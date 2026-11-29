@@ -66,6 +66,10 @@ export class AnchorInteractionSystem {
   private readonly anchorManager: GeometryAnchorManager;
   private readonly raycaster: AnchorRaycastDriver;
   private readonly eventBus: TypedEventBus<EngineEventMap> | undefined;
+  private readonly canInteractPredicate: (() => boolean) | undefined;
+  private readonly canActivateSpecificAnchor:
+    | ((anchorId: string) => { allowed: boolean; reason?: string })
+    | undefined;
 
   private currentTarget: AnchorTargetInfo | null = null;
 
@@ -73,10 +77,14 @@ export class AnchorInteractionSystem {
     anchorManager: GeometryAnchorManager,
     raycaster: AnchorRaycastDriver,
     eventBus?: TypedEventBus<EngineEventMap>,
+    canInteractPredicate?: () => boolean,
+    canActivateSpecificAnchor?: (anchorId: string) => { allowed: boolean; reason?: string },
   ) {
     this.anchorManager = anchorManager;
     this.raycaster = raycaster;
     this.eventBus = eventBus;
+    this.canInteractPredicate = canInteractPredicate;
+    this.canActivateSpecificAnchor = canActivateSpecificAnchor;
   }
 
   get targetedAnchor(): AnchorTargetInfo | null {
@@ -141,15 +149,25 @@ export class AnchorInteractionSystem {
 
       if (hitDistance < bestHitDistance) {
         bestHitDistance = hitDistance;
-        const canActivate = record.state === 'AVAILABLE';
+        const skillPermits = this.canInteractPredicate ? this.canInteractPredicate() : true;
+        const specificCheck = this.canActivateSpecificAnchor
+          ? this.canActivateSpecificAnchor(def.id)
+          : { allowed: true };
+        const canActivate =
+          record.state === 'AVAILABLE' && skillPermits && specificCheck.allowed;
+        const prompt = !skillPermits
+          ? 'UNRENDER EXHAUSTED — MOVE TO CLEAR SPACE'
+          : !specificCheck.allowed
+            ? (specificCheck.reason ?? 'ANCHOR LOCKED')
+            : canActivate
+              ? `[E] ACTIVATE ${def.displayName.toUpperCase()}`
+              : 'ANCHOR LOCKED';
         bestTarget = {
           anchorId: def.id,
           displayName: def.displayName,
           state: record.state,
           distance: centerDistance,
-          prompt: canActivate
-            ? `[E] ACTIVATE ${def.displayName.toUpperCase()}`
-            : 'ANCHOR LOCKED',
+          prompt,
           canActivate,
         };
       }
@@ -162,6 +180,23 @@ export class AnchorInteractionSystem {
   /** Attempt to interact with the currently targeted anchor (called on non-repeating E keydown). */
   tryInteract(currentReality: RealityMode, isPlaying: boolean): boolean {
     if (!isPlaying || !this.currentTarget) return false;
+    if (this.canInteractPredicate && !this.canInteractPredicate()) {
+      this.eventBus?.emit('anchor:activationRejected', {
+        anchorId: this.currentTarget.anchorId,
+        reason: 'UNRENDER EXHAUSTED — MOVE TO CLEAR SPACE',
+      });
+      return false;
+    }
+    if (this.canActivateSpecificAnchor) {
+      const specificCheck = this.canActivateSpecificAnchor(this.currentTarget.anchorId);
+      if (!specificCheck.allowed) {
+        this.eventBus?.emit('anchor:activationRejected', {
+          anchorId: this.currentTarget.anchorId,
+          reason: specificCheck.reason ?? 'ANCHOR LOCKED',
+        });
+        return false;
+      }
+    }
     const res = this.anchorManager.activate(this.currentTarget.anchorId, currentReality);
     return res.activated;
   }

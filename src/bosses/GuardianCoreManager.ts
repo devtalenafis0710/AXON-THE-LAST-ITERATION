@@ -38,6 +38,7 @@ export class GuardianCoreManager {
   private readonly haloMat: THREE.MeshBasicMaterial;
   private readonly coreMesh: THREE.Mesh;
   private readonly haloMesh: THREE.Mesh;
+  private elapsedTime = 0;
   private disposed = false;
 
   constructor(eventBus?: TypedEventBus<EngineEventMap>) {
@@ -59,6 +60,7 @@ export class GuardianCoreManager {
       color: 0x68f0ff,
       transparent: true,
       opacity: 0.85,
+      depthWrite: false,
     });
 
     this.coreMesh = new THREE.Mesh(this.coreGeo, this.coreMat);
@@ -171,10 +173,11 @@ export class GuardianCoreManager {
 
   updateVisuals(deltaSeconds: number): void {
     if (this.disposed || !this.availableCore || deltaSeconds <= 0) return;
+    this.elapsedTime += deltaSeconds;
     this.coreMesh.rotation.y += deltaSeconds * 1.9;
     this.haloMesh.rotation.z += deltaSeconds * 1.3;
     this.coreMesh.position.y =
-      this.availableCore.position.y + Math.sin(performance.now() * 0.004) * 0.1;
+      this.availableCore.position.y + Math.sin(this.elapsedTime * 4.0) * 0.1;
   }
 
   clearAvailableCore(): void {
@@ -196,6 +199,7 @@ export class GuardianCoreManager {
     this.clearAvailableCore();
     this.collectedCores.clear();
     this.centralCoreAuthorized = false;
+    this.elapsedTime = 0;
   }
 
   dispose(): void {

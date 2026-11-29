@@ -22,7 +22,21 @@ import type {
 import type { HealthChangedPayload } from '../combat/HealthComponent';
 import type { EnemyAudioCue, EnemyClassId, EnemyStateId } from '../enemies/EnemyTypes';
 import type { PuzzleAudioCue, PuzzleProgress, PuzzleState } from '../puzzles/PuzzleTypes';
+import type {
+  CausalBackupPowerState,
+  CausalCircuitCondition,
+  CausalGridCondition,
+  CausalMachineryState,
+  CausalOutcomeKind,
+  CausalitySnapshot,
+  CausalityTargetInfo,
+} from '../causality/CausalityTypes';
 import type { RealityAudioCue, RealityMode } from '../reality/RealityTypes';
+import type {
+  UnrenderPowerStationTargetInfo,
+  UnrenderSnapshot,
+  UnrenderState,
+} from '../reality/UnrenderTypes';
 import type {
   CampaignAudioCue,
   CampaignStoryTriggerId,
@@ -41,6 +55,11 @@ import type {
 } from '../audio/AudioTypes';
 import type { Vec3Tuple } from '../world/GreyboxLabLayout';
 import type { CampaignChapterId, WorldAmbienceCue, WorldRegionId } from '../world/WorldTypes';
+import type {
+  WeaponId,
+  WeaponReloadCancelReason,
+  WeaponState,
+} from '../weapons/WeaponTypes';
 
 export type GameState = 'BOOT' | 'READY' | 'PLAYING' | 'PAUSED' | 'DEFEATED' | 'COMPLETED' | 'ERROR';
 
@@ -63,6 +82,73 @@ export interface EngineEventMap {
   'state:changed': { from: GameState; to: GameState };
   'engine:error': { message: string; error?: unknown };
   'player:grounded': { grounded: boolean };
+  'player:jumped': { takeoffVelocityY: number; coyoteUsed: boolean };
+  'player:landed': { impactSpeed: number; heavy: boolean };
+  'player:crouchChanged': { crouched: boolean };
+  'player:standBlocked': { reason: string };
+  'weapon:fired': {
+    weaponId: WeaponId;
+    magazineRemaining: number;
+    reserveRemaining: number;
+    isAiming: boolean;
+    impactPoint: Vec3Tuple;
+    hitTargetId: string | null;
+  };
+  'weapon:empty': { weaponId: WeaponId; reserveRemaining: number };
+  'weapon:reloadStarted': {
+    weaponId: WeaponId;
+    durationSeconds: number;
+    magazine: number;
+    reserve: number;
+  };
+  'weapon:reloadCompleted': {
+    weaponId: WeaponId;
+    loadedRounds: number;
+    magazine: number;
+    reserve: number;
+  };
+  'weapon:reloadCancelled': { weaponId: WeaponId; reason: WeaponReloadCancelReason };
+  'weapon:switched': { fromWeaponId: WeaponId; toWeaponId: WeaponId };
+  'weapon:unlocked': {
+    weaponId: WeaponId;
+    displayName: string;
+    source: 'ARMORY_CLAIM' | 'SENTINEL_FALLBACK' | 'CHECKPOINT';
+  };
+  'weapon:ammoChanged': {
+    weaponId: WeaponId;
+    magazine: number;
+    magazineCapacity: number;
+    reserve: number;
+    maxReserve: number;
+  };
+  'weapon:aimChanged': { weaponId: WeaponId; aiming: boolean };
+  'weapon:stateChanged': { weaponId: WeaponId; from: WeaponState; to: WeaponState };
+  'ammo:pickedUp': {
+    stationId: string;
+    stationName: string;
+    handgunAdded: number;
+    rifleAdded: number;
+  };
+  'terminal:activated': {
+    terminalId: string;
+    displayName: string;
+    regionId: WorldRegionId;
+    effectDescription: string;
+  };
+  'healing:started': { chargesRemaining: number; maxCharges: number; durationSeconds: number };
+  'healing:completed': {
+    restoredHealth: number;
+    chargesRemaining: number;
+    maxCharges: number;
+  };
+  'healing:interrupted': { reason: string; chargesRemaining: number; maxCharges: number };
+  'healing:chargesChanged': { charges: number; maxCharges: number };
+  'healing:stationRefilled': {
+    stationId: string;
+    stationName: string;
+    charges: number;
+    maxCharges: number;
+  };
   'input:pointerlock': { locked: boolean };
   'input:sensitivity': { sensitivity: number };
   'reality:changed': { from: RealityMode; to: RealityMode };
@@ -70,6 +156,95 @@ export interface EngineEventMap {
     current: RealityMode;
     attempted: RealityMode;
     reason: string;
+  };
+  'unrender:stateChanged': {
+    from: UnrenderState;
+    to: UnrenderState;
+    snapshot: UnrenderSnapshot;
+  };
+  'unrender:energyChanged': {
+    energy: number;
+    maxEnergy: number;
+    normalized: number;
+    drainPerSecond: number;
+  };
+  'unrender:lowEnergy': {
+    energy: number;
+    threshold: number;
+    estimatedSecondsRemaining: number;
+  };
+  'unrender:criticalEnergy': {
+    energy: number;
+    threshold: number;
+    estimatedSecondsRemaining: number;
+  };
+  'unrender:depleted': {
+    safeReturnPending: boolean;
+  };
+  'unrender:safeReturnPending': {
+    reason: string;
+  };
+  'unrender:safeReturnCompleted': {
+    state: UnrenderState;
+  };
+  'unrender:rechargeStarted': {
+    stationId: string;
+    stationLabel: string;
+    durationSeconds: number;
+  };
+  'unrender:rechargeCompleted': {
+    stationId: string;
+    stationLabel: string;
+    energy: number;
+  };
+  'unrender:rechargeCancelled': {
+    stationId: string;
+    reason: string;
+  };
+  'unrender:emergencySurge': {
+    amount: number;
+    energy: number;
+    source: 'BOSS_PHASE' | 'BOSS_EMERGENCY_CAPACITOR';
+  };
+  'unrender:stationTargeted': UnrenderPowerStationTargetInfo | null;
+  'causality:terminalTargeted': CausalityTargetInfo | null;
+  'causality:terminalActivated': {
+    terminalId: string;
+    circuitCondition: CausalCircuitCondition;
+    activationCount: number;
+  };
+  'causality:powerTransferred': {
+    target: 'MAIN' | 'BACKUP';
+    faultDetected: boolean;
+    gridCondition: CausalGridCondition;
+  };
+  'causality:circuitResolved': {
+    circuitCondition: CausalCircuitCondition;
+    source: 'ANCHOR_REPAIR' | 'SYSTEM_VALIDATION';
+  };
+  'causality:powerIsolated': {
+    reason: string;
+    gridCondition: CausalGridCondition;
+  };
+  'causality:backupActivated': {
+    backupPowerState: CausalBackupPowerState;
+    emergencyRechargeAvailable: boolean;
+  };
+  'causality:machineryChanged': {
+    mainMachineryState: CausalMachineryState;
+    shuttleOperational: boolean;
+    backupPistonActive: boolean;
+  };
+  'causality:routeChanged': {
+    route: 'MAIN' | 'MAINTENANCE';
+    accessible: boolean;
+  };
+  'causality:objectiveResolved': {
+    objectiveId: string;
+    outcome: CausalOutcomeKind;
+  };
+  'causality:stateChanged': {
+    snapshot: CausalitySnapshot;
   };
   'anchor:targeted': AnchorTargetInfo | null;
   'anchor:stateChanged': {
@@ -111,6 +286,7 @@ export interface EngineEventMap {
     impactPoint: Vec3Tuple;
     hitTargetId: string | null;
     reality: RealityMode;
+    weaponId?: WeaponId;
   };
   'combat:hit': DamageResult;
   'combat:miss': { impactPoint: Vec3Tuple; hitGeometry: boolean };

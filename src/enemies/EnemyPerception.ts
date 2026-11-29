@@ -59,6 +59,7 @@ export class EnemyPerception {
     playerEyePos: Vec3Tuple,
     playerBodyPos: Vec3Tuple,
     realityMode: RealityMode,
+    playerCrouched = false,
   ): boolean {
     if (deltaSeconds <= 0) return false;
 
@@ -83,6 +84,7 @@ export class EnemyPerception {
       playerEyePos,
       realityMode,
       wasAware,
+      playerCrouched,
     );
     this.lineOfSight = canSee;
 
@@ -152,13 +154,20 @@ export class EnemyPerception {
     playerEyePos: Vec3Tuple,
     realityMode: RealityMode,
     alreadyAware: boolean,
+    playerCrouched = false,
   ): boolean {
     const dx = playerEyePos.x - enemyEyePos.x;
     const dy = playerEyePos.y - enemyEyePos.y;
     const dz = playerEyePos.z - enemyEyePos.z;
     const dist = Math.hypot(dx, dy, dz);
 
-    if (dist > this.config.detectionRadius) {
+    // Crouching lowers NK-07's visual profile and trims initial detection range by 25%.
+    const effectiveRadius =
+      playerCrouched && !alreadyAware
+        ? this.config.detectionRadius * 0.75
+        : this.config.detectionRadius;
+
+    if (dist > effectiveRadius) {
       return false;
     }
     if (dist < 0.15) {

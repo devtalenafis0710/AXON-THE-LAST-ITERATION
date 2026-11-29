@@ -6,9 +6,9 @@ import type { BossVisualHandle, BossVisualSnapshot } from '../BossTypes';
 
 /**
  * Procedural Three.js model for SENTINEL — Guardian of Access.
- * Features a hovering octagonal security monolith, central cyan energy core,
- * counter-rotating mechanical ring assemblies, four orbiting structural shield
- * plates with amber indicators, Diagnostic cyan wireframes, and full GPU disposal.
+ * Features a heavy satin-ceramic and brushed-steel octagonal security monolith,
+ * stabilized central optic core, damped mechanical rings, articulating armor shield
+ * shutters, Diagnostic cyan wireframes, and full GPU disposal.
  */
 export class SentinelVisualFactory {
   readonly group = new THREE.Group();
@@ -27,13 +27,13 @@ export class SentinelVisualFactory {
     root.name = 'sentinel-boss-root';
     root.position.set(initialPos.x, initialPos.y, initialPos.z);
 
-    // 1. Dark metallic octagonal outer pylon housing
+    // 1. Satin white-ceramic & steel octagonal monolith chassis
     const hullGeo = this.track(new THREE.CylinderGeometry(1.05, 0.82, 2.75, 8));
     const hullMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x1b2735,
+        color: 0xc8d2dc,
         roughness: 0.42,
-        metalness: 0.68,
+        metalness: 0.24,
       }),
     );
     const diagHullMat = this.track(
@@ -67,31 +67,29 @@ export class SentinelVisualFactory {
       diagnosticOutline: hullWire,
     });
 
-    // 2. Central glowing cyan Energy Core / Weak Point (+Z forward aperture)
+    // 2. Central Energy Core / Weak Point (+Z forward aperture)
     const coreGeo = this.track(new THREE.OctahedronGeometry(0.54, 1));
     const coreMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x5aeaff,
-        emissive: 0x2cc8ff,
-        emissiveIntensity: 1.5,
-        roughness: 0.18,
-        metalness: 0.15,
+        color: 0x7fd8f0,
+        emissive: 0x359ec4,
+        emissiveIntensity: 0.95,
+        roughness: 0.22,
+        metalness: 0.18,
       }),
     );
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     coreMesh.position.set(0, 0, 0.88);
     root.add(coreMesh);
 
-    // 3. Dual counter-rotating mechanical stabilizer rings
-    const ringGeoOuter = this.track(new THREE.TorusGeometry(1.48, 0.08, 8, 28));
+    // 3. Brushed stainless-steel stabilizer rings (grounded industrial alloy, not glowing neon)
+    const ringGeoOuter = this.track(new THREE.TorusGeometry(1.48, 0.075, 8, 28));
     const ringGeoInner = this.track(new THREE.TorusGeometry(1.24, 0.055, 8, 24));
     const ringMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x2f4358,
-        emissive: 0x164a70,
-        emissiveIntensity: 0.45,
-        roughness: 0.38,
-        metalness: 0.72,
+        color: 0x5c6a78,
+        roughness: 0.34,
+        metalness: 0.78,
       }),
     );
     const outerRing = new THREE.Mesh(ringGeoOuter, ringMat);
@@ -100,27 +98,27 @@ export class SentinelVisualFactory {
     root.add(outerRing);
     root.add(innerRing);
 
-    // 4. Rotating Structural Shield Assembly (4 curved/angled barrier plates + amber field trim)
+    // 4. Articulating Structural Shield Assembly (4 dark-steel & safety-amber barrier plates)
     const shieldAssembly = new THREE.Group();
     const plateGeo = this.track(new THREE.BoxGeometry(1.18, 2.2, 0.14));
     const plateMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0xffb338,
-        emissive: 0xff7b00,
-        emissiveIntensity: 0.75,
+        color: 0xd99b3c,
+        emissive: 0xa66516,
+        emissiveIntensity: 0.45,
         transparent: true,
-        opacity: 0.44,
-        roughness: 0.22,
-        metalness: 0.25,
+        opacity: 0.36,
+        roughness: 0.28,
+        metalness: 0.32,
         depthWrite: false,
       }),
     );
     const plateWireGeo = this.track(new THREE.EdgesGeometry(plateGeo));
     const plateAmberLineMat = this.track(
       new THREE.LineBasicMaterial({
-        color: 0xffbe42,
+        color: 0xe6a83e,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.82,
       }),
     );
 
@@ -138,6 +136,9 @@ export class SentinelVisualFactory {
 
     this.group.add(root);
     let flashTimer = 0;
+    let smoothedY = 0;
+    let smoothedPitch = 0;
+    let smoothedShieldRadius = 1.62;
 
     return {
       id: 'sentinel',
@@ -156,63 +157,87 @@ export class SentinelVisualFactory {
           return;
         }
         root.visible = true;
+        if (deltaSeconds <= 0) return;
 
+        const dt = Math.min(0.05, deltaSeconds);
+        const damp = 1 - Math.exp(-8 * dt);
         const isDiag = snapshot.activeReality === 'DIAGNOSTIC';
         hullWire.visible = isDiag;
 
-        // Hover bob & staggered shudder
-        if (snapshot.lifecycleState === 'STAGGERED') {
-          hullMesh.rotation.z = Math.sin(snapshot.timeSeconds * 22) * 0.14;
-          hullMesh.position.y = -0.18;
-        } else {
-          hullMesh.rotation.z = 0;
-          hullMesh.position.y = Math.sin(snapshot.timeSeconds * 2.1) * 0.12;
-        }
+        // Weighted hover poise, telegraph brace tilt, and heavy stagger drop
+        const targetY =
+          snapshot.lifecycleState === 'STAGGERED'
+            ? -0.22
+            : Math.sin(snapshot.timeSeconds * 1.45) * 0.065;
+        smoothedY += (targetY - smoothedY) * damp;
+        hullMesh.position.y = smoothedY;
 
-        // Rotate rings
+        const targetPitch =
+          snapshot.abilityPhaseState === 'WINDUP'
+            ? -0.09 * snapshot.windupProgress
+            : snapshot.abilityPhaseState === 'EXECUTING'
+              ? 0.1
+              : 0;
+        smoothedPitch += (targetPitch - smoothedPitch) * damp;
+        hullMesh.rotation.x = smoothedPitch;
+        hullMesh.rotation.z =
+          snapshot.lifecycleState === 'STAGGERED'
+            ? Math.sin(snapshot.timeSeconds * 12) * 0.08
+            : 0;
+
+        // State-reactive stabilizer ring articulation (calm at rest, braced during windup)
         const ringSpeed =
           snapshot.lifecycleState === 'PHASE_TRANSITION'
-            ? 4.2
+            ? 1.9
             : snapshot.abilityPhaseState === 'WINDUP'
-              ? 3.1
-              : 1.0 + snapshot.phaseIndex * 0.35;
-        outerRing.rotation.z += deltaSeconds * ringSpeed;
-        outerRing.rotation.x += deltaSeconds * 0.45 * ringSpeed;
-        innerRing.rotation.y -= deltaSeconds * 1.4 * ringSpeed;
+              ? 1.65
+              : 0.34 + snapshot.phaseIndex * 0.12;
+        outerRing.rotation.z += dt * ringSpeed;
+        innerRing.rotation.y -= dt * ringSpeed * 0.85;
 
-        // Shield visibility strictly synchronized with ShieldComponent & lifecycle
+        // Shield assembly expands smoothly when active & tracks phase pressure
         shieldAssembly.visible = snapshot.shieldActive;
         if (snapshot.shieldActive) {
-          shieldAssembly.rotation.y += deltaSeconds * (0.9 + snapshot.phaseIndex * 0.35);
-          plateMat.opacity = isDiag ? 0.56 : 0.4;
-          plateAmberLineMat.color.setHex(isDiag ? 0x4ce6ff : 0xffbe42);
+          shieldAssembly.rotation.y += dt * (0.28 + snapshot.phaseIndex * 0.1);
+          const targetRadius = snapshot.abilityPhaseState === 'WINDUP' ? 1.82 : 1.62;
+          smoothedShieldRadius += (targetRadius - smoothedShieldRadius) * damp;
+          for (let i = 0; i < shieldPlates.length; i++) {
+            const angle = (i * Math.PI) / 2;
+            shieldPlates[i]!.position.set(
+              Math.sin(angle) * smoothedShieldRadius,
+              0,
+              Math.cos(angle) * smoothedShieldRadius,
+            );
+          }
+          plateMat.opacity = isDiag ? 0.48 : 0.32;
+          plateAmberLineMat.color.setHex(isDiag ? 0x4ce6ff : 0xe6a83e);
         }
 
-        // Central core color & emissive feedback per state
+        // Purposeful central optic telemetry state
         if (flashTimer > 0) {
-          flashTimer = Math.max(0, flashTimer - deltaSeconds);
+          flashTimer = Math.max(0, flashTimer - dt);
           coreMat.color.setHex(0xffffff);
-          coreMat.emissive.setHex(0x88f4ff);
-          coreMat.emissiveIntensity = 3.6;
+          coreMat.emissive.setHex(0xa8ecff);
+          coreMat.emissiveIntensity = 2.4;
         } else if (snapshot.lifecycleState === 'PHASE_TRANSITION') {
-          coreMat.color.setHex(0xffc44d);
-          coreMat.emissive.setHex(0xff8c1a);
-          coreMat.emissiveIntensity = 2.6;
+          coreMat.color.setHex(0xefc062);
+          coreMat.emissive.setHex(0xd48420);
+          coreMat.emissiveIntensity = 1.65;
         } else if (snapshot.abilityPhaseState === 'WINDUP') {
-          coreMat.color.setHex(snapshot.activeAbilityId === 'sentinel-shockwave' ? 0xffa726 : 0x62ecff);
-          coreMat.emissive.setHex(snapshot.activeAbilityId === 'sentinel-shockwave' ? 0xff7b00 : 0x33d6ff);
-          coreMat.emissiveIntensity = 1.7 + snapshot.windupProgress * 2.5;
+          coreMat.color.setHex(snapshot.activeAbilityId === 'sentinel-shockwave' ? 0xeba844 : 0x82dff5);
+          coreMat.emissive.setHex(snapshot.activeAbilityId === 'sentinel-shockwave' ? 0xd47618 : 0x3bb4de);
+          coreMat.emissiveIntensity = 1.1 + snapshot.windupProgress * 1.4;
         } else if (!snapshot.shieldActive) {
-          coreMat.color.setHex(isDiag ? 0xffd166 : 0x6ef2ff);
-          coreMat.emissive.setHex(isDiag ? 0xff9f1c : 0x2cc8ff);
-          coreMat.emissiveIntensity = 2.1;
+          coreMat.color.setHex(isDiag ? 0xf2cb6c : 0x8be4f8);
+          coreMat.emissive.setHex(isDiag ? 0xd98f24 : 0x3eaed4);
+          coreMat.emissiveIntensity = 1.45;
         } else {
-          coreMat.color.setHex(0x3ab4d8);
-          coreMat.emissive.setHex(0x1678a8);
-          coreMat.emissiveIntensity = 1.05;
+          coreMat.color.setHex(0x69b0c9);
+          coreMat.emissive.setHex(0x2d7896);
+          coreMat.emissiveIntensity = 0.72;
         }
 
-        coreMesh.rotation.y += deltaSeconds * 1.8;
+        coreMesh.rotation.y += dt * 0.65;
       },
 
       flashHit(_result: DamageResult): void {
@@ -225,6 +250,9 @@ export class SentinelVisualFactory {
 
       resetVisuals(): void {
         flashTimer = 0;
+        smoothedY = 0;
+        smoothedPitch = 0;
+        smoothedShieldRadius = 1.62;
         root.visible = false;
         hullMesh.position.y = 0;
         hullMesh.rotation.set(0, 0, 0);

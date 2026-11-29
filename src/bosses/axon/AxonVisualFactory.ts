@@ -6,12 +6,13 @@ import type { BossVisualHandle, BossVisualSnapshot } from '../BossTypes';
 
 /**
  * Procedural Three.js character factory for AXON — Central Simulation Intelligence.
- * Unmistakable grand multi-ringed core spire supporting four distinct visual
- * configurations across all four phases:
- * 1. THE CREATOR: Symmetrical closed intelligence housing & calm cyan gyro-rings.
- * 2. THE ARCHITECT: Extended articulated architectural wings with amber trim.
- * 3. THE UNRENDERED: Fragmented skeletal core & violet dimensional rings.
- * 4. THE LAST ITERATION: White-blue exposed central intelligence core & 3 Guardian satellites.
+ * Monumental white-ceramic and brushed-titanium core spire supporting four distinct
+ * damped architectural configurations across all four phases:
+ * 1. THE CREATOR: Closed monumental ceramic spire with measured steel gyro-ring.
+ * 2. THE ARCHITECT: Extended articulated wings with brass-gold structural precision.
+ * 3. THE UNRENDERED: Suspended separated lattice with violet-cyan dimensional focus.
+ * 4. THE LAST ITERATION: Fully opened central intelligence core with 3 Guardian satellites
+ *    and the Tri-Core Convergence Halo.
  */
 export class AxonVisualFactory {
   readonly group = new THREE.Group();
@@ -30,14 +31,14 @@ export class AxonVisualFactory {
     root.name = 'axon-boss-root';
     root.position.set(initialPos.x, initialPos.y, initialPos.z);
 
-    // 1. Central intelligence core sphere + white-blue crystalline shell
+    // 1. Central intelligence core prism
     const coreGeo = this.track(new THREE.OctahedronGeometry(0.82, 1));
     const coreMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x62e8ff,
-        emissive: 0x20a6ff,
-        emissiveIntensity: 1.5,
-        roughness: 0.16,
+        color: 0xc2ecfa,
+        emissive: 0x3ba6d4,
+        emissiveIntensity: 1.05,
+        roughness: 0.18,
         metalness: 0.25,
       }),
     );
@@ -45,13 +46,13 @@ export class AxonVisualFactory {
     coreMesh.name = 'axon-central-core';
     root.add(coreMesh);
 
-    // 2. Central composite housing blades (open horizontally in Phase 3 & 4)
+    // 2. Monumental satin white-ceramic composite housing blades
     const bladeGeo = this.track(new THREE.BoxGeometry(0.54, 2.35, 0.72));
     const compositeMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x17202b,
-        roughness: 0.48,
-        metalness: 0.72,
+        color: 0xd8e0e8,
+        roughness: 0.36,
+        metalness: 0.22,
       }),
     );
     const diagFrameMat = this.track(
@@ -89,36 +90,36 @@ export class AxonVisualFactory {
     }
     root.add(wingRig);
 
-    // 3. Layered concentric gyroscopic simulation rings (Cyan, Amber/Control, Violet)
-    const outerRingGeo = this.track(new THREE.TorusGeometry(2.05, 0.06, 8, 32));
-    const midRingGeo = this.track(new THREE.TorusGeometry(1.62, 0.05, 8, 28));
-    const innerRingGeo = this.track(new THREE.TorusGeometry(1.22, 0.045, 8, 24));
+    // 3. Concentric brushed-steel, mechanical-brass, and titanium simulation rings
+    const outerRingGeo = this.track(new THREE.TorusGeometry(2.05, 0.058, 8, 32));
+    const midRingGeo = this.track(new THREE.TorusGeometry(1.62, 0.048, 8, 28));
+    const innerRingGeo = this.track(new THREE.TorusGeometry(1.22, 0.042, 8, 24));
 
     const outerRingMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x62e8ff,
-        emissive: 0x1d88ff,
-        emissiveIntensity: 0.9,
-        roughness: 0.25,
-        metalness: 0.55,
+        color: 0x7d8b99,
+        emissive: 0x265e80,
+        emissiveIntensity: 0.35,
+        roughness: 0.28,
+        metalness: 0.78,
       }),
     );
     const midRingMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0xffb338,
-        emissive: 0xc96e00,
-        emissiveIntensity: 0.55,
-        roughness: 0.3,
-        metalness: 0.5,
+        color: 0xba9654,
+        emissive: 0x6b4b14,
+        emissiveIntensity: 0.25,
+        roughness: 0.32,
+        metalness: 0.74,
       }),
     );
     const innerRingMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0xb455ff,
-        emissive: 0x6b22c9,
-        emissiveIntensity: 0.6,
-        roughness: 0.3,
-        metalness: 0.45,
+        color: 0x7f759c,
+        emissive: 0x48317a,
+        emissiveIntensity: 0.32,
+        roughness: 0.32,
+        metalness: 0.66,
       }),
     );
 
@@ -129,18 +130,18 @@ export class AxonVisualFactory {
     innerRing.rotation.y = Math.PI * 0.4;
     root.add(outerRing, midRing, innerRing);
 
-    // 4. Three Guardian Resonance Nodes (Access Cyan, Form Amber, Continuity Violet)
+    // 4. Three Guardian Resonance Nodes (Access, Form, Continuity)
     const satGeo = this.track(new THREE.OctahedronGeometry(0.24, 0));
-    const satColors = [0x46e6ff, 0xffae34, 0xb85cff] as const;
+    const satColors = [0x6fd4ed, 0xdfa348, 0xa87de6] as const;
     const satellites: THREE.Mesh[] = [];
     for (let i = 0; i < 3; i++) {
       const satMat = this.track(
         new THREE.MeshStandardMaterial({
           color: satColors[i]!,
           emissive: satColors[i]!,
-          emissiveIntensity: 1.4,
-          roughness: 0.2,
-          metalness: 0.3,
+          emissiveIntensity: 0.95,
+          roughness: 0.24,
+          metalness: 0.32,
         }),
       );
       const sat = new THREE.Mesh(satGeo, satMat);
@@ -149,14 +150,33 @@ export class AxonVisualFactory {
       satellites.push(sat);
     }
 
+    // 4b. Phase 4 Tri-Core Convergence Halo (manifests exclusively in THE LAST ITERATION)
+    const convergenceHaloGeo = this.track(new THREE.TorusGeometry(2.45, 0.042, 8, 36));
+    const convergenceHaloMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: 0xdec082,
+        emissive: 0x62c5e0,
+        emissiveIntensity: 1.05,
+        roughness: 0.22,
+        metalness: 0.55,
+        transparent: true,
+        opacity: 0.85,
+      }),
+    );
+    const convergenceHalo = new THREE.Mesh(convergenceHaloGeo, convergenceHaloMat);
+    convergenceHalo.name = 'axon-convergence-halo';
+    convergenceHalo.rotation.x = Math.PI * 0.5;
+    convergenceHalo.visible = false;
+    root.add(convergenceHalo);
+
     // 5. Structural protection lattice shell
     const shellGeo = this.track(new THREE.IcosahedronGeometry(2.2, 0));
     const shellMat = this.track(
       new THREE.MeshBasicMaterial({
-        color: 0x5be6ff,
+        color: 0x7acde6,
         wireframe: true,
         transparent: true,
-        opacity: 0.3,
+        opacity: 0.24,
       }),
     );
     const shellMesh = new THREE.Mesh(shellGeo, shellMat);
@@ -167,11 +187,11 @@ export class AxonVisualFactory {
     const wpGeo = this.track(new THREE.OctahedronGeometry(0.5, 0));
     const wpMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x5be8ff,
-        emissive: 0x2fd8ff,
-        emissiveIntensity: 1.5,
-        roughness: 0.2,
-        metalness: 0.15,
+        color: 0x7adcf2,
+        emissive: 0x3cb2d9,
+        emissiveIntensity: 1.15,
+        roughness: 0.22,
+        metalness: 0.18,
       }),
     );
     const wpMesh = new THREE.Mesh(wpGeo, wpMat);
@@ -190,6 +210,8 @@ export class AxonVisualFactory {
     let hitFlashRemaining = 0;
     let defeatedAnimProgress = 0;
     let isDefeated = false;
+    let smoothedRadius = 1.05;
+    let smoothedTilt = 0.08;
 
     return {
       id: 'axon',
@@ -198,7 +220,7 @@ export class AxonVisualFactory {
         root.position.set(pos.x, pos.y + (isDefeated ? -defeatedAnimProgress * 0.85 : 0), pos.z);
         root.rotation.y = yaw;
       },
-      updateVisuals: (snapshot: BossVisualSnapshot, dt: number) => {
+      updateVisuals: (snapshot: BossVisualSnapshot, deltaSeconds: number) => {
         if (this.disposed) return;
 
         if (snapshot.lifecycleState === 'INACTIVE') {
@@ -206,6 +228,15 @@ export class AxonVisualFactory {
           return;
         }
         root.visible = true;
+
+        const phase = snapshot.phaseIndex;
+        root.userData.visualPhase = phase;
+        convergenceHalo.visible = !isDefeated && phase === 4;
+
+        if (deltaSeconds <= 0) return;
+
+        const dt = Math.min(0.05, deltaSeconds);
+        const damp = 1 - Math.exp(-5.5 * dt);
 
         if (hitFlashRemaining > 0) {
           hitFlashRemaining = Math.max(0, hitFlashRemaining - dt);
@@ -215,90 +246,115 @@ export class AxonVisualFactory {
           defeatedAnimProgress = Math.min(1, defeatedAnimProgress + dt * 0.9);
           wingRig.scale.setScalar(Math.max(0.35, 1 - defeatedAnimProgress * 0.55));
           outerRing.scale.setScalar(Math.max(0.4, 1 - defeatedAnimProgress * 0.5));
-          coreMat.emissive.setHex(0x16384a);
-          coreMat.emissiveIntensity = Math.max(0.08, 0.8 * (1 - defeatedAnimProgress));
+          coreMat.emissive.setHex(0x1e4054);
+          coreMat.emissiveIntensity = Math.max(0.08, 0.7 * (1 - defeatedAnimProgress));
           shellMesh.visible = false;
+          convergenceHalo.visible = false;
           for (const sat of satellites) sat.visible = false;
           return;
         }
 
         const t = snapshot.timeSeconds;
-        const phase = snapshot.phaseIndex;
         const chargeExpand =
-          snapshot.abilityPhaseState === 'WINDUP' ? 0.18 * snapshot.windupProgress : 0;
+          snapshot.abilityPhaseState === 'WINDUP' ? 0.2 * snapshot.windupProgress : 0;
+        const coreScale =
+          snapshot.abilityPhaseState === 'WINDUP'
+            ? 1 + 0.14 * snapshot.windupProgress
+            : snapshot.abilityPhaseState === 'EXECUTING'
+              ? 1.12
+              : 1.0 + Math.sin(t * 1.6) * 0.025;
+        coreMesh.scale.setScalar(coreScale);
 
-        // Distinct structural spread per canonical phase
-        const baseRadius =
+        // Smooth damped architectural phase reconfiguration
+        const targetBaseRadius =
           phase === 1
             ? 1.05
             : phase === 2
               ? 1.52
               : phase === 3
                 ? 1.72
-                : 1.85;
-        const radius = baseRadius + chargeExpand;
+                : 1.88;
+        smoothedRadius += (targetBaseRadius + chargeExpand - smoothedRadius) * damp;
 
-        wingRig.rotation.y += dt * (phase === 3 ? 1.1 : phase === 2 ? 0.45 : 0.65);
+        const targetTilt = phase === 2 ? 0.24 : phase >= 3 ? 0.48 : 0.08;
+        smoothedTilt += (targetTilt - smoothedTilt) * damp;
+
+        wingRig.rotation.y += dt * (phase === 3 ? 0.48 : phase === 2 ? 0.26 : 0.3);
         for (let i = 0; i < wings.length; i++) {
           const ang = baseWingAngles[i]!;
           const wing = wings[i]!;
-          const verticalShift = phase === 3 ? Math.sin(t * 2.1 + i * 1.4) * 0.35 : 0;
-          wing.position.set(Math.cos(ang) * radius, verticalShift, Math.sin(ang) * radius);
+          const verticalShift = phase === 3 ? Math.sin(t * 1.4 + i * 1.4) * 0.24 : 0;
+          wing.position.set(
+            Math.cos(ang) * smoothedRadius,
+            verticalShift,
+            Math.sin(ang) * smoothedRadius,
+          );
           wing.rotation.y = -ang;
-          wing.rotation.z = phase === 2 ? 0.25 : phase >= 3 ? 0.5 : 0.08;
+          wing.rotation.z = smoothedTilt;
         }
 
-        outerRing.rotation.z += dt * (phase >= 3 ? 1.2 : 0.65);
-        outerRing.rotation.x = Math.sin(t * 0.7) * 0.2;
+        outerRing.rotation.z += dt * (phase >= 3 ? 0.55 : 0.3);
+        outerRing.rotation.x = Math.sin(t * 0.5) * 0.16;
         midRing.visible = phase >= 2;
-        midRing.rotation.y -= dt * 0.95;
+        midRing.rotation.y -= dt * 0.42;
         innerRing.visible = phase >= 3;
-        innerRing.rotation.x += dt * 1.3;
+        innerRing.rotation.x += dt * 0.58;
 
-        // Guardian resonance satellites during Phase 4
+        // Guardian resonance satellites & Phase 4 Convergence Halo
         const syncCount = snapshot.coreSyncCount ?? 0;
+        if (convergenceHalo.visible) {
+          convergenceHalo.rotation.z += dt * (snapshot.coreOverloadReady ? 0.95 : 0.45);
+          convergenceHalo.scale.setScalar(
+            1 + Math.sin(t * 2.0) * 0.035 + (snapshot.coreOverloadReady ? 0.08 : 0),
+          );
+          convergenceHaloMat.emissiveIntensity = snapshot.coreOverloadReady ? 1.55 : 1.05;
+        }
         for (let i = 0; i < satellites.length; i++) {
           const sat = satellites[i]!;
           sat.visible = phase === 4 && (i < syncCount || snapshot.coreOverloadReady === true);
           if (sat.visible) {
-            const satAng = t * 1.6 + (i * Math.PI * 2) / 3;
-            sat.position.set(Math.cos(satAng) * 2.15, Math.sin(t * 2 + i) * 0.3, Math.sin(satAng) * 2.15);
-            sat.rotation.y += dt * 2.0;
+            const satAng = t * 0.85 + (i * Math.PI * 2) / 3;
+            sat.position.set(
+              Math.cos(satAng) * 2.15,
+              Math.sin(t * 1.3 + i) * 0.2,
+              Math.sin(satAng) * 2.15,
+            );
+            sat.rotation.y += dt * 0.9;
           }
         }
 
-        // Core & ring color progression across canonical phases
+        // Refined, restrained core & ring color progression across canonical phases
         if (hitFlashRemaining > 0) {
           coreMat.emissive.setHex(0xffffff);
-          coreMat.emissiveIntensity = 2.6;
+          coreMat.emissiveIntensity = 2.2;
         } else if (phase === 4) {
-          coreMat.color.setHex(0xe8fbff);
-          coreMat.emissive.setHex(snapshot.coreOverloadReady ? 0xc2f5ff : 0x76e0ff);
-          coreMat.emissiveIntensity = snapshot.coreOverloadReady ? 2.4 : 1.7;
-          outerRingMat.emissive.setHex(0x88efff);
+          coreMat.color.setHex(0xeef8fc);
+          coreMat.emissive.setHex(snapshot.coreOverloadReady ? 0xaeeafa : 0x6ec9e6);
+          coreMat.emissiveIntensity = snapshot.coreOverloadReady ? 1.75 : 1.25;
+          outerRingMat.emissive.setHex(0x52a8cc);
         } else if (phase === 3) {
           const isDiag = snapshot.dimensionalState === 'DIAGNOSTIC_ALIGNED';
-          coreMat.color.setHex(isDiag ? 0x66e8ff : 0xc270ff);
-          coreMat.emissive.setHex(isDiag ? 0x269eff : 0x8932e8);
-          coreMat.emissiveIntensity = 1.6;
-          outerRingMat.emissive.setHex(0x9a4aff);
+          coreMat.color.setHex(isDiag ? 0x86def2 : 0xb586eb);
+          coreMat.emissive.setHex(isDiag ? 0x3b96c4 : 0x7a42cc);
+          coreMat.emissiveIntensity = 1.15;
+          outerRingMat.emissive.setHex(0x6e4aa8);
         } else if (phase === 2) {
-          coreMat.color.setHex(0xffd078);
-          coreMat.emissive.setHex(0xd87a10);
-          coreMat.emissiveIntensity = 1.5;
-          outerRingMat.emissive.setHex(0xff9f28);
+          coreMat.color.setHex(0xebd094);
+          coreMat.emissive.setHex(0xbd7c24);
+          coreMat.emissiveIntensity = 1.1;
+          outerRingMat.emissive.setHex(0x9e6c28);
         } else {
-          coreMat.color.setHex(0x62e8ff);
-          coreMat.emissive.setHex(0x20a6ff);
-          coreMat.emissiveIntensity = 1.45;
-          outerRingMat.emissive.setHex(0x1d88ff);
+          coreMat.color.setHex(0xc2ecfa);
+          coreMat.emissive.setHex(0x3ba6d4);
+          coreMat.emissiveIntensity = 1.0;
+          outerRingMat.emissive.setHex(0x265e80);
         }
 
         shellMesh.visible = snapshot.shieldActive || snapshot.dimensionalState === 'TRANSITIONING';
         if (shellMesh.visible) {
-          shellMesh.rotation.y += dt * 0.5;
-          shellMat.color.setHex(phase === 2 ? 0xffb338 : phase === 3 ? 0xb455ff : 0x5be6ff);
-          shellMat.opacity = snapshot.dimensionalState === 'TRANSITIONING' ? 0.45 : 0.28;
+          shellMesh.rotation.y += dt * 0.25;
+          shellMat.color.setHex(phase === 2 ? 0xd9a048 : phase === 3 ? 0x9c72e8 : 0x7acde6);
+          shellMat.opacity = snapshot.dimensionalState === 'TRANSITIONING' ? 0.34 : 0.22;
         }
       },
       flashHit: (result: DamageResult) => {
@@ -316,9 +372,12 @@ export class AxonVisualFactory {
         isDefeated = false;
         defeatedAnimProgress = 0;
         hitFlashRemaining = 0;
+        smoothedRadius = 1.05;
+        smoothedTilt = 0.08;
         wingRig.scale.setScalar(1);
         outerRing.scale.setScalar(1);
         shellMesh.visible = false;
+        convergenceHalo.visible = false;
         for (const sat of satellites) sat.visible = false;
         root.visible = false;
         root.position.set(initialPos.x, initialPos.y, initialPos.z);

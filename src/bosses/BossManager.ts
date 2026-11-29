@@ -633,6 +633,13 @@ export class BossManager {
     this.checkpointManager.notifyRestored();
   }
 
+  /** Apply Phase 15 boss recovery window multiplier across all four Guardians cleanly. */
+  setDifficultyRecoveryMultiplier(multiplier: number): void {
+    for (const entry of this.bosses.values()) {
+      entry.boss.abilityController.setRecoveryMultiplier(multiplier);
+    }
+  }
+
   resetAll(): void {
     this.activeBossId = null;
     this.projectiles.clearAll();

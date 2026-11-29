@@ -43,6 +43,7 @@ export class SubtitleController {
     size: 'STANDARD',
     highContrastBg: true,
   };
+  private backgroundOpacity = 0.88;
 
   private activeLineId: string | null = null;
   private activeSegments: readonly string[] = [];
@@ -162,11 +163,31 @@ export class SubtitleController {
     this.dom.textBody.textContent = this.activeSegments[index] ?? '';
   }
 
+  public applyAccessibility(opts: { opacity?: number; highContrast?: boolean }): void {
+    if (typeof opts.opacity === 'number' && Number.isFinite(opts.opacity)) {
+      this.backgroundOpacity = Math.max(0.4, Math.min(1.0, opts.opacity));
+    }
+    if (typeof opts.highContrast === 'boolean') {
+      this.settings = { ...this.settings, highContrastBg: opts.highContrast };
+    }
+    this.applySettingsToDom();
+  }
+
+  public getBackgroundOpacity(): number {
+    return this.backgroundOpacity;
+  }
+
   private applySettingsToDom(): void {
     this.dom.container.classList.toggle('is-large', this.settings.size === 'LARGE');
     this.dom.container.classList.toggle(
       'is-high-contrast',
       this.settings.highContrastBg,
     );
+    if (this.dom.container.style && typeof this.dom.container.style.setProperty === 'function') {
+      this.dom.container.style.setProperty(
+        '--subtitle-bg-opacity',
+        this.backgroundOpacity.toFixed(2),
+      );
+    }
   }
 }

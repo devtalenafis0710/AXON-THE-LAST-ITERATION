@@ -108,8 +108,102 @@ export class AudioEventRouter {
       this.eventBus.on('reality:transitionRejected', () => {
         this.audio.play('reality.shift.rejected');
       }),
+      this.eventBus.on('unrender:lowEnergy', () => {
+        this.audio.play('unrender.low', { ownerId: 'player' });
+      }),
+      this.eventBus.on('unrender:criticalEnergy', () => {
+        this.audio.play('unrender.critical', { ownerId: 'player' });
+      }),
+      this.eventBus.on('unrender:depleted', () => {
+        this.audio.play('unrender.depleted', { ownerId: 'player' });
+      }),
+      this.eventBus.on('unrender:safeReturnPending', () => {
+        this.audio.play('unrender.safeReturnPending', { ownerId: 'player' });
+      }),
+      this.eventBus.on('unrender:rechargeStarted', () => {
+        this.audio.play('unrender.recharge.start', { ownerId: 'player' });
+      }),
+      this.eventBus.on('unrender:rechargeCompleted', () => {
+        this.audio.play('unrender.recharge.complete', { ownerId: 'player' });
+      }),
+      this.eventBus.on('unrender:rechargeCancelled', () => {
+        this.audio.play('unrender.recharge.cancel', { ownerId: 'player' });
+      }),
+      this.eventBus.on('causality:terminalActivated', () => {
+        this.audio.play('terminal.physical.activate');
+      }),
+      this.eventBus.on('causality:powerIsolated', () => {
+        this.audio.play('anchor.rejected');
+      }),
+      this.eventBus.on('causality:backupActivated', () => {
+        this.audio.play('anchor.materialize');
+      }),
+      this.eventBus.on('causality:circuitResolved', ({ source }) => {
+        if (source === 'ANCHOR_REPAIR') {
+          this.audio.play('anchor.completed');
+        }
+      }),
+      this.eventBus.on('causality:routeChanged', () => {
+        this.audio.play('anchor.unlock');
+      }),
+      this.eventBus.on('causality:objectiveResolved', ({ outcome }) => {
+        if (outcome === 'STABLE_RESTORATION') {
+          this.audio.play('campaign.objective.completed');
+        }
+      }),
 
-      // Phase Dash
+      // Phase Dash, Jumping, Crouching & Vitality Recovery
+      this.eventBus.on('player:jumped', () => {
+        this.audio.play('player.jump', { ownerId: 'player' });
+      }),
+      this.eventBus.on('player:landed', ({ heavy }) => {
+        this.audio.play(heavy ? 'player.land.heavy' : 'player.land.soft', { ownerId: 'player' });
+      }),
+      this.eventBus.on('player:crouchChanged', ({ crouched }) => {
+        this.audio.play(crouched ? 'player.crouch.down' : 'player.crouch.up', {
+          ownerId: 'player',
+        });
+      }),
+      this.eventBus.on('weapon:empty', () => {
+        this.audio.play('weapon.empty', { ownerId: 'player' });
+      }),
+      this.eventBus.on('weapon:reloadStarted', ({ weaponId }) => {
+        this.audio.play(
+          weaponId === 'aether-ak47' ? 'weapon.ak47.reload' : 'weapon.p01.reload',
+          { ownerId: 'player' },
+        );
+      }),
+      this.eventBus.on('weapon:switched', () => {
+        this.audio.play('weapon.equip', { ownerId: 'player' });
+      }),
+      this.eventBus.on('weapon:stateChanged', ({ to }) => {
+        if (to === 'UNEQUIPPING') {
+          this.audio.play('weapon.holster', { ownerId: 'player' });
+        }
+      }),
+      this.eventBus.on('weapon:unlocked', ({ source }) => {
+        if (source !== 'CHECKPOINT') {
+          this.audio.play('weapon.acquired');
+        }
+      }),
+      this.eventBus.on('ammo:pickedUp', () => {
+        this.audio.play('weapon.ammo.pickup', { ownerId: 'player' });
+      }),
+      this.eventBus.on('terminal:activated', () => {
+        this.audio.play('terminal.physical.activate');
+      }),
+      this.eventBus.on('healing:started', () => {
+        this.audio.play('healing.start', { ownerId: 'player' });
+      }),
+      this.eventBus.on('healing:completed', () => {
+        this.audio.play('healing.complete', { ownerId: 'player' });
+      }),
+      this.eventBus.on('healing:interrupted', () => {
+        this.audio.play('healing.interrupt', { ownerId: 'player' });
+      }),
+      this.eventBus.on('healing:stationRefilled', () => {
+        this.audio.play('healing.station.refill', { ownerId: 'player' });
+      }),
       this.eventBus.on('dash:started', () => {
         this.audio.play('player.dash.start', { ownerId: 'player' });
         this.audio.startLoop('dash:active', 'player.dash.active', { ownerId: 'player' });
@@ -205,8 +299,14 @@ export class AudioEventRouter {
       }),
 
       // Combat & Health
-      this.eventBus.on('combat:pulseFired', () => {
-        this.audio.play('combat.pulse.fire', { ownerId: 'player' });
+      this.eventBus.on('combat:pulseFired', ({ weaponId }) => {
+        const fireSoundId =
+          weaponId === 'aether-ak47'
+            ? 'weapon.ak47.fire'
+            : weaponId === 'aether-p01'
+              ? 'weapon.p01.fire'
+              : 'combat.pulse.fire';
+        this.audio.play(fireSoundId, { ownerId: 'player' });
       }),
       this.eventBus.on('combat:miss', ({ impactPoint, hitGeometry }) => {
         if (hitGeometry) {

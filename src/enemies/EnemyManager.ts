@@ -33,6 +33,7 @@ export class EnemyManager {
 
   private aiAccumSeconds = 0;
   private readonly aiStepInterval: number;
+  private difficultyTelegraphMultiplier = 1.0;
 
   constructor(options: {
     readonly physics: EnemyPhysicsCommitDriver;
@@ -65,6 +66,18 @@ export class EnemyManager {
 
   getEnemy(enemyId: string): EnemyEntity | undefined {
     return this.enemies.get(enemyId);
+  }
+
+  /** Apply Phase 15 difficulty enemy telegraph scaling to all current and future spawned enemies. */
+  setDifficultyTelegraphMultiplier(multiplier: number): void {
+    this.difficultyTelegraphMultiplier = Math.max(0.75, Math.min(1.6, multiplier));
+    for (const enemy of this.enemies.values()) {
+      enemy.setTelegraphMultiplier(this.difficultyTelegraphMultiplier);
+    }
+  }
+
+  getDifficultyTelegraphMultiplier(): number {
+    return this.difficultyTelegraphMultiplier;
   }
 
   getAllEnemies(): readonly EnemyEntity[] {
@@ -117,6 +130,7 @@ export class EnemyManager {
       ...(this.eventBus ? { eventBus: this.eventBus } : {}),
       ...(visual ? { visual } : {}),
     });
+    entity.setTelegraphMultiplier(this.difficultyTelegraphMultiplier);
 
     this.enemies.set(spawn.id, entity);
     this.physics.commitColliderTransforms();
@@ -160,6 +174,7 @@ export class EnemyManager {
     playerBodyPos: Vec3Tuple,
     currentReality: RealityMode,
     isPlaying: boolean,
+    playerCrouched = false,
   ): void {
     if (!isPlaying || fixedDt <= 0) return;
 
@@ -174,7 +189,7 @@ export class EnemyManager {
     let anyUpdated = false;
     for (const enemy of this.enemies.values()) {
       if (enemy.isDead) continue;
-      enemy.updateAI(stepDt, playerEyePos, playerBodyPos, currentReality);
+      enemy.updateAI(stepDt, playerEyePos, playerBodyPos, currentReality, playerCrouched);
       anyUpdated = true;
     }
 

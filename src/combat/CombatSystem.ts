@@ -9,6 +9,7 @@ import type { CombatTarget, DamageCategory, DamageResult } from './CombatTypes';
 import { EnergyPulseAbility } from './EnergyPulseAbility';
 import { HealthComponent } from './HealthComponent';
 import { TrainingTarget } from './TrainingTarget';
+import type { WeaponShotSpec } from '../weapons/WeaponTypes';
 
 interface ShieldAnchorTarget extends CombatTarget {
   disableShieldFromAnchor(anchorId: string): boolean;
@@ -57,6 +58,8 @@ export class CombatSystem {
   private readonly calibrationTargetIds = new Set<string>();
   private readonly destroyedCalibrationIds = new Set<string>();
   private calibrationCompleted = false;
+  private incomingDamageMultiplier = 1.0;
+  private playerDamageMultiplier = 1.0;
 
   constructor(
     physics: CombatPhysicsDriver,
@@ -97,6 +100,22 @@ export class CombatSystem {
     return {
       destroyed: this.destroyedCalibrationIds.size,
       total: this.calibrationTargetIds.size,
+    };
+  }
+
+  /** Configure Phase 15 difficulty damage multipliers without modifying canonical rules. */
+  setDifficultyScaling(incomingDamageMultiplier: number, playerDamageMultiplier: number): void {
+    this.incomingDamageMultiplier = Math.max(0.25, Math.min(2.5, incomingDamageMultiplier));
+    this.playerDamageMultiplier = Math.max(0.5, Math.min(2.5, playerDamageMultiplier));
+  }
+
+  getDifficultyScaling(): {
+    readonly incomingDamageMultiplier: number;
+    readonly playerDamageMultiplier: number;
+  } {
+    return {
+      incomingDamageMultiplier: this.incomingDamageMultiplier,
+      playerDamageMultiplier: this.playerDamageMultiplier,
     };
   }
 
@@ -165,15 +184,96 @@ export class CombatSystem {
       return { fired: true, impactPoint };
     }
 
+    const scaledPulseDamage = Math.max(
+      1,
+      Math.round(this.energyPulse.config.baseDamage * this.playerDamageMultiplier),
+    );
     const damageResult = this.damageSystem.resolveAndApply({
       sourceId: 'nk-07',
       targetId: hitTarget.id,
-      baseDamage: this.energyPulse.config.baseDamage,
+      baseDamage: scaledPulseDamage,
       category: 'ENERGY_PULSE',
       currentReality,
       impactPoint,
       isWeakPoint: binding.isWeakPoint,
       weakPointMultiplier: this.energyPulse.config.weakPointMultiplier,
+    });
+
+    this.eventBus?.emit('combat:hit', damageResult);
+    return { fired: true, impactPoint, damageResult };
+  }
+
+  /**
+   * Execute an authoritative weapon shot through the unified CombatSystem,
+   * DamageSystem, and Rapier hitscan raycast (no parallel combat engine).
+   * Preserves all reality vulnerability policies, shields, weak points,
+   * difficulty multipliers, and combat hit/miss events.
+   */
+  fireWeaponShot(
+    camera: CameraRayInput,
+    currentReality: RealityMode,
+    gate: { readonly isPlaying: boolean; readonly isPointerLocked: boolean },
+    shot: WeaponShotSpec,
+  ): EnergyPulseFireStatus {
+    if (!gate.isPlaying || !gate.isPointerLocked || this.playerHealth.isDefeated) {
+      return { fired: false };
+    }
+
+    const yaw = camera.yaw + (shot.yawOffsetRad ?? 0);
+    const pitch = Math.max(
+      -(85 * Math.PI) / 180,
+      Math.min((85 * Math.PI) / 180, camera.pitch + (shot.pitchOffsetRad ?? 0)),
+    );
+    const direction = computeViewForward(yaw, pitch);
+    const maxRange = Math.max(1, shot.maxRange);
+    const hit = this.physics.castCombatRay
+      ? this.physics.castCombatRay(camera.position, direction, maxRange, currentReality)
+      : this.physics.castRay(camera.position, direction, maxRange, currentReality);
+
+    const impactPoint: Vec3Tuple = hit
+      ? hit.hitPoint
+      : {
+          x: camera.position.x + direction.x * maxRange,
+          y: camera.position.y + direction.y * maxRange,
+          z: camera.position.z + direction.z * maxRange,
+        };
+
+    const binding = hit ? this.registry.getBindingByColliderHandle(hit.colliderHandle) : undefined;
+    const hitTarget = binding ? this.registry.getById(binding.targetId) : undefined;
+
+    this.eventBus?.emit('combat:pulseFired', {
+      origin: { ...camera.position },
+      direction,
+      impactPoint,
+      hitTargetId: hitTarget?.id ?? null,
+      reality: currentReality,
+      weaponId: shot.weaponId,
+    });
+
+    if (!hitTarget || !binding) {
+      this.eventBus?.emit('combat:miss', {
+        impactPoint,
+        hitGeometry: hit !== null,
+      });
+      if (hit !== null) {
+        this.eventBus?.emit('audio:cue', { cue: 'combat:impact' });
+      }
+      return { fired: true, impactPoint };
+    }
+
+    const scaledDamage = Math.max(
+      1,
+      Math.round(shot.baseDamage * this.playerDamageMultiplier),
+    );
+    const damageResult = this.damageSystem.resolveAndApply({
+      sourceId: `nk-07:${shot.weaponId}`,
+      targetId: hitTarget.id,
+      baseDamage: scaledDamage,
+      category: 'ENERGY_PULSE',
+      currentReality,
+      impactPoint,
+      isWeakPoint: binding.isWeakPoint,
+      weakPointMultiplier: shot.weakPointMultiplier,
     });
 
     this.eventBus?.emit('combat:hit', damageResult);
@@ -207,7 +307,8 @@ export class CombatSystem {
       return { applied: 0, defeated: false, blockedByImmunity: true };
     }
 
-    const applied = this.playerHealth.applyDamage(amount);
+    const scaledAmount = Math.max(1, Math.round(amount * this.incomingDamageMultiplier));
+    const applied = this.playerHealth.applyDamage(scaledAmount);
     const defeated = this.playerHealth.isDefeated;
 
     if (applied > 0) {

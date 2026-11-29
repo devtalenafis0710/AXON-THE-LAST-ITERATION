@@ -101,6 +101,8 @@ export class EnemyEntity implements CombatTarget {
   private activePlayerPos: Vec3Tuple = { x: 0, y: 1.5, z: 0 };
   private totalTimeSeconds = 0;
   private moveCueCooldown = 0;
+  private telegraphMultiplier = 1.0;
+  private effectiveConfig: EnemyArchetypeConfig;
   private defeatEmitted = false;
   private disposed = false;
 
@@ -137,6 +139,7 @@ export class EnemyEntity implements CombatTarget {
     this.encounterId = spawn.encounterId;
     this.displayName = config.displayName;
     this.config = config;
+    this.effectiveConfig = config;
     this.spawn = spawn;
 
     this.physics = options.physics;
@@ -238,6 +241,7 @@ export class EnemyEntity implements CombatTarget {
     playerEyePos: Vec3Tuple,
     playerBodyPos: Vec3Tuple,
     currentReality: RealityMode,
+    playerCrouched = false,
   ): void {
     if (this.disposed || this.isDead || dt <= 0) return;
 
@@ -257,6 +261,7 @@ export class EnemyEntity implements CombatTarget {
       playerEyePos,
       playerBodyPos,
       currentReality,
+      playerCrouched,
     );
 
     if (newlyDetected) {
@@ -282,6 +287,31 @@ export class EnemyEntity implements CombatTarget {
     this.syncTransforms();
   }
 
+  /** Apply Phase 15 enemy telegraph duration scaling cleanly without per-frame allocation. */
+  setTelegraphMultiplier(multiplier: number): void {
+    const clamped = Math.max(0.75, Math.min(1.6, multiplier));
+    if (Math.abs(clamped - this.telegraphMultiplier) < 1e-6) return;
+    this.telegraphMultiplier = clamped;
+    this.effectiveConfig =
+      clamped === 1.0
+        ? this.config
+        : {
+            ...this.config,
+            attack: {
+              ...this.config.attack,
+              telegraphDuration: Number((this.config.attack.telegraphDuration * clamped).toFixed(4)),
+            },
+          };
+  }
+
+  getTelegraphMultiplier(): number {
+    return this.telegraphMultiplier;
+  }
+
+  getEffectiveTelegraphDuration(): number {
+    return this.effectiveConfig.attack.telegraphDuration;
+  }
+
   updateVisuals(frameDelta: number, currentReality: RealityMode): void {
     if (this.disposed || !this.visual) return;
     this.lastActiveReality = currentReality;
@@ -294,7 +324,10 @@ export class EnemyEntity implements CombatTarget {
     this.visualSnapshot.isCharging = this.fsm.state === 'TELEGRAPH';
     this.visualSnapshot.chargeProgress =
       this.fsm.state === 'TELEGRAPH'
-        ? Math.min(1, this.fsm.stateElapsed / Math.max(0.05, this.config.attack.telegraphDuration))
+        ? Math.min(
+            1,
+            this.fsm.stateElapsed / Math.max(0.05, this.effectiveConfig.attack.telegraphDuration),
+          )
         : 0;
     this.visualSnapshot.isDimensionalTransitioning = this.dimensionalTransitioning;
     this.visualSnapshot.transitionAlpha = this.transitionAlpha;
@@ -512,7 +545,7 @@ export class EnemyEntity implements CombatTarget {
     return {
       entityId: this.id,
       classId: this.classId,
-      config: this.config,
+      config: this.effectiveConfig,
       spawn: this.spawn,
       state: this.fsm.state,
       stateElapsed: this.fsm.stateElapsed,

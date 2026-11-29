@@ -1,5 +1,7 @@
 import './styles/main.css';
 import { GameEngine, type EngineUIDom } from './core/GameEngine';
+import type { UIScreenDomElements } from './ui/UIScreenController';
+import type { JournalTabId, SettingsTabId } from './ui/UITypes';
 
 function queryRequiredElement<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -8,6 +10,103 @@ function queryRequiredElement<T extends HTMLElement>(id: string): T {
   }
   return el as T;
 }
+
+const settingsTabs = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-settings-tab]'),
+);
+const journalTabs = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-journal-tab]'),
+);
+
+const settingsPanels: Record<SettingsTabId, HTMLElement> = {
+  AUDIO: queryRequiredElement<HTMLElement>('settings-panel-audio'),
+  GRAPHICS: queryRequiredElement<HTMLElement>('settings-panel-graphics'),
+  CONTROLS: queryRequiredElement<HTMLElement>('settings-panel-controls'),
+  ACCESSIBILITY: queryRequiredElement<HTMLElement>('settings-panel-accessibility'),
+};
+
+const journalPanels: Record<JournalTabId, HTMLElement> = {
+  ARCHIVES: queryRequiredElement<HTMLElement>('journal-panel-archives'),
+  RECORDS: queryRequiredElement<HTMLElement>('journal-panel-records'),
+  CORES: queryRequiredElement<HTMLElement>('journal-panel-cores'),
+  CHAPTER: queryRequiredElement<HTMLElement>('journal-panel-chapter'),
+};
+
+const uiScreenDom: UIScreenDomElements = {
+  loadingOverlay: queryRequiredElement<HTMLElement>('loading-overlay'),
+  loadingStageText: queryRequiredElement<HTMLElement>('loading-stage-text'),
+  loadingBar: queryRequiredElement<HTMLElement>('loading-bar'),
+  loadingPercent: queryRequiredElement<HTMLElement>('loading-percent'),
+  loadingError: queryRequiredElement<HTMLElement>('loading-error'),
+  loadingRetryBtn: queryRequiredElement<HTMLButtonElement>('loading-retry-btn'),
+
+  titleScreen: queryRequiredElement<HTMLElement>('title-screen'),
+  titleNewGameBtn: queryRequiredElement<HTMLButtonElement>('start-btn'),
+  titleContinueBtn: queryRequiredElement<HTMLButtonElement>('title-continue-btn'),
+  titleSettingsBtn: queryRequiredElement<HTMLButtonElement>('title-settings-btn'),
+  titleHowToPlayBtn: queryRequiredElement<HTMLButtonElement>('title-how-to-play-btn'),
+  titleCreditsBtn: queryRequiredElement<HTMLButtonElement>('title-credits-btn'),
+  titleDifficultySelect: document.getElementById(
+    'title-difficulty-select',
+  ) as HTMLSelectElement | null,
+
+  pauseScreen: queryRequiredElement<HTMLElement>('pause-screen'),
+  pauseResumeBtn: queryRequiredElement<HTMLButtonElement>('pause-resume-btn'),
+  pauseCheckpointBtn: queryRequiredElement<HTMLButtonElement>('pause-checkpoint-btn'),
+  pauseSettingsBtn: queryRequiredElement<HTMLButtonElement>('pause-settings-btn'),
+  pauseJournalBtn: queryRequiredElement<HTMLButtonElement>('pause-journal-btn'),
+  pauseHowToPlayBtn: queryRequiredElement<HTMLButtonElement>('pause-how-to-play-btn'),
+  pauseTitleBtn: queryRequiredElement<HTMLButtonElement>('pause-title-btn'),
+
+  settingsModal: queryRequiredElement<HTMLElement>('settings-modal'),
+  settingsCloseBtn: queryRequiredElement<HTMLButtonElement>('settings-close-btn'),
+  settingsTabs,
+  settingsPanels,
+
+  gfxPresetSelect: queryRequiredElement<HTMLSelectElement>('gfx-preset-select'),
+  gfxScaleSlider: queryRequiredElement<HTMLInputElement>('gfx-scale-slider'),
+  gfxScaleValue: queryRequiredElement<HTMLElement>('gfx-scale-value'),
+  gfxShadowsToggle: queryRequiredElement<HTMLInputElement>('gfx-shadows-toggle'),
+  gfxShadowSizeSelect: queryRequiredElement<HTMLSelectElement>('gfx-shadow-size-select'),
+  gfxParticlesSlider: queryRequiredElement<HTMLInputElement>('gfx-particles-slider'),
+  gfxParticlesValue: queryRequiredElement<HTMLElement>('gfx-particles-value'),
+  gfxEffectsSelect: queryRequiredElement<HTMLSelectElement>('gfx-effects-select'),
+  gfxFovSlider: queryRequiredElement<HTMLInputElement>('gfx-fov-slider'),
+  gfxFovValue: queryRequiredElement<HTMLElement>('gfx-fov-value'),
+  gfxResetBtn: queryRequiredElement<HTMLButtonElement>('gfx-reset-btn'),
+
+  ctrlInvertYToggle: queryRequiredElement<HTMLInputElement>('ctrl-invert-y'),
+  ctrlToggleCrouchToggle: queryRequiredElement<HTMLInputElement>('ctrl-toggle-crouch'),
+  ctrlResetBtn: queryRequiredElement<HTMLButtonElement>('ctrl-reset-btn'),
+
+  a11yOpacitySlider: queryRequiredElement<HTMLInputElement>('a11y-opacity-slider'),
+  a11yOpacityValue: queryRequiredElement<HTMLElement>('a11y-opacity-value'),
+  a11yHighContrastToggle: queryRequiredElement<HTMLInputElement>('a11y-high-contrast'),
+  a11yReducedMotionToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-motion'),
+  a11yReducedShakeToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-shake'),
+  a11yReducedFlashToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-flash'),
+  a11yResetBtn: queryRequiredElement<HTMLButtonElement>('a11y-reset-btn'),
+
+  journalModal: queryRequiredElement<HTMLElement>('journal-modal'),
+  journalCloseBtn: queryRequiredElement<HTMLButtonElement>('journal-close-btn'),
+  journalTabs,
+  journalPanels,
+  journalRecordsList: queryRequiredElement<HTMLElement>('journal-records-list'),
+  journalCoresList: queryRequiredElement<HTMLElement>('journal-cores-list'),
+  journalChapterBox: queryRequiredElement<HTMLElement>('journal-chapter-box'),
+
+  howToPlayModal: queryRequiredElement<HTMLElement>('how-to-play-modal'),
+  howToPlayCloseBtn: queryRequiredElement<HTMLButtonElement>('how-to-play-close-btn'),
+
+  standaloneCreditsModal: queryRequiredElement<HTMLElement>('standalone-credits-modal'),
+  standaloneCreditsCloseBtn: queryRequiredElement<HTMLButtonElement>('standalone-credits-close-btn'),
+
+  confirmModal: queryRequiredElement<HTMLElement>('confirm-modal'),
+  confirmTitle: queryRequiredElement<HTMLElement>('confirm-title'),
+  confirmBody: queryRequiredElement<HTMLElement>('confirm-body'),
+  confirmAcceptBtn: queryRequiredElement<HTMLButtonElement>('confirm-accept-btn'),
+  confirmCancelBtn: queryRequiredElement<HTMLButtonElement>('confirm-cancel-btn'),
+};
 
 const dom: EngineUIDom = {
   canvas: queryRequiredElement<HTMLCanvasElement>('game-canvas'),
@@ -54,13 +153,31 @@ const dom: EngineUIDom = {
   hudTargetTag: queryRequiredElement<HTMLElement>('hud-target-tag'),
   hudPrompt: queryRequiredElement<HTMLElement>('hud-prompt'),
   hudReticle: queryRequiredElement<HTMLElement>('hud-reticle'),
+  hudScopeOverlay: queryRequiredElement<HTMLElement>('hud-scope-overlay'),
   realityFx: queryRequiredElement<HTMLElement>('reality-transition-fx'),
   dashFx: queryRequiredElement<HTMLElement>('dash-fx'),
   damageFx: queryRequiredElement<HTMLElement>('damage-fx'),
   hudDashState: queryRequiredElement<HTMLElement>('hud-dash-state'),
   hudDashBar: queryRequiredElement<HTMLElement>('hud-dash-bar'),
+  hudWeaponName: queryRequiredElement<HTMLElement>('hud-weapon-name'),
+  hudWeaponAmmo: queryRequiredElement<HTMLElement>('hud-weapon-ammo'),
   hudWeaponState: queryRequiredElement<HTMLElement>('hud-weapon-state'),
   hudWeaponBar: queryRequiredElement<HTMLElement>('hud-weapon-bar'),
+  hudSlotP01: queryRequiredElement<HTMLElement>('hud-slot-p01'),
+  hudSlotAk47: queryRequiredElement<HTMLElement>('hud-slot-ak47'),
+  hudHealingCard: queryRequiredElement<HTMLElement>('hud-healing-card'),
+  hudHealingState: queryRequiredElement<HTMLElement>('hud-healing-state'),
+  hudHealingCharges: queryRequiredElement<HTMLElement>('hud-healing-charges'),
+  hudHealingBar: queryRequiredElement<HTMLElement>('hud-healing-bar'),
+  hudUnrenderCard: queryRequiredElement<HTMLElement>('hud-unrender-card'),
+  hudUnrenderState: queryRequiredElement<HTMLElement>('hud-unrender-state'),
+  hudUnrenderEnergy: queryRequiredElement<HTMLElement>('hud-unrender-energy'),
+  hudUnrenderBar: queryRequiredElement<HTMLElement>('hud-unrender-bar'),
+  hudCausalityCard: queryRequiredElement<HTMLElement>('hud-causality-card'),
+  hudCausalityCircuit: queryRequiredElement<HTMLElement>('hud-causality-circuit'),
+  hudCausalityPower: queryRequiredElement<HTMLElement>('hud-causality-power'),
+  hudCausalityRoute: queryRequiredElement<HTMLElement>('hud-causality-route'),
+  hudCausalityConsequence: queryRequiredElement<HTMLElement>('hud-causality-consequence'),
   overlay: queryRequiredElement<HTMLElement>('overlay'),
   overlayTitle: queryRequiredElement<HTMLElement>('overlay-title'),
   overlaySubtitle: queryRequiredElement<HTMLElement>('overlay-subtitle'),
@@ -102,13 +219,17 @@ const dom: EngineUIDom = {
   endingCreditsStage: queryRequiredElement<HTMLElement>('ending-credits-stage'),
   endingCreditsContent: queryRequiredElement<HTMLElement>('ending-credits-content'),
   endingNextButton: queryRequiredElement<HTMLButtonElement>('ending-next-btn'),
-  endingSkipButton: queryRequiredElement<HTMLButtonElement>('ending-skip-btn'),
+  endingSkipButton: queryRequiredElement<HTMLElement>('ending-skip-btn') as HTMLButtonElement,
   endingReplayButton: queryRequiredElement<HTMLButtonElement>('ending-replay-btn'),
   subtitlePanel: queryRequiredElement<HTMLElement>('subtitle-panel'),
   subtitleChannel: queryRequiredElement<HTMLElement>('subtitle-channel'),
   subtitleSpeaker: queryRequiredElement<HTMLElement>('subtitle-speaker'),
   subtitleText: queryRequiredElement<HTMLElement>('subtitle-text'),
   overlayError: queryRequiredElement<HTMLElement>('overlay-error'),
+  uiScreenDom,
+  hudDifficultyBadge: queryRequiredElement<HTMLElement>('hud-difficulty-badge'),
+  defeatHint: queryRequiredElement<HTMLElement>('defeat-hint'),
+  defeatTitleButton: queryRequiredElement<HTMLButtonElement>('defeat-title-btn'),
 };
 
 const engine = new GameEngine(dom);

@@ -12,6 +12,7 @@ export interface EnemyProjectilePhysicsDriver {
     realityMode: RealityMode,
   ): { distance: number; colliderHandle: number; hitPoint: Vec3Tuple } | null;
   getPlayerPosition(): Vec3Tuple;
+  getActiveCapsuleHalfHeight?(): number;
   readonly config: {
     readonly capsuleRadius: number;
     readonly capsuleHalfHeight: number;
@@ -179,8 +180,10 @@ export class EnemyProjectileManager {
     const dt = Math.min(0.05, deltaSeconds);
     const playerPos = physics.getPlayerPosition();
     const hitRadius = physics.config.capsuleRadius;
-    const minY = playerPos.y - physics.config.capsuleHalfHeight - hitRadius;
-    const maxY = playerPos.y + physics.config.capsuleHalfHeight + hitRadius;
+    const activeHalfHeight =
+      physics.getActiveCapsuleHalfHeight?.() ?? physics.config.capsuleHalfHeight;
+    const minY = playerPos.y - activeHalfHeight - hitRadius;
+    const maxY = playerPos.y + activeHalfHeight + hitRadius;
 
     for (const p of this.pool) {
       if (!p.active || p.hasImpacted) continue;

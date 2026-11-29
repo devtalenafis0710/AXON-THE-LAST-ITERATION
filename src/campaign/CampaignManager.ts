@@ -36,6 +36,7 @@ export interface CampaignRuntimeBridge extends GameplayStateProvider {
   readonly physics?: GatePhysicsAdapter;
   readonly visualDriver?: AnchorVisualDriver;
   getArenaState?: (bossId: BossId) => ArenaState | undefined;
+  isCausalityMainRouteRestored?: () => boolean;
   getCompletedEncounterIds: () => readonly string[];
   getCompletedPuzzleIds: () => readonly string[];
   getCollectedCoreIds: () => readonly GuardianCoreId[];
@@ -189,6 +190,13 @@ export class CampaignManager {
   /** Check composable gate prerequisite before Guardian Arena entry triggers. */
   canEnterBossArena(bossId: BossId): boolean {
     if (this.state !== 'ACTIVE') return false;
+    if (
+      bossId === 'mason' &&
+      this.bridge.isCausalityMainRouteRestored &&
+      !this.bridge.isCausalityMainRouteRestored()
+    ) {
+      return false;
+    }
     return this.gates.isBossEntryAuthorized(
       bossId,
       this.chapters,
@@ -465,6 +473,13 @@ export class CampaignManager {
       this.objectives,
       (coreId) => this.bridge.hasGuardianCore(coreId),
     );
+    if (
+      this.bridge.isCausalityMainRouteRestored &&
+      !this.bridge.isCausalityMainRouteRestored()
+    ) {
+      this.bridge.physics?.setColliderUnlocked('mason-entrance-gate', false);
+      this.bridge.visualDriver?.setObjectUnlocked('mason-entrance-gate', false);
+    }
   }
 
   private maybeCapturePostCalibrationCheckpoint(): void {

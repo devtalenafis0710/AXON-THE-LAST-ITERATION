@@ -1,6 +1,23 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import type RAPIER_NS from '@dimforge/rapier3d-compat';
 import type { RealityCollisionMode, RealityMode } from '../reality/RealityTypes';
 import type { GreyboxLabLayout, LabBoxDefinition, Vec3Tuple } from '../world/GreyboxLabLayout';
+
+type RapierModule = typeof RAPIER_NS;
+let RAPIER!: RapierModule;
+let rapierLoadPromise: Promise<RapierModule> | null = null;
+
+async function ensureRapierLoaded(): Promise<RapierModule> {
+  if (RAPIER) return RAPIER;
+  if (!rapierLoadPromise) {
+    rapierLoadPromise = import('@dimforge/rapier3d-compat').then(async (mod) => {
+      const api = mod.default;
+      await api.init();
+      RAPIER = api;
+      return api;
+    });
+  }
+  return rapierLoadPromise;
+}
 
 const GROUP_PLAYER = 0x0001;
 const GROUP_ALWAYS = 0x0002;
@@ -38,7 +55,9 @@ function getColliderMembership(mode: RealityCollisionMode, activated: boolean): 
 export interface PhysicsPlayerConfig {
   readonly capsuleRadius: number;
   readonly capsuleHalfHeight: number;
+  readonly crouchCapsuleHalfHeight: number;
   readonly eyeOffsetFromCenter: number;
+  readonly crouchEyeOffsetFromCenter: number;
   readonly characterOffset: number;
   readonly autostepMaxHeight: number;
   readonly autostepMinWidth: number;
@@ -49,8 +68,10 @@ export interface PhysicsPlayerConfig {
 
 export const DEFAULT_PHYSICS_PLAYER_CONFIG: PhysicsPlayerConfig = {
   capsuleRadius: 0.35,
-  capsuleHalfHeight: 0.55, // Total height = 2 * 0.55 + 2 * 0.35 = 1.80 m
-  eyeOffsetFromCenter: 0.7, // Center at 0.90 m + 0.70 m = 1.60 m standing eye height
+  capsuleHalfHeight: 0.55, // Standing total height = 2 * 0.55 + 2 * 0.35 = 1.80 m
+  crouchCapsuleHalfHeight: 0.22, // Crouched total height = 2 * 0.22 + 2 * 0.35 = 1.14 m (63.3% standing)
+  eyeOffsetFromCenter: 0.7, // Standing center 0.90 m + 0.70 m = 1.60 m eye height
+  crouchEyeOffsetFromCenter: 0.34, // Crouched center 0.57 m + 0.34 m = 0.91 m eye height
   characterOffset: 0.02,
   autostepMaxHeight: 0.35,
   autostepMinWidth: 0.25,
@@ -63,12 +84,17 @@ export interface CharacterMoveResult {
   readonly position: Vec3Tuple;
   readonly correctedDelta: Vec3Tuple;
   readonly grounded: boolean;
+  readonly hitCeiling?: boolean;
 }
 
 export interface CharacterPhysicsDriver {
   movePlayer(desiredTranslation: Vec3Tuple): CharacterMoveResult;
   getPlayerPosition(): Vec3Tuple;
   setPlayerPosition(position: Vec3Tuple): void;
+  setPlayerCrouched?(crouched: boolean): boolean;
+  canPlayerStand?(): boolean;
+  getActiveCapsuleHalfHeight?(): number;
+  getActiveEyeOffsetFromCenter?(): number;
   readonly config: PhysicsPlayerConfig;
 }
 
@@ -85,7 +111,7 @@ export interface KinematicMoveResult {
 }
 
 interface TrackedRealityCollider {
-  readonly collider: RAPIER.Collider;
+  readonly collider: RAPIER_NS.Collider;
   readonly mode: RealityCollisionMode;
   activated: boolean;
   unlocked: boolean;
@@ -93,8 +119,8 @@ interface TrackedRealityCollider {
 
 interface TrackedKinematicBox {
   readonly id: string;
-  readonly body: RAPIER.RigidBody;
-  readonly collider: RAPIER.Collider;
+  readonly body: RAPIER_NS.RigidBody;
+  readonly collider: RAPIER_NS.Collider;
   readonly halfExtents: Vec3Tuple;
   readonly rotation: { x: number; y: number; z: number; w: number };
 }
@@ -107,15 +133,18 @@ interface TrackedKinematicBox {
 export class PhysicsWorld implements CharacterPhysicsDriver {
   readonly config: PhysicsPlayerConfig;
 
-  private world: RAPIER.World | null = null;
-  private characterController: RAPIER.KinematicCharacterController | null = null;
-  private playerBody: RAPIER.RigidBody | null = null;
-  private playerCollider: RAPIER.Collider | null = null;
-  private playerQueryShape: RAPIER.Capsule | null = null;
+  private world: RAPIER_NS.World | null = null;
+  private characterController: RAPIER_NS.KinematicCharacterController | null = null;
+  private playerBody: RAPIER_NS.RigidBody | null = null;
+  private playerCollider: RAPIER_NS.Collider | null = null;
+  private playerQueryShape: RAPIER_NS.Capsule | null = null;
+  private standingQueryShape: RAPIER_NS.Capsule | null = null;
+  private crouchedQueryShape: RAPIER_NS.Capsule | null = null;
   private readonly realityColliders = new Map<string, TrackedRealityCollider>();
   private readonly kinematicBoxes = new Map<string, TrackedKinematicBox>();
 
   private activeReality: RealityMode = 'RENDERED';
+  private playerCrouched = false;
   private initialized = false;
   private disposed = false;
 
@@ -138,7 +167,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       throw new Error('Cannot initialize a disposed PhysicsWorld');
     }
 
-    await RAPIER.init();
+    await ensureRapierLoaded();
 
     const world = new RAPIER.World({ x: 0, y: -20, z: 0 });
     const controller = world.createCharacterController(this.config.characterOffset);
@@ -174,10 +203,16 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     this.characterController = controller;
     this.playerBody = playerBody;
     this.playerCollider = playerCollider;
-    this.playerQueryShape = new RAPIER.Capsule(
+    this.standingQueryShape = new RAPIER.Capsule(
       this.config.capsuleHalfHeight,
       this.config.capsuleRadius,
     );
+    this.crouchedQueryShape = new RAPIER.Capsule(
+      this.config.crouchCapsuleHalfHeight,
+      this.config.capsuleRadius,
+    );
+    this.playerQueryShape = this.standingQueryShape;
+    this.playerCrouched = false;
     this.initialized = true;
   }
 
@@ -207,7 +242,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     box: LabBoxDefinition,
     collisionMode: RealityCollisionMode = 'ALWAYS',
     activated = true,
-  ): RAPIER.Collider {
+  ): RAPIER_NS.Collider {
     const world = this.requireWorld();
     const membership = getColliderMembership(collisionMode, activated);
     const colliderDesc = RAPIER.ColliderDesc.cuboid(
@@ -239,7 +274,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     box: LabBoxDefinition,
     collisionMode: RealityCollisionMode = 'ALWAYS',
     activated = true,
-  ): RAPIER.Collider {
+  ): RAPIER_NS.Collider {
     const world = this.requireWorld();
     const membership = getColliderMembership(collisionMode, activated);
     const bodyDesc = RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(
@@ -317,7 +352,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       targetPosition,
       tracked.rotation,
       boxShape,
-      (hitCollider) => {
+      (hitCollider: RAPIER_NS.Collider) => {
         if (hitCollider.handle === playerCollider.handle) {
           overlapsPlayer = true;
           return false;
@@ -396,7 +431,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     if (!this.world || !this.playerBody || !this.initialized || this.disposed) return false;
     const pPos = this.playerBody.translation();
     const pRad = this.config.capsuleRadius + 0.05;
-    const pHalfY = this.config.capsuleHalfHeight + pRad;
+    const pHalfY = this.getActiveCapsuleHalfHeight() + pRad;
     const hx = size.x * 0.5 + pRad;
     const hy = size.y * 0.5 + pHalfY;
     const hz = size.z * 0.5 + pRad;
@@ -467,7 +502,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       { x: pos.x, y: pos.y, z: pos.z },
       IDENTITY_ROTATION,
       shape,
-      (hitCollider) => {
+      (hitCollider: RAPIER_NS.Collider) => {
         if (hitCollider.handle === tracked.collider.handle) {
           overlaps = true;
           return false;
@@ -686,7 +721,7 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       center,
       IDENTITY_ROTATION,
       shape,
-      (hitCollider) => {
+      (hitCollider: RAPIER_NS.Collider) => {
         if (excludeHandles?.has(hitCollider.handle)) {
           return true;
         }
@@ -711,12 +746,27 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
   /**
    * Compute collision-resolved player movement using Rapier's KinematicCharacterController
    * filtered by the active reality collision mask, then advance the physics world.
+   * Dynamically disables ground snapping and autostep during jump ascent so jumps launch
+   * cleanly and cannot autostep-vault over high puzzle ledges.
    */
   movePlayer(desiredTranslation: Vec3Tuple): CharacterMoveResult {
     const world = this.requireWorld();
     const controller = this.requireController();
     const playerBody = this.requirePlayerBody();
     const playerCollider = this.requirePlayerCollider();
+
+    const isAscending = desiredTranslation.y > 0.0001;
+    if (isAscending) {
+      controller.disableSnapToGround();
+      controller.disableAutostep();
+    } else {
+      controller.enableSnapToGround(this.config.snapToGroundDistance);
+      controller.enableAutostep(
+        this.config.autostepMaxHeight,
+        this.config.autostepMinWidth,
+        false,
+      );
+    }
 
     const activeGroups = packCollisionGroups(
       GROUP_PLAYER,
@@ -729,7 +779,9 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       activeGroups,
     );
     const corrected = controller.computedMovement();
-    const grounded = controller.computedGrounded();
+    const grounded = !isAscending && controller.computedGrounded();
+    const hitCeiling =
+      isAscending && desiredTranslation.y > 0.001 && corrected.y < desiredTranslation.y * 0.45;
 
     const current = playerBody.translation();
     const nextPos: Vec3Tuple = {
@@ -746,7 +798,106 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       position: { x: committed.x, y: committed.y, z: committed.z },
       correctedDelta: { x: corrected.x, y: corrected.y, z: corrected.z },
       grounded,
+      hitCeiling,
     };
+  }
+
+  get isPlayerCrouched(): boolean {
+    return this.playerCrouched;
+  }
+
+  getActiveCapsuleHalfHeight(): number {
+    return this.playerCrouched
+      ? this.config.crouchCapsuleHalfHeight
+      : this.config.capsuleHalfHeight;
+  }
+
+  getActiveEyeOffsetFromCenter(): number {
+    return this.playerCrouched
+      ? this.config.crouchEyeOffsetFromCenter
+      : this.config.eyeOffsetFromCenter;
+  }
+
+  /**
+   * Perform a native Rapier overhead clearance test to verify whether NK-07
+   * can safely stand up without clipping or embedding into low geometry in the
+   * currently active reality.
+   */
+  canPlayerStand(): boolean {
+    if (!this.playerCrouched) return true;
+    const world = this.requireWorld();
+    const playerBody = this.requirePlayerBody();
+    const playerCollider = this.requirePlayerCollider();
+    const standingShape = this.standingQueryShape;
+    if (!standingShape) return true;
+
+    const pos = playerBody.translation();
+    const heightDelta =
+      this.config.capsuleHalfHeight - this.config.crouchCapsuleHalfHeight;
+    // Slight inward horizontal margin prevents false blocks when brushing a vertical wall while crouched
+    const probeShape = new RAPIER.Capsule(
+      Math.max(0.05, this.config.capsuleHalfHeight - 0.02),
+      Math.max(0.1, this.config.capsuleRadius - 0.03),
+    );
+    const hit = world.intersectionWithShape(
+      { x: pos.x, y: pos.y + heightDelta, z: pos.z },
+      IDENTITY_ROTATION,
+      probeShape,
+      undefined,
+      packCollisionGroups(GROUP_PLAYER, getRealityFilterMask(this.activeReality)),
+      playerCollider,
+    );
+    return hit === null;
+  }
+
+  /**
+   * Dynamically adjust NK-07's Rapier capsule collider height between standing (1.80 m)
+   * and crouched (1.14 m) while keeping feet anchored cleanly on the floor surface.
+   * Rejects standing up if overhead clearance is blocked.
+   */
+  setPlayerCrouched(nextCrouched: boolean): boolean {
+    if (nextCrouched === this.playerCrouched) {
+      return true;
+    }
+    if (!nextCrouched && !this.canPlayerStand()) {
+      return false;
+    }
+
+    const world = this.requireWorld();
+    const playerBody = this.requirePlayerBody();
+    const prevCollider = this.requirePlayerCollider();
+    const pos = playerBody.translation();
+    const heightDelta =
+      this.config.capsuleHalfHeight - this.config.crouchCapsuleHalfHeight;
+
+    // Shift body center so capsule bottom (feet) stays at exact same floor Y
+    const nextY = nextCrouched ? pos.y - heightDelta : pos.y + heightDelta;
+    const nextHalfHeight = nextCrouched
+      ? this.config.crouchCapsuleHalfHeight
+      : this.config.capsuleHalfHeight;
+
+    world.removeCollider(prevCollider, false);
+
+    const activeGroups = packCollisionGroups(
+      GROUP_PLAYER,
+      getRealityFilterMask(this.activeReality),
+    );
+    const nextColliderDesc = RAPIER.ColliderDesc.capsule(
+      nextHalfHeight,
+      this.config.capsuleRadius,
+    ).setCollisionGroups(activeGroups);
+    this.playerCollider = world.createCollider(nextColliderDesc, playerBody);
+
+    const nextPos = { x: pos.x, y: nextY, z: pos.z };
+    playerBody.setTranslation(nextPos, true);
+    playerBody.setNextKinematicTranslation(nextPos);
+
+    this.playerCrouched = nextCrouched;
+    this.playerQueryShape = nextCrouched
+      ? this.crouchedQueryShape
+      : this.standingQueryShape;
+    world.step();
+    return true;
   }
 
   getPlayerPosition(): Vec3Tuple {
@@ -771,6 +922,9 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     this.realityColliders.clear();
     this.kinematicBoxes.clear();
     this.playerQueryShape = null;
+    this.standingQueryShape = null;
+    this.crouchedQueryShape = null;
+    this.playerCrouched = false;
 
     if (this.world && this.characterController) {
       this.world.removeCharacterController(this.characterController);
@@ -786,28 +940,28 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     this.initialized = false;
   }
 
-  private requireWorld(): RAPIER.World {
+  private requireWorld(): RAPIER_NS.World {
     if (!this.world || !this.initialized || this.disposed) {
       throw new Error('PhysicsWorld has not been initialized or was disposed');
     }
     return this.world;
   }
 
-  private requireController(): RAPIER.KinematicCharacterController {
+  private requireController(): RAPIER_NS.KinematicCharacterController {
     if (!this.characterController) {
       throw new Error('Character controller unavailable');
     }
     return this.characterController;
   }
 
-  private requirePlayerBody(): RAPIER.RigidBody {
+  private requirePlayerBody(): RAPIER_NS.RigidBody {
     if (!this.playerBody) {
       throw new Error('Player rigid body unavailable');
     }
     return this.playerBody;
   }
 
-  private requirePlayerCollider(): RAPIER.Collider {
+  private requirePlayerCollider(): RAPIER_NS.Collider {
     if (!this.playerCollider) {
       throw new Error('Player collider unavailable');
     }

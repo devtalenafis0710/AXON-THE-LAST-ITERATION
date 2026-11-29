@@ -17,6 +17,7 @@ export class BossAbilityController {
   private activeAbility: BossAbilityDefinition | null = null;
   private abilityState: BossAbilityPhaseState = 'IDLE';
   private stateElapsed = 0;
+  private recoveryMultiplier = 1.0;
   private executor: BossAbilityExecutor | undefined;
 
   constructor(definitions: readonly BossAbilityDefinition[] = [], executor?: BossAbilityExecutor) {
@@ -46,6 +47,15 @@ export class BossAbilityController {
 
   setExecutor(executor: BossAbilityExecutor): void {
     this.executor = executor;
+  }
+
+  /** Apply Phase 15 difficulty recovery window multiplier (clamped to readable bounds). */
+  setRecoveryMultiplier(multiplier: number): void {
+    this.recoveryMultiplier = Math.max(0.7, Math.min(1.6, multiplier));
+  }
+
+  getRecoveryMultiplier(): number {
+    return this.recoveryMultiplier;
   }
 
   getCooldownRemaining(abilityId: string): number {
@@ -114,7 +124,7 @@ export class BossAbilityController {
 
     if (
       this.abilityState === 'RECOVERY' &&
-      this.stateElapsed >= this.activeAbility.recoveryDuration
+      this.stateElapsed >= this.activeAbility.recoveryDuration * this.recoveryMultiplier
     ) {
       const finished = this.activeAbility;
       this.cooldowns.set(finished.id, finished.cooldownDuration);

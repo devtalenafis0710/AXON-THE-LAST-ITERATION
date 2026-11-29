@@ -6,10 +6,9 @@ import type { BossVisualHandle, BossVisualSnapshot } from '../BossTypes';
 
 /**
  * Procedural Three.js guardian factory for PARADOX — Guardian of Continuity.
- * Constructs a floating fragmented polyhedral assembly with detached crystal shards,
- * orthogonal gyroscopic dimensional rings, a luminous central violet Continuity Core,
- * cyan Diagnostic edge lattices, and a translucent phase containment shell — visually
- * unmistakable from SENTINEL, MASON, and regular Glitch Stalkers.
+ * Precision machined titanium-slate prism assembly with brushed alloy gimbal
+ * rings, restrained violet Continuity Core focal optics, smooth phase-aligned
+ * shard choreography, and Diagnostic cyan edge lattices.
  */
 export class ParadoxVisualFactory {
   readonly group = new THREE.Group();
@@ -28,37 +27,35 @@ export class ParadoxVisualFactory {
     root.name = 'paradox-boss-root';
     root.position.set(initialPos.x, initialPos.y, initialPos.z);
 
-    // 1. Central violet Continuity Core (signature identifier vs echoes)
+    // 1. Central Continuity Core (restrained violet physics anomaly focal point)
     const coreGeo = this.track(new THREE.OctahedronGeometry(0.68, 1));
     const coreMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0xc574ff,
-        emissive: 0x8f33ff,
-        emissiveIntensity: 1.65,
-        roughness: 0.16,
-        metalness: 0.2,
+        color: 0xb586eb,
+        emissive: 0x7b42cc,
+        emissiveIntensity: 1.05,
+        roughness: 0.2,
+        metalness: 0.24,
       }),
     );
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     coreMesh.name = 'paradox-continuity-core';
     root.add(coreMesh);
 
-    // 2. Fragmented orbiting prism hull segments (6 detached geometric shards)
+    // 2. Machined titanium-slate prism hull segments (6 articulated geometric plates)
     const shardGeo = this.track(new THREE.OctahedronGeometry(0.46, 0));
     const shardRenderedMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x201833,
-        emissive: 0x3b1866,
-        emissiveIntensity: 0.45,
-        roughness: 0.42,
-        metalness: 0.65,
+        color: 0x626c80,
+        roughness: 0.38,
+        metalness: 0.68,
       }),
     );
     const shardDiagMat = this.track(
       new THREE.MeshStandardMaterial({
         color: 0x091624,
         emissive: 0x18587a,
-        emissiveIntensity: 0.5,
+        emissiveIntensity: 0.48,
         roughness: 0.48,
         metalness: 0.25,
       }),
@@ -68,7 +65,7 @@ export class ParadoxVisualFactory {
       new THREE.LineBasicMaterial({
         color: 0x45e6ff,
         transparent: true,
-        opacity: 0.88,
+        opacity: 0.85,
       }),
     );
 
@@ -103,16 +100,16 @@ export class ParadoxVisualFactory {
     }
     root.add(fragmentRig);
 
-    // 3. Concentric orthogonal gyroscopic dimensional rings
-    const outerRingGeo = this.track(new THREE.TorusGeometry(1.48, 0.055, 8, 28));
-    const innerRingGeo = this.track(new THREE.TorusGeometry(1.14, 0.045, 8, 24));
+    // 3. Concentric brushed-alloy orthogonal gimbal rings
+    const outerRingGeo = this.track(new THREE.TorusGeometry(1.48, 0.052, 8, 28));
+    const innerRingGeo = this.track(new THREE.TorusGeometry(1.14, 0.042, 8, 24));
     const ringMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x62e6ff,
-        emissive: 0x268cff,
-        emissiveIntensity: 0.95,
-        roughness: 0.25,
-        metalness: 0.5,
+        color: 0x8996ab,
+        emissive: 0x3b4e78,
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
+        metalness: 0.72,
       }),
     );
     const outerRing = new THREE.Mesh(outerRingGeo, ringMat);
@@ -121,14 +118,14 @@ export class ParadoxVisualFactory {
     innerRing.rotation.y = Math.PI * 0.25;
     root.add(outerRing, innerRing);
 
-    // 4. Translucent structural continuity lattice shell (active when protected / stabilizing)
+    // 4. Translucent structural continuity lattice shell (active when shielded / transitioning)
     const shellGeo = this.track(new THREE.IcosahedronGeometry(1.62, 0));
     const shellMat = this.track(
       new THREE.MeshBasicMaterial({
-        color: 0xb455ff,
+        color: 0x9c72e8,
         wireframe: true,
         transparent: true,
-        opacity: 0.34,
+        opacity: 0.26,
       }),
     );
     const shellMesh = new THREE.Mesh(shellGeo, shellMat);
@@ -139,11 +136,11 @@ export class ParadoxVisualFactory {
     const wpGeo = this.track(new THREE.OctahedronGeometry(0.46, 0));
     const wpMat = this.track(
       new THREE.MeshStandardMaterial({
-        color: 0x58eaff,
-        emissive: 0x2fd8ff,
-        emissiveIntensity: 1.4,
-        roughness: 0.2,
-        metalness: 0.15,
+        color: 0x72dcf5,
+        emissive: 0x3ab2d9,
+        emissiveIntensity: 1.15,
+        roughness: 0.22,
+        metalness: 0.18,
       }),
     );
     const wpMesh = new THREE.Mesh(wpGeo, wpMat);
@@ -162,6 +159,7 @@ export class ParadoxVisualFactory {
     let hitFlashRemaining = 0;
     let defeatedAnimProgress = 0;
     let isDefeated = false;
+    let smoothedSpread = 1.0;
 
     return {
       id: 'paradox',
@@ -170,7 +168,7 @@ export class ParadoxVisualFactory {
         root.position.set(pos.x, pos.y + (isDefeated ? -defeatedAnimProgress * 0.7 : 0), pos.z);
         root.rotation.y = yaw;
       },
-      updateVisuals: (snapshot: BossVisualSnapshot, dt: number) => {
+      updateVisuals: (snapshot: BossVisualSnapshot, deltaSeconds: number) => {
         if (this.disposed) return;
 
         if (snapshot.lifecycleState === 'INACTIVE') {
@@ -178,6 +176,10 @@ export class ParadoxVisualFactory {
           return;
         }
         root.visible = true;
+        if (deltaSeconds <= 0) return;
+
+        const dt = Math.min(0.05, deltaSeconds);
+        const damp = 1 - Math.exp(-6.5 * dt);
 
         if (hitFlashRemaining > 0) {
           hitFlashRemaining = Math.max(0, hitFlashRemaining - dt);
@@ -187,7 +189,7 @@ export class ParadoxVisualFactory {
           defeatedAnimProgress = Math.min(1, defeatedAnimProgress + dt * 1.1);
           fragmentRig.scale.setScalar(Math.max(0.25, 1 - defeatedAnimProgress * 0.65));
           outerRing.scale.setScalar(Math.max(0.3, 1 - defeatedAnimProgress * 0.6));
-          coreMat.emissiveIntensity = Math.max(0.08, 1.5 * (1 - defeatedAnimProgress));
+          coreMat.emissiveIntensity = Math.max(0.08, 1.0 * (1 - defeatedAnimProgress));
           shellMesh.visible = false;
           return;
         }
@@ -195,59 +197,71 @@ export class ParadoxVisualFactory {
         const t = snapshot.timeSeconds;
         const dimState = snapshot.dimensionalState ?? 'RENDERED_ALIGNED';
 
-        // Gentle orbital rotation & breathing spread
-        const introAssemble = snapshot.lifecycleState === 'INTRODUCTION' ? 0.55 : 1.0;
+        // Damped structural spread reflecting alignment & windup states
+        const baseSpread =
+          snapshot.lifecycleState === 'INTRODUCTION'
+            ? 0.62
+            : dimState === 'DIAGNOSTIC_ALIGNED'
+              ? 1.14
+              : dimState === 'CONVERGED'
+                ? 0.92
+                : 1.0;
         const chargeExpand =
-          snapshot.abilityPhaseState === 'WINDUP' ? 0.22 * snapshot.windupProgress : 0;
-        const staggerPulse = snapshot.lifecycleState === 'STAGGERED' ? 0.18 : 0;
-        const spreadFactor = introAssemble + chargeExpand + staggerPulse;
+          snapshot.abilityPhaseState === 'WINDUP' ? 0.2 * snapshot.windupProgress : 0;
+        const staggerPulse = snapshot.lifecycleState === 'STAGGERED' ? 0.16 : 0;
+        const targetSpread = baseSpread + chargeExpand + staggerPulse;
+        smoothedSpread += (targetSpread - smoothedSpread) * damp;
 
-        fragmentRig.rotation.y += dt * (snapshot.lifecycleState === 'STAGGERED' ? 0.35 : 0.95);
-        outerRing.rotation.z += dt * (dimState === 'TRANSITIONING' ? 2.4 : 0.85);
-        outerRing.rotation.x = Math.sin(t * 1.1) * 0.28;
-        innerRing.rotation.y -= dt * (dimState === 'TRANSITIONING' ? 2.6 : 1.15);
+        const rigRate =
+          dimState === 'TRANSITIONING'
+            ? 1.1
+            : snapshot.lifecycleState === 'STAGGERED'
+              ? 0.18
+              : 0.38;
+        fragmentRig.rotation.y += dt * rigRate;
+        outerRing.rotation.z += dt * (dimState === 'TRANSITIONING' ? 1.45 : 0.42);
+        outerRing.rotation.x = Math.sin(t * 0.75) * 0.22;
+        innerRing.rotation.y -= dt * (dimState === 'TRANSITIONING' ? 1.65 : 0.56);
 
         for (let i = 0; i < shards.length; i++) {
           const shard = shards[i]!;
           const base = shardBaseOffsets[i]!;
-          const bob = Math.sin(t * 2.2 + i * 1.1) * 0.1;
+          const bob = Math.sin(t * 1.4 + i * 1.1) * 0.055;
           shard.position.set(
-            base.x * spreadFactor,
-            base.y * spreadFactor + bob,
-            base.z * spreadFactor,
+            base.x * smoothedSpread,
+            base.y * smoothedSpread + bob,
+            base.z * smoothedSpread,
           );
-          shard.rotation.y += dt * 1.2;
-          shard.rotation.x += dt * 0.7;
+          shard.rotation.y += dt * 0.35;
         }
 
-        // Color communication of dimensional continuity state (avoid rapid flashing)
+        // Restrained focal color telemetry for dimensional state
         if (hitFlashRemaining > 0) {
           coreMat.emissive.setHex(0xffffff);
-          coreMat.emissiveIntensity = 2.6;
-        } else if (dimState === 'CONVERGED') {
-          coreMat.emissive.setHex(0xdfb8ff);
           coreMat.emissiveIntensity = 2.2;
-          ringMat.emissive.setHex(0xc96eff);
+        } else if (dimState === 'CONVERGED') {
+          coreMat.emissive.setHex(0xc9a0f5);
+          coreMat.emissiveIntensity = 1.55;
+          ringMat.emissive.setHex(0x8e5ce0);
         } else if (dimState === 'DIAGNOSTIC_ALIGNED') {
-          coreMat.emissive.setHex(0x6e44ff);
-          coreMat.emissiveIntensity = 1.6;
-          ringMat.emissive.setHex(0x45e6ff);
-        } else if (dimState === 'TRANSITIONING') {
-          coreMat.emissive.setHex(0x9a55ff);
+          coreMat.emissive.setHex(0x5288d9);
           coreMat.emissiveIntensity = 1.2;
-          ringMat.emissive.setHex(0xb455ff);
+          ringMat.emissive.setHex(0x3ea8c9);
+        } else if (dimState === 'TRANSITIONING') {
+          coreMat.emissive.setHex(0x8858d6);
+          coreMat.emissiveIntensity = 0.95;
+          ringMat.emissive.setHex(0x7c4fc7);
         } else {
-          // RENDERED_ALIGNED
-          coreMat.emissive.setHex(0x8f33ff);
-          coreMat.emissiveIntensity = 1.5;
-          ringMat.emissive.setHex(0x2890ff);
+          coreMat.emissive.setHex(0x7b42cc);
+          coreMat.emissiveIntensity = 1.05;
+          ringMat.emissive.setHex(0x3b4e78);
         }
 
         shellMesh.visible = snapshot.shieldActive || dimState === 'TRANSITIONING';
         if (shellMesh.visible) {
-          shellMesh.rotation.y -= dt * 0.7;
-          shellMat.color.setHex(dimState === 'TRANSITIONING' ? 0x62e6ff : 0xb455ff);
-          shellMat.opacity = dimState === 'TRANSITIONING' ? 0.48 : 0.3;
+          shellMesh.rotation.y -= dt * 0.35;
+          shellMat.color.setHex(dimState === 'TRANSITIONING' ? 0x66c9e8 : 0x9c72e8);
+          shellMat.opacity = dimState === 'TRANSITIONING' ? 0.36 : 0.24;
         }
       },
       flashHit: (result: DamageResult) => {
@@ -265,6 +279,7 @@ export class ParadoxVisualFactory {
         isDefeated = false;
         defeatedAnimProgress = 0;
         hitFlashRemaining = 0;
+        smoothedSpread = 1.0;
         fragmentRig.scale.setScalar(1);
         outerRing.scale.setScalar(1);
         shellMesh.visible = false;

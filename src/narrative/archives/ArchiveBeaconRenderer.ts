@@ -32,18 +32,21 @@ export class ArchiveBeaconRenderer {
       wireframe: true,
       transparent: true,
       opacity: 0.9,
+      depthWrite: false,
     });
     this.discoveredMaterial = new THREE.MeshBasicMaterial({
       color: 0x5bd89c,
       wireframe: true,
       transparent: true,
       opacity: 0.45,
+      depthWrite: false,
     });
     this.diagnosticMaterial = new THREE.MeshBasicMaterial({
       color: 0xf7b955,
       wireframe: true,
       transparent: true,
       opacity: 0.92,
+      depthWrite: false,
     });
 
     for (const entry of entries) {
@@ -66,7 +69,10 @@ export class ArchiveBeaconRenderer {
     realityMode: RealityMode,
     isDiscovered: (archiveId: string) => boolean,
   ): void {
-    this.timeSeconds += Math.max(0, dtSeconds);
+    const advancing = dtSeconds > 0;
+    if (advancing) {
+      this.timeSeconds += dtSeconds;
+    }
     for (let i = 0; i < this.visuals.length; i += 1) {
       const item = this.visuals[i]!;
       const visible =
@@ -81,9 +87,11 @@ export class ArchiveBeaconRenderer {
         : item.entry.requiredReality === 'DIAGNOSTIC'
           ? this.diagnosticMaterial
           : this.undiscoveredMaterial;
-      item.mesh.rotation.y = this.timeSeconds * 1.4 + i * 0.6;
-      item.mesh.position.y =
-        item.baseY + Math.sin(this.timeSeconds * 2.4 + i * 0.9) * 0.08;
+      if (advancing) {
+        item.mesh.rotation.y = this.timeSeconds * 1.4 + i * 0.6;
+        item.mesh.position.y =
+          item.baseY + Math.sin(this.timeSeconds * 2.4 + i * 0.9) * 0.08;
+      }
     }
   }
 
