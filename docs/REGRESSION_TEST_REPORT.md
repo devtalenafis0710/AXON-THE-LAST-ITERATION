@@ -6,8 +6,8 @@
 ---
 
 ## 1. Automated Test Summary
-- **Test Files:** **`53 / 53` passed** (`0` failed, `0` skipped)
-- **Total Tests:** **`141 / 141` passed**
+- **Test Files:** **`54 / 54` passed** (`0` failed, `0` skipped)
+- **Total Tests:** **`148 / 148` passed**
 - **TypeScript Strict Check:** **`0` errors** (`strict`, `exactOptionalPropertyTypes: true`)
 
 ## 2. Coverage Matrix Across Core & Competition Systems
@@ -25,6 +25,7 @@
 | Phase 13–16 UI, Difficulty, QA & Stress | `Phase13UIAndSettings.test.ts`, `Phase14VisualsAndAnimation.test.ts`, `Phase15DifficultyAndCampaignBalance.test.ts`, `Phase16QAAndStress.test.ts` | 16 | **PASS** |
 | **UNRENDER Skill, Safe Return & HARD E2E (`rc.4`)** | `Phase21UnrenderSkillAndSafety.test.ts` | 5 | **PASS** |
 | **DOMINO PROTOCOL / Causality Protocol (`Tests A–K`)** | `Phase22DominoCausalityProtocol.test.ts` (`3` test blocks covering Cases `A–K`) | 3 | **PASS** |
+| **Performance Optimization, Interpolation & Adaptive Quality** | `Phase23PerformanceOptimization.test.ts` (`GameLoop` clamping/pause/reset, camera/machinery interpolation + snap, `AUTO` hysteresis/cooldown + DPR caps, sector culling + light pooling + dirty shadows, `PerformanceMonitor`, Rapier scratch reuse & benchmark) | 7 | **PASS** |
 
 *Note:* `Phase22DominoCausalityProtocol.test.ts` executes Rapier physics collisions, UNRENDER repair, wall LOS terminal occlusion, shuttle-arrival synchronization, Outcomes A & B, maintenance traversal, checkpoint reset/restore, and full Prologue → Core Overload progression across **3 Vitest test blocks** implementing all **Tests A–K** checks. Live interactive desktop GPU/Chrome playtesting remains separate and pending in [MANUAL_PLAYTEST_GUIDE.md](./MANUAL_PLAYTEST_GUIDE.md).
 

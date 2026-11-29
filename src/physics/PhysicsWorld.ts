@@ -140,6 +140,9 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
   private playerQueryShape: RAPIER_NS.Capsule | null = null;
   private standingQueryShape: RAPIER_NS.Capsule | null = null;
   private crouchedQueryShape: RAPIER_NS.Capsule | null = null;
+  private crouchStandProbeShape: RAPIER_NS.Capsule | null = null;
+  private scratchRay: RAPIER_NS.Ray | null = null;
+  private colliderTransformsDirty = false;
   private readonly realityColliders = new Map<string, TrackedRealityCollider>();
   private readonly kinematicBoxes = new Map<string, TrackedKinematicBox>();
 
@@ -211,6 +214,11 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       this.config.crouchCapsuleHalfHeight,
       this.config.capsuleRadius,
     );
+    this.crouchStandProbeShape = new RAPIER.Capsule(
+      Math.max(0.05, this.config.capsuleHalfHeight - 0.02),
+      Math.max(0.1, this.config.capsuleRadius - 0.03),
+    );
+    this.scratchRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 });
     this.playerQueryShape = this.standingQueryShape;
     this.playerCrouched = false;
     this.initialized = true;
@@ -604,7 +612,15 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
   ): RaycastHit | null {
     const world = this.requireWorld();
     const playerCollider = this.requirePlayerCollider();
-    const ray = new RAPIER.Ray(origin, direction);
+    const ray =
+      this.scratchRay ??
+      (this.scratchRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 }));
+    ray.origin.x = origin.x;
+    ray.origin.y = origin.y;
+    ray.origin.z = origin.z;
+    ray.dir.x = direction.x;
+    ray.dir.y = direction.y;
+    ray.dir.z = direction.z;
     const filterGroups = packCollisionGroups(GROUP_PLAYER, filterMask);
 
     const hit = world.castRay(
@@ -677,10 +693,13 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
       const half = yawRad * 0.5;
       collider.setRotation({ x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) });
     }
+    this.colliderTransformsDirty = true;
   }
 
-  /** Commit batched collider transforms into Rapier's BVH once per fixed tick. */
+  /** Commit batched collider transforms into Rapier's BVH only when dirty. */
   commitColliderTransforms(): void {
+    if (!this.colliderTransformsDirty) return;
+    this.colliderTransformsDirty = false;
     const world = this.requireWorld();
     world.step();
   }
@@ -834,11 +853,13 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     const pos = playerBody.translation();
     const heightDelta =
       this.config.capsuleHalfHeight - this.config.crouchCapsuleHalfHeight;
-    // Slight inward horizontal margin prevents false blocks when brushing a vertical wall while crouched
-    const probeShape = new RAPIER.Capsule(
-      Math.max(0.05, this.config.capsuleHalfHeight - 0.02),
-      Math.max(0.1, this.config.capsuleRadius - 0.03),
-    );
+    // Reuse cached inward stand probe capsule to prevent per-frame WASM shape allocation while crouched
+    const probeShape =
+      this.crouchStandProbeShape ??
+      (this.crouchStandProbeShape = new RAPIER.Capsule(
+        Math.max(0.05, this.config.capsuleHalfHeight - 0.02),
+        Math.max(0.1, this.config.capsuleRadius - 0.03),
+      ));
     const hit = world.intersectionWithShape(
       { x: pos.x, y: pos.y + heightDelta, z: pos.z },
       IDENTITY_ROTATION,
@@ -924,6 +945,9 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     this.playerQueryShape = null;
     this.standingQueryShape = null;
     this.crouchedQueryShape = null;
+    this.crouchStandProbeShape = null;
+    this.scratchRay = null;
+    this.colliderTransformsDirty = false;
     this.playerCrouched = false;
 
     if (this.world && this.characterController) {

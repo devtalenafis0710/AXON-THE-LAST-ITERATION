@@ -141,6 +141,12 @@ export class EnemyPerception {
     );
   }
 
+  setInitialStagger(seconds: number): void {
+    if (Number.isFinite(seconds) && seconds > 0) {
+      this.checkCooldown = seconds % Math.max(0.02, this.config.checkIntervalSeconds);
+    }
+  }
+
   reset(): void {
     this.checkCooldown = 0;
     this.awarenessRemaining = 0;

@@ -73,7 +73,11 @@ export class PlayerController {
   private crouchDesired = false;
   private standBlocked = false;
   private smoothedFootToEyeHeight: number;
+  private previousFootToEyeHeight: number;
   private currentPosition: Vec3Tuple;
+  private readonly previousPosition = { x: 0, y: 0, z: 0 };
+  private currentFootY: number;
+  private previousFootY: number;
 
   private currentJumpState: PlayerJumpState = 'GROUNDED';
   private coyoteTimeRemaining = 0;
@@ -97,6 +101,14 @@ export class PlayerController {
     this.phaseDash = phaseDash ?? new PhaseDashAbility({}, eventBus);
     this.currentPosition = physics.getPlayerPosition();
     this.smoothedFootToEyeHeight = this.getStandingFootToEyeHeight();
+    const initHalf =
+      this.physics.getActiveCapsuleHalfHeight?.() ?? this.physics.config.capsuleHalfHeight;
+    this.currentFootY = this.currentPosition.y - initHalf - this.physics.config.capsuleRadius;
+    this.previousPosition.x = this.currentPosition.x;
+    this.previousPosition.y = this.currentPosition.y;
+    this.previousPosition.z = this.currentPosition.z;
+    this.previousFootY = this.currentFootY;
+    this.previousFootToEyeHeight = this.smoothedFootToEyeHeight;
   }
 
   get isGrounded(): boolean {
@@ -189,6 +201,39 @@ export class PlayerController {
   }
 
   /**
+   * Return render-interpolated camera pose blending between previous and current fixed simulation
+   * positions using loop `alpha` in [0, 1], keeping authoritative `yaw`/`pitch` responsive.
+   */
+  getInterpolatedCameraPose(alpha: number): PlayerCameraPose {
+    const t = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+    const footY = this.previousFootY + (this.currentFootY - this.previousFootY) * t;
+    const eyeHeight =
+      this.previousFootToEyeHeight +
+      (this.smoothedFootToEyeHeight - this.previousFootToEyeHeight) * t;
+    return {
+      position: {
+        x: this.previousPosition.x + (this.currentPosition.x - this.previousPosition.x) * t,
+        y: footY + eyeHeight,
+        z: this.previousPosition.z + (this.currentPosition.z - this.previousPosition.z) * t,
+      },
+      yaw: this.yaw,
+      pitch: this.pitch,
+    };
+  }
+
+  /** Snap presentation interpolation history to current authoritative state (after teleport/reset). */
+  snapPresentation(): void {
+    const activeHalfHeight =
+      this.physics.getActiveCapsuleHalfHeight?.() ?? this.physics.config.capsuleHalfHeight;
+    this.currentFootY = this.currentPosition.y - activeHalfHeight - this.physics.config.capsuleRadius;
+    this.previousPosition.x = this.currentPosition.x;
+    this.previousPosition.y = this.currentPosition.y;
+    this.previousPosition.z = this.currentPosition.z;
+    this.previousFootY = this.currentFootY;
+    this.previousFootToEyeHeight = this.smoothedFootToEyeHeight;
+  }
+
+  /**
    * Queue a single physics jump (Space). Supports 100 ms coyote time and 120 ms pre-landing
    * input buffering, while rejecting double-jumps, paused inputs, and mid-dash jumps.
    * Pressing Space while crouched attempts to stand safely if overhead clearance allows.
@@ -262,6 +307,7 @@ export class PlayerController {
     sprintHeld = false,
     speedMultiplier = 1.0,
   ): void {
+    this.snapPresentation();
     const wishDir = this.computeHorizontalWishDirection(axes);
     const hasInput = wishDir.x !== 0 || wishDir.z !== 0;
     const wasGrounded = this.grounded;
@@ -306,6 +352,7 @@ export class PlayerController {
         z: dashStep.displacement.z,
       });
       this.currentPosition = result.position;
+      this.updateCurrentFootY();
 
       const actualXZ = Math.hypot(result.correctedDelta.x, result.correctedDelta.z);
       const desiredXZ = Math.hypot(dashStep.displacement.x, dashStep.displacement.z);
@@ -448,6 +495,7 @@ export class PlayerController {
 
     const result = this.physics.movePlayer(desiredTranslation);
     this.currentPosition = result.position;
+    this.updateCurrentFootY();
 
     // Synchronize horizontal velocity with collision-resolved displacement to avoid wall speed buildup.
     const actualVx = fixedDt > 0 ? result.correctedDelta.x / fixedDt : 0;
@@ -526,6 +574,13 @@ export class PlayerController {
     }
     this.smoothedFootToEyeHeight = this.getStandingFootToEyeHeight();
     this.currentPosition = this.physics.getPlayerPosition();
+    this.snapPresentation();
+  }
+
+  private updateCurrentFootY(): void {
+    const activeHalfHeight =
+      this.physics.getActiveCapsuleHalfHeight?.() ?? this.physics.config.capsuleHalfHeight;
+    this.currentFootY = this.currentPosition.y - activeHalfHeight - this.physics.config.capsuleRadius;
   }
 
   private applyCrouchState(nextCrouched: boolean): boolean {

@@ -34,6 +34,7 @@ export class EnemyManager {
   private aiAccumSeconds = 0;
   private readonly aiStepInterval: number;
   private difficultyTelegraphMultiplier = 1.0;
+  private staggerIndex = 0;
 
   constructor(options: {
     readonly physics: EnemyPhysicsCommitDriver;
@@ -84,6 +85,10 @@ export class EnemyManager {
     return Array.from(this.enemies.values());
   }
 
+  getEnemyValues(): IterableIterator<EnemyEntity> {
+    return this.enemies.values();
+  }
+
   validateSpawnPosition(spawn: EnemySpawnDefinition): { readonly valid: boolean; readonly reason?: string } {
     const config = ENEMY_ARCHETYPE_CONFIGS[spawn.classId];
     if (!isWithinPlayableBounds(spawn.spawnPosition, 0.5)) {
@@ -131,6 +136,7 @@ export class EnemyManager {
       ...(visual ? { visual } : {}),
     });
     entity.setTelegraphMultiplier(this.difficultyTelegraphMultiplier);
+    entity.perception.setInitialStagger((this.staggerIndex++ % 4) * 0.03);
 
     this.enemies.set(spawn.id, entity);
     this.physics.commitColliderTransforms();
@@ -198,9 +204,10 @@ export class EnemyManager {
     }
   }
 
-  updateVisuals(frameDelta: number, currentReality: RealityMode): void {
+  updateVisuals(frameDelta: number, currentReality: RealityMode, alpha = 1): void {
     for (const enemy of this.enemies.values()) {
-      enemy.updateVisuals(frameDelta, currentReality);
+      if (enemy.isDead) continue;
+      enemy.updateVisuals(frameDelta, currentReality, alpha);
     }
   }
 

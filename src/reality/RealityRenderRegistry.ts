@@ -119,20 +119,27 @@ export class RealityRenderRegistry {
   private applyEntryState(entry: InternalRenderEntry, mode: RealityMode): void {
     const isDiagnostic = mode === 'DIAGNOSTIC';
 
-    if (entry.hidden) {
+    if (entry.hidden || entry.object.userData.__regionHidden === true) {
       entry.object.visible = false;
+      entry.object.userData.__realityVisible = !entry.hidden && (
+        entry.visibility === 'BOTH' ||
+        (entry.visibility === 'RENDERED_ONLY' ? !isDiagnostic : isDiagnostic)
+      );
     } else {
+      let realityVisible = true;
       switch (entry.visibility) {
         case 'BOTH':
-          entry.object.visible = true;
+          realityVisible = true;
           break;
         case 'RENDERED_ONLY':
-          entry.object.visible = !isDiagnostic;
+          realityVisible = !isDiagnostic;
           break;
         case 'DIAGNOSTIC_ONLY':
-          entry.object.visible = isDiagnostic;
+          realityVisible = isDiagnostic;
           break;
       }
+      entry.object.userData.__realityVisible = realityVisible;
+      entry.object.visible = realityVisible;
     }
 
     if (hasMaterialProperty(entry.object)) {

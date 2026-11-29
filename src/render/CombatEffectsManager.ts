@@ -83,6 +83,7 @@ export class CombatEffectsManager {
   private particleDensity = 1.0;
   private effectsQuality: EffectsQualityLevel = 'HIGH';
   private reducedFlash = false;
+  private hasActiveEffects = false;
   private disposed = false;
 
   constructor() {
@@ -232,6 +233,7 @@ export class CombatEffectsManager {
     beam.material.opacity = this.reducedFlash ? 0.44 : 0.78;
     beam.active = true;
     beam.age = 0;
+    this.hasActiveEffects = true;
   }
 
   /** Spawn a localized impact burst and compact shock ring colored by DamageOutcome. */
@@ -257,6 +259,7 @@ export class CombatEffectsManager {
     burst.material.opacity = this.reducedFlash ? 0.45 : 0.8;
     burst.active = true;
     burst.age = 0;
+    this.hasActiveEffects = true;
 
     if (this.effectsQuality !== 'LOW' && outcome !== 'MISS') {
       this.spawnPulseRing(point, colorHex, outcome === 'WEAK_POINT_HIT' ? 1.8 : 1.3);
@@ -277,6 +280,7 @@ export class CombatEffectsManager {
     ring.maxScale = clampedScale;
     ring.active = true;
     ring.age = 0;
+    this.hasActiveEffects = true;
   }
 
   /** Spawn grounded metallic/ceramic debris shards when a target is neutralized. */
@@ -307,6 +311,7 @@ export class CombatEffectsManager {
       shard.velocity.set(tuple[0], tuple[1], tuple[2]);
       shard.active = true;
       shard.age = 0;
+      this.hasActiveEffects = true;
     }
 
     if (this.effectsQuality !== 'LOW') {
@@ -315,9 +320,10 @@ export class CombatEffectsManager {
   }
 
   update(deltaSeconds: number): void {
-    if (this.disposed || deltaSeconds <= 0) return;
+    if (this.disposed || deltaSeconds <= 0 || !this.hasActiveEffects) return;
     const dt = Math.min(0.05, deltaSeconds);
     const flashMult = this.reducedFlash ? 0.55 : 1.0;
+    let anyActive = false;
 
     for (const beam of this.beams) {
       if (!beam.active) continue;
@@ -329,6 +335,8 @@ export class CombatEffectsManager {
       if (t >= 1) {
         beam.active = false;
         beam.mesh.visible = false;
+      } else {
+        anyActive = true;
       }
     }
 
@@ -342,6 +350,8 @@ export class CombatEffectsManager {
       if (t >= 1) {
         burst.active = false;
         burst.mesh.visible = false;
+      } else {
+        anyActive = true;
       }
     }
 
@@ -358,6 +368,8 @@ export class CombatEffectsManager {
       if (t >= 1) {
         shard.active = false;
         shard.mesh.visible = false;
+      } else {
+        anyActive = true;
       }
     }
 
@@ -371,11 +383,16 @@ export class CombatEffectsManager {
       if (t >= 1) {
         ring.active = false;
         ring.mesh.visible = false;
+      } else {
+        anyActive = true;
       }
     }
+
+    this.hasActiveEffects = anyActive;
   }
 
   reset(): void {
+    this.hasActiveEffects = false;
     for (const beam of this.beams) {
       beam.active = false;
       beam.mesh.visible = false;
