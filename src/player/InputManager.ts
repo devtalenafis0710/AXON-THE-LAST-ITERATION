@@ -22,10 +22,12 @@ export class InputManager {
   private realityToggleHandler: (() => void) | undefined;
   private interactHandler: (() => void) | undefined;
   private phaseDashHandler: (() => void) | undefined;
+  private primaryFireHandler: (() => void) | undefined;
   private lookDeltaX = 0;
   private lookDeltaY = 0;
   private sensitivity: number;
   private pointerLocked = false;
+  private lockedAtMs = 0;
   private attached = false;
 
   constructor(
@@ -67,6 +69,11 @@ export class InputManager {
     this.phaseDashHandler = handler;
   }
 
+  /** Register a discrete callback invoked on Left Mouse primary fire while pointer-locked. */
+  setPrimaryFireHandler(handler: (() => void) | undefined): void {
+    this.primaryFireHandler = handler;
+  }
+
   /** Return true while either Shift key is held for sprinting. */
   isSprinting(): boolean {
     return this.keysDown.has('ShiftLeft') || this.keysDown.has('ShiftRight');
@@ -80,6 +87,7 @@ export class InputManager {
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('blur', this.handleWindowBlur);
+    document.addEventListener('mousedown', this.handleMouseDown);
     document.addEventListener('mousemove', this.handleMouseMove);
     document.addEventListener('pointerlockchange', this.handlePointerLockChange);
   }
@@ -92,6 +100,7 @@ export class InputManager {
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
     window.removeEventListener('blur', this.handleWindowBlur);
+    document.removeEventListener('mousedown', this.handleMouseDown);
     document.removeEventListener('mousemove', this.handleMouseMove);
     document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
 
@@ -170,6 +179,15 @@ export class InputManager {
     this.clearState();
   };
 
+  private readonly handleMouseDown = (event: MouseEvent): void => {
+    if (event.button !== 0) return;
+    if (!this.pointerLocked) return;
+    // Protect against firing on the same click/gesture that acquires pointer lock.
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - this.lockedAtMs < 120) return;
+    this.primaryFireHandler?.();
+  };
+
   private readonly handleMouseMove = (event: MouseEvent): void => {
     if (!this.pointerLocked) return;
     // Guard against occasional browser pointer-lock spike deltas on initial lock.
@@ -183,7 +201,9 @@ export class InputManager {
     const locked = document.pointerLockElement === this.targetElement;
     if (locked === this.pointerLocked) return;
     this.pointerLocked = locked;
-    if (!locked) {
+    if (locked) {
+      this.lockedAtMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    } else {
       this.clearState();
     }
     this.eventBus?.emit('input:pointerlock', { locked });

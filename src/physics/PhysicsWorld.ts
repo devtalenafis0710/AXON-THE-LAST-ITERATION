@@ -7,6 +7,8 @@ const GROUP_ALWAYS = 0x0002;
 const GROUP_RENDERED_ONLY = 0x0004;
 const GROUP_DIAGNOSTIC_ONLY = 0x0008;
 const GROUP_INACTIVE_ANCHOR = 0x0010;
+const GROUP_COMBAT_TARGET = 0x0020;
+const GROUP_ENEMY_BODY = 0x0040;
 
 const IDENTITY_ROTATION = { x: 0, y: 0, z: 0, w: 1 };
 
@@ -16,8 +18,8 @@ function packCollisionGroups(membership: number, filter: number): number {
 
 function getRealityFilterMask(mode: RealityMode): number {
   return mode === 'RENDERED'
-    ? GROUP_ALWAYS | GROUP_RENDERED_ONLY
-    : GROUP_ALWAYS | GROUP_DIAGNOSTIC_ONLY;
+    ? GROUP_ALWAYS | GROUP_RENDERED_ONLY | GROUP_COMBAT_TARGET
+    : GROUP_ALWAYS | GROUP_DIAGNOSTIC_ONLY | GROUP_COMBAT_TARGET;
 }
 
 function getColliderMembership(mode: RealityCollisionMode, activated: boolean): number {
@@ -73,6 +75,7 @@ export interface CharacterPhysicsDriver {
 export interface RaycastHit {
   readonly distance: number;
   readonly colliderHandle: number;
+  readonly hitPoint: Vec3Tuple;
 }
 
 export interface KinematicMoveResult {
@@ -189,6 +192,11 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
         realityBox.collisionMode,
         realityBox.activated ?? false,
       );
+    }
+    if (layout.kinematicBoxes) {
+      for (const kbox of layout.kinematicBoxes) {
+        this.addKinematicBox(kbox, 'ALWAYS', true);
+      }
     }
     // Commit new static colliders into Rapier's BVH immediately for intersection/ray queries.
     this.requireWorld().step();
@@ -367,6 +375,50 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     world.step();
   }
 
+  /** Return current world translation of a registered kinematic box, or null if absent. */
+  getKinematicBoxPosition(boxId: string): Vec3Tuple | null {
+    const tracked = this.kinematicBoxes.get(boxId);
+    if (!tracked) return null;
+    const t = tracked.body.translation();
+    return { x: t.x, y: t.y, z: t.z };
+  }
+
+  /**
+   * Sweep-sample along [startPos -> endPos] to check if translating a cuboid structure
+   * of `size` would overlap NK-07's capsule anywhere along the trajectory.
+   */
+  wouldBoxPathOverlapPlayer(
+    startPos: Vec3Tuple,
+    endPos: Vec3Tuple,
+    size: Vec3Tuple,
+    samples = 6,
+  ): boolean {
+    if (!this.world || !this.playerBody || !this.initialized || this.disposed) return false;
+    const pPos = this.playerBody.translation();
+    const pRad = this.config.capsuleRadius + 0.05;
+    const pHalfY = this.config.capsuleHalfHeight + pRad;
+    const hx = size.x * 0.5 + pRad;
+    const hy = size.y * 0.5 + pHalfY;
+    const hz = size.z * 0.5 + pRad;
+
+    const steps = Math.max(2, samples);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const cx = startPos.x + (endPos.x - startPos.x) * t;
+      const cy = startPos.y + (endPos.y - startPos.y) * t;
+      const cz = startPos.z + (endPos.z - startPos.z) * t;
+
+      if (
+        Math.abs(pPos.x - cx) <= hx &&
+        Math.abs(pPos.y - cy) <= hy &&
+        Math.abs(pPos.z - cz) <= hz
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Check via Rapier's native intersection query whether switching to `targetMode`
    * would embed the player character inside newly enabled solid geometry.
@@ -471,10 +523,54 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     maxDistance: number,
     realityMode: RealityMode = this.activeReality,
   ): RaycastHit | null {
+    return this.castFilteredRay(
+      origin,
+      direction,
+      maxDistance,
+      getRealityFilterMask(realityMode),
+    );
+  }
+
+  /** Cast a world-only ray (walls, doors, reality barriers, static targets; excludes enemy colliders). */
+  castWorldRay(
+    origin: Vec3Tuple,
+    direction: Vec3Tuple,
+    maxDistance: number,
+    realityMode: RealityMode = this.activeReality,
+  ): RaycastHit | null {
+    return this.castFilteredRay(
+      origin,
+      direction,
+      maxDistance,
+      getRealityFilterMask(realityMode),
+    );
+  }
+
+  /** Cast a combat ray hitting walls, reality barriers, training targets, and active enemy colliders. */
+  castCombatRay(
+    origin: Vec3Tuple,
+    direction: Vec3Tuple,
+    maxDistance: number,
+    realityMode: RealityMode = this.activeReality,
+  ): RaycastHit | null {
+    return this.castFilteredRay(
+      origin,
+      direction,
+      maxDistance,
+      getRealityFilterMask(realityMode) | GROUP_ENEMY_BODY,
+    );
+  }
+
+  private castFilteredRay(
+    origin: Vec3Tuple,
+    direction: Vec3Tuple,
+    maxDistance: number,
+    filterMask: number,
+  ): RaycastHit | null {
     const world = this.requireWorld();
     const playerCollider = this.requirePlayerCollider();
     const ray = new RAPIER.Ray(origin, direction);
-    const filterGroups = packCollisionGroups(GROUP_PLAYER, getRealityFilterMask(realityMode));
+    const filterGroups = packCollisionGroups(GROUP_PLAYER, filterMask);
 
     const hit = world.castRay(
       ray,
@@ -486,10 +582,130 @@ export class PhysicsWorld implements CharacterPhysicsDriver {
     );
 
     if (!hit) return null;
+    const distance = hit.timeOfImpact;
     return {
-      distance: hit.timeOfImpact,
+      distance,
       colliderHandle: hit.collider.handle,
+      hitPoint: {
+        x: origin.x + direction.x * distance,
+        y: origin.y + direction.y * distance,
+        z: origin.z + direction.z * distance,
+      },
     };
+  }
+
+  /**
+   * Add a static cuboid collider belonging to GROUP_COMBAT_TARGET (blocks player movement
+   * and participates in Energy Pulse camera raycasts without interfering with Reality embeds).
+   */
+  addCombatCollider(center: Vec3Tuple, size: Vec3Tuple): number {
+    const world = this.requireWorld();
+    const colliderDesc = RAPIER.ColliderDesc.cuboid(
+      size.x * 0.5,
+      size.y * 0.5,
+      size.z * 0.5,
+    )
+      .setTranslation(center.x, center.y, center.z)
+      .setCollisionGroups(packCollisionGroups(GROUP_COMBAT_TARGET, GROUP_PLAYER));
+
+    const collider = world.createCollider(colliderDesc);
+    world.step();
+    return collider.handle;
+  }
+
+  /**
+   * Add a movable enemy hull/weak-point collider in GROUP_ENEMY_BODY so it does
+   * not obstruct NK-07's character controller while participating in combat raycasts.
+   */
+  addEnemyCollider(center: Vec3Tuple, size: Vec3Tuple): number {
+    const world = this.requireWorld();
+    const colliderDesc = RAPIER.ColliderDesc.cuboid(
+      size.x * 0.5,
+      size.y * 0.5,
+      size.z * 0.5,
+    )
+      .setTranslation(center.x, center.y, center.z)
+      .setCollisionGroups(packCollisionGroups(GROUP_ENEMY_BODY, GROUP_PLAYER));
+
+    const collider = world.createCollider(colliderDesc);
+    world.step();
+    return collider.handle;
+  }
+
+  /** Update a collider's world translation & Y rotation without immediately stepping the world. */
+  setColliderTransformByHandle(handle: number, position: Vec3Tuple, yawRad?: number): void {
+    const world = this.requireWorld();
+    const collider = world.getCollider(handle);
+    if (!collider) return;
+    collider.setTranslation(position);
+    if (yawRad !== undefined) {
+      const half = yawRad * 0.5;
+      collider.setRotation({ x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) });
+    }
+  }
+
+  /** Commit batched collider transforms into Rapier's BVH once per fixed tick. */
+  commitColliderTransforms(): void {
+    const world = this.requireWorld();
+    world.step();
+  }
+
+  /** Remove a collider cleanly when an enemy or transient target is disposed. */
+  removeColliderByHandle(handle: number): void {
+    if (!this.world || this.disposed) return;
+    const collider = this.world.getCollider(handle);
+    if (!collider) return;
+    this.world.removeCollider(collider, false);
+  }
+
+  /**
+   * Verify via Rapier intersection query whether an axis-aligned volume is free
+   * of walls, reality barriers, active enemies, and optionally NK-07's capsule.
+   */
+  isBoxFreeInWorld(
+    center: Vec3Tuple,
+    size: Vec3Tuple,
+    realityMode: RealityMode = this.activeReality,
+    includePlayer = true,
+    excludeHandles?: ReadonlySet<number>,
+  ): boolean {
+    const world = this.requireWorld();
+    const halfExtents = {
+      x: Math.max(0.1, size.x * 0.45),
+      y: Math.max(0.1, size.y * 0.42),
+      z: Math.max(0.1, size.z * 0.45),
+    };
+    const shape = new RAPIER.Cuboid(halfExtents.x, halfExtents.y, halfExtents.z);
+    const mask =
+      getRealityFilterMask(realityMode) |
+      GROUP_ENEMY_BODY |
+      (includePlayer ? GROUP_PLAYER : 0);
+
+    let blocked = false;
+    world.intersectionsWithShape(
+      center,
+      IDENTITY_ROTATION,
+      shape,
+      (hitCollider) => {
+        if (excludeHandles?.has(hitCollider.handle)) {
+          return true;
+        }
+        blocked = true;
+        return false;
+      },
+      undefined,
+      packCollisionGroups(GROUP_PLAYER, mask),
+    );
+    return !blocked;
+  }
+
+  /** Enable or disable a registered combat collider by Rapier handle (e.g. on destruction/reset). */
+  setColliderEnabledByHandle(colliderHandle: number, enabled: boolean): void {
+    const world = this.requireWorld();
+    const collider = world.getCollider(colliderHandle);
+    if (!collider) return;
+    collider.setEnabled(enabled);
+    world.step();
   }
 
   /**
