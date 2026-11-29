@@ -1,0 +1,84 @@
+{
+  "cueId": "stinger_guardian_defeat",
+  "number": "ST",
+  "title": "Guardian Defeat Resolution Stinger",
+  "category": "transitions",
+  "regionOrBoss": "transition",
+  "motifs": [
+    "AETHERION / Transition"
+  ],
+  "bpm": 100,
+  "timeSignature": "4/4",
+  "key": "D Minor / D Major",
+  "bars": 2,
+  "loop": false,
+  "targetMixLufs": -17.5,
+  "mood": "Guardian Defeat Resolution Stinger",
+  "stems": [
+    {
+      "stemId": "STINGER",
+      "folder": "transitions",
+      "slug": "stinger-guardian-defeat",
+      "reverb": 0.32,
+      "delay": 0.16,
+      "baseGain": 1.0,
+      "events": [
+        {
+          "inst": "kick",
+          "beat": 0.0,
+          "vel": 0.82,
+          "deep": true
+        },
+        {
+          "inst": "pad",
+          "beat": 0.0,
+          "dur": 2.2,
+          "midi": 50,
+          "vel": 0.6,
+          "cutoff": 1500.0
+        },
+        {
+          "inst": "pad",
+          "beat": 0.0,
+          "dur": 2.2,
+          "midi": 56,
+          "vel": 0.54,
+          "cutoff": 1500.0
+        },
+        {
+          "inst": "pad",
+          "beat": 1.8,
+          "dur": 4.5,
+          "midi": 50,
+          "vel": 0.64,
+          "cutoff": 1900.0
+        },
+        {
+          "inst": "pad",
+          "beat": 1.8,
+          "dur": 4.5,
+          "midi": 57,
+          "vel": 0.6,
+          "cutoff": 1900.0
+        },
+        {
+          "inst": "piano",
+          "beat": 1.8,
+          "dur": 3.5,
+          "midi": 62,
+          "vel": 0.72,
+          "pan": -0.15
+        },
+        {
+          "inst": "piano",
+          "beat": 2.5,
+          "dur": 3.5,
+          "midi": 69,
+          "vel": 0.74,
+          "pan": 0.15
+        }
+      ]
+    }
+  ],
+  "compositionRevision": "comp_f432a003"
+}

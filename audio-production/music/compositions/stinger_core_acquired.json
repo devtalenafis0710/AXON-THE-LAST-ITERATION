@@ -1,0 +1,77 @@
+{
+  "cueId": "stinger_core_acquired",
+  "number": "ST",
+  "title": "Guardian Core Acquisition Stinger",
+  "category": "transitions",
+  "regionOrBoss": "transition",
+  "motifs": [
+    "AETHERION / Transition"
+  ],
+  "bpm": 108,
+  "timeSignature": "4/4",
+  "key": "D Minor / D Major",
+  "bars": 2,
+  "loop": false,
+  "targetMixLufs": -17.5,
+  "mood": "Guardian Core Acquisition Stinger",
+  "stems": [
+    {
+      "stemId": "STINGER",
+      "folder": "transitions",
+      "slug": "stinger-core-acquired",
+      "reverb": 0.32,
+      "delay": 0.16,
+      "baseGain": 1.0,
+      "events": [
+        {
+          "inst": "pad",
+          "beat": 0.0,
+          "dur": 5.0,
+          "midi": 50,
+          "vel": 0.56,
+          "cutoff": 1800.0
+        },
+        {
+          "inst": "choir",
+          "beat": 0.5,
+          "dur": 4.5,
+          "midi": 62,
+          "vel": 0.44
+        },
+        {
+          "inst": "piano",
+          "beat": 0.0,
+          "dur": 1.5,
+          "midi": 62,
+          "vel": 0.72,
+          "pan": -0.25
+        },
+        {
+          "inst": "piano",
+          "beat": 0.5,
+          "dur": 1.5,
+          "midi": 65,
+          "vel": 0.72,
+          "pan": -0.1
+        },
+        {
+          "inst": "piano",
+          "beat": 1.0,
+          "dur": 1.5,
+          "midi": 69,
+          "vel": 0.74,
+          "pan": 0.1
+        },
+        {
+          "inst": "piano",
+          "beat": 1.5,
+          "dur": 3.5,
+          "midi": 74,
+          "vel": 0.78,
+          "pan": 0.25
+        }
+      ]
+    }
+  ],
+  "compositionRevision": "comp_9cf8b9fc"
+}

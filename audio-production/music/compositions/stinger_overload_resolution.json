@@ -1,0 +1,91 @@
+{
+  "cueId": "stinger_overload_resolution",
+  "number": "ST",
+  "title": "Core Overload Resolution Stinger",
+  "category": "transitions",
+  "regionOrBoss": "transition",
+  "motifs": [
+    "AETHERION / Transition"
+  ],
+  "bpm": 96,
+  "timeSignature": "4/4",
+  "key": "D Minor / D Major",
+  "bars": 2,
+  "loop": false,
+  "targetMixLufs": -17.5,
+  "mood": "Core Overload Resolution Stinger",
+  "stems": [
+    {
+      "stemId": "STINGER",
+      "folder": "transitions",
+      "slug": "stinger-overload-resolution",
+      "reverb": 0.32,
+      "delay": 0.16,
+      "baseGain": 1.0,
+      "events": [
+        {
+          "inst": "kick",
+          "beat": 0.0,
+          "vel": 0.9,
+          "deep": true
+        },
+        {
+          "inst": "pad",
+          "beat": 0.0,
+          "dur": 6.0,
+          "midi": 50,
+          "vel": 0.66,
+          "cutoff": 2200.0
+        },
+        {
+          "inst": "pad",
+          "beat": 0.5,
+          "dur": 5.5,
+          "midi": 57,
+          "vel": 0.62,
+          "cutoff": 2200.0
+        },
+        {
+          "inst": "pad",
+          "beat": 1.0,
+          "dur": 5.0,
+          "midi": 66,
+          "vel": 0.64,
+          "cutoff": 2200.0
+        },
+        {
+          "inst": "choir",
+          "beat": 0.8,
+          "dur": 5.2,
+          "midi": 74,
+          "vel": 0.5
+        },
+        {
+          "inst": "piano",
+          "beat": 1.2,
+          "dur": 4.2,
+          "midi": 62,
+          "vel": 0.72,
+          "pan": -0.2
+        },
+        {
+          "inst": "piano",
+          "beat": 2.0,
+          "dur": 4.0,
+          "midi": 66,
+          "vel": 0.74,
+          "pan": 0.0
+        },
+        {
+          "inst": "piano",
+          "beat": 2.8,
+          "dur": 3.8,
+          "midi": 74,
+          "vel": 0.78,
+          "pan": 0.2
+        }
+      ]
+    }
+  ],
+  "compositionRevision": "comp_2d31ba4d"
+}
