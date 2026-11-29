@@ -155,7 +155,10 @@ export class BossEntity implements CombatTarget {
   private readonly ownColliderHandles: ReadonlySet<number>;
 
   private position: Vec3Tuple;
+  private readonly prevVisualPosition = { x: 0, y: 0, z: 0 };
+  private readonly interpVisualPosition = { x: 0, y: 0, z: 0 };
   private yaw: number;
+  private prevVisualYaw: number;
   private totalTimeSeconds = 0;
   private currentReality: RealityMode = 'RENDERED';
   private activePlayerPos: Vec3Tuple = { x: 0, y: 1.5, z: -26 };
@@ -212,7 +215,11 @@ export class BossEntity implements CombatTarget {
     this.spawnPosition = { ...spawnPosition };
     this.initialYaw = initialYaw;
     this.position = { ...spawnPosition };
+    this.prevVisualPosition.x = spawnPosition.x;
+    this.prevVisualPosition.y = spawnPosition.y;
+    this.prevVisualPosition.z = spawnPosition.z;
     this.yaw = initialYaw;
+    this.prevVisualYaw = initialYaw;
 
     this.physics = options.physics;
     this.combatSystem = options.combatSystem;
@@ -591,6 +598,11 @@ export class BossEntity implements CombatTarget {
   ): void {
     if (this.disposed || !isPlaying || dt <= 0) return;
 
+    this.prevVisualPosition.x = this.position.x;
+    this.prevVisualPosition.y = this.position.y;
+    this.prevVisualPosition.z = this.position.z;
+    this.prevVisualYaw = this.yaw;
+
     this.totalTimeSeconds += dt;
     this.currentReality = currentReality;
     this.activePlayerPos = playerEyePos;
@@ -785,10 +797,18 @@ export class BossEntity implements CombatTarget {
     }
   }
 
-  updateVisuals(frameDelta: number, currentReality: RealityMode): void {
+  updateVisuals(frameDelta: number, currentReality: RealityMode, alpha = 1): void {
     if (this.disposed || !this.visual) return;
     this.currentReality = currentReality;
-    this.visual.syncTransform(this.position, this.yaw);
+    const t = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+    this.interpVisualPosition.x =
+      this.prevVisualPosition.x + (this.position.x - this.prevVisualPosition.x) * t;
+    this.interpVisualPosition.y =
+      this.prevVisualPosition.y + (this.position.y - this.prevVisualPosition.y) * t;
+    this.interpVisualPosition.z =
+      this.prevVisualPosition.z + (this.position.z - this.prevVisualPosition.z) * t;
+    const yawDiff = normalizeAngle(this.yaw - this.prevVisualYaw);
+    this.visual.syncTransform(this.interpVisualPosition, this.prevVisualYaw + yawDiff * t);
 
     this.visualSnapshot.lifecycleState = this.fsm.state;
     this.visualSnapshot.phaseIndex = this.phaseController.currentPhaseNumber;
@@ -969,8 +989,16 @@ export class BossEntity implements CombatTarget {
     this.fsm.reset('INACTIVE');
     this.setCollidersEnabled(false);
     this.syncTransforms();
+    this.snapVisualPresentation();
     this.visual?.resetVisuals();
     this.eventBus?.emit('boss:reset', { bossId: this.id });
+  }
+
+  snapVisualPresentation(): void {
+    this.prevVisualPosition.x = this.position.x;
+    this.prevVisualPosition.y = this.position.y;
+    this.prevVisualPosition.z = this.position.z;
+    this.prevVisualYaw = this.yaw;
   }
 
   dispose(): void {
@@ -1208,6 +1236,7 @@ export class BossEntity implements CombatTarget {
         this.position = nextNode;
         this.paradoxNodeIndex += 1;
         this.syncTransforms();
+        this.snapVisualPresentation();
       }
 
       const alignedReality: RealityMode | 'BOTH' = this.continuityController?.isConverged
@@ -1387,6 +1416,7 @@ export class BossEntity implements CombatTarget {
         this.position = nextNode;
         this.axonNodeIndex += 1;
         this.syncTransforms();
+        this.snapVisualPresentation();
       }
       this.axonContinuity?.triggerDisruption();
       this.eventBus?.emit('audio:cue', { cue: 'axon:dimensional_shift' });

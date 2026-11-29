@@ -95,6 +95,9 @@ import type { WorldRegionId } from '../world/WorldTypes';
 import { AmmoSupplyManager } from '../weapons/AmmoSupplyManager';
 import { AmmoSupplyVisuals } from '../weapons/AmmoSupplyVisuals';
 import { WeaponController } from '../weapons/WeaponController';
+import { AdaptiveQualityController } from '../performance/AdaptiveQualityController';
+import { PerformanceMonitor } from '../performance/PerformanceMonitor';
+import type { PerformanceMetricsSnapshot } from '../performance/PerformanceTypes';
 import { GameLoop } from './GameLoop';
 import { GameStateMachine } from './GameStateMachine';
 import { TimeManager } from './TimeManager';
@@ -285,6 +288,9 @@ export class GameEngine {
   private voiceAdapter: WebAudioVoiceAdapter | null = null;
   private musicManager: MusicManager | null = null;
   private readonly userSettings = new UserSettingsManager();
+  private cachedUserSettings: UserSettingsSnapshot;
+  private readonly performanceMonitor = new PerformanceMonitor();
+  private readonly adaptiveQuality = new AdaptiveQualityController();
   private readonly difficultyManager = new DifficultyManager();
   private readonly campaignTelemetry: CampaignTelemetry;
   private uiScreenController: UIScreenController | null = null;
@@ -293,6 +299,12 @@ export class GameEngine {
   private defeatedDuringBossId: BossId | null = null;
 
   private readonly unsubscribers: Array<() => void> = [];
+  private readonly hudTextCache = new WeakMap<HTMLElement, string>();
+  private readonly hudWidthCache = new WeakMap<HTMLElement, string>();
+  private readonly hudFlagCache = new WeakMap<HTMLElement, Map<string, boolean>>();
+  private physicsTimeMsAccum = 0;
+  private lastShadowPlayerX = 0;
+  private lastShadowPlayerZ = 0;
   private reticleScanAccum = 0;
   private statusTimerId: number | null = null;
   private disposed = false;
@@ -327,6 +339,7 @@ export class GameEngine {
         this.showStatusBanner('WEBGL CONTEXT RESTORED');
       },
     });
+    this.performanceMonitor.attachWebGLContext(this.renderSystem.getWebGLContext());
     this.input = new InputManager(dom.canvas, this.eventBus, Number(dom.sensitivitySlider.value) || 1.0);
 
     this.realityManager = new RealityManager({
@@ -354,19 +367,20 @@ export class GameEngine {
     this.loop = new GameLoop(
       {
         onFixedUpdate: (dt) => this.handleFixedUpdate(dt),
-        onRender: (_alpha, frameDelta) => this.handleRender(frameDelta),
+        onRender: (alpha, frameDelta) => this.handleRender(alpha, frameDelta),
         isPaused: () => !this.stateMachine.isPlaying(),
       },
       this.timeManager,
     );
 
+    this.cachedUserSettings = this.userSettings.getSnapshot();
     this.bindEvents();
     this.campaignTelemetry = new CampaignTelemetry(
       this.eventBus,
       this.difficultyManager.getSnapshot().activeDifficulty,
     );
     this.initPhase13UI();
-    this.applyUserSettings(this.userSettings.getSnapshot());
+    this.applyUserSettings(this.cachedUserSettings);
     this.applyDifficultySnapshot();
   }
 
@@ -383,7 +397,9 @@ export class GameEngine {
       const startRegion = this.regionRegistry.updatePlayerPosition(CAMPAIGN_INITIAL_SPAWN);
       if (startRegion.activeRegionId) {
         this.visitedRegions.add(startRegion.activeRegionId);
+        this.sceneManager.applyRegionLightingProfile(startRegion.activeRegionId, this.realityManager.mode);
       }
+      this.sceneManager.setVisibleRegions(this.regionRegistry.getVisibleRegionSet());
 
       this.uiScreenController?.setLoadingStage('physics');
       await this.physics.init(CAMPAIGN_INITIAL_SPAWN);
@@ -941,6 +957,14 @@ export class GameEngine {
     return this.campaignTelemetry.getSummary();
   }
 
+  getPerformanceSnapshot(): PerformanceMetricsSnapshot {
+    return this.performanceMonitor.getSnapshot();
+  }
+
+  togglePerformanceOverlay(): boolean {
+    return this.performanceMonitor.toggleOverlay();
+  }
+
   /**
    * Internal harness API for applying player damage in automated tests or dev verification
    * without introducing a permanent public debug keybind.
@@ -993,6 +1017,10 @@ export class GameEngine {
     const startSnap = this.regionRegistry?.updatePlayerPosition(CAMPAIGN_INITIAL_SPAWN);
     if (startSnap?.activeRegionId) {
       this.visitedRegions.add(startSnap.activeRegionId);
+      this.sceneManager.applyRegionLightingProfile(startSnap.activeRegionId, 'RENDERED');
+    }
+    if (this.regionRegistry) {
+      this.sceneManager.setVisibleRegions(this.regionRegistry.getVisibleRegionSet());
     }
     this.defeatedDuringBossId = null;
     this.endingPresentation?.reset();
@@ -1061,6 +1089,13 @@ export class GameEngine {
     this.sceneManager.applyRealityMode('RENDERED', false);
     this.playerController.resetTo(ck.safePlayerPosition, ck.safePlayerYaw);
     this.regionRegistry?.updatePlayerPosition(ck.safePlayerPosition);
+    if (this.regionRegistry) {
+      const ckRegion = this.regionRegistry.getActiveRegionId();
+      if (ckRegion) {
+        this.sceneManager.applyRegionLightingProfile(ckRegion, 'RENDERED');
+      }
+      this.sceneManager.setVisibleRegions(this.regionRegistry.getVisibleRegionSet());
+    }
     this.defeatedDuringBossId = null;
     this.archivePresentation?.closeHudCard();
     this.narrativeManager?.resetForBossCheckpoint(ck.bossId);
@@ -1129,6 +1164,13 @@ export class GameEngine {
     this.sceneManager.applyRealityMode('RENDERED', false);
     this.playerController.resetTo(ck.safePosition, ck.safeYawRad);
     this.regionRegistry?.updatePlayerPosition(ck.safePosition);
+    if (this.regionRegistry) {
+      const ckRegion = this.regionRegistry.getActiveRegionId();
+      if (ckRegion) {
+        this.sceneManager.applyRegionLightingProfile(ckRegion, 'RENDERED');
+      }
+      this.sceneManager.setVisibleRegions(this.regionRegistry.getVisibleRegionSet());
+    }
     this.defeatedDuringBossId = null;
     this.archivePresentation?.closeHudCard();
     this.audioManager?.resetForCampaignCheckpoint(
@@ -1181,6 +1223,9 @@ export class GameEngine {
     this.dom.subtitleEnabledToggle.removeEventListener('change', this.handleSubtitleToggle);
     this.dom.subtitleSizeButton.removeEventListener('click', this.handleSubtitleSizeClick);
     window.removeEventListener('keydown', this.handleWindowKeyDown);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    }
     this.uiScreenController?.dispose();
     this.uiScreenController = null;
     this.campaignTelemetry.dispose();
@@ -1214,6 +1259,7 @@ export class GameEngine {
     this.viewmodel.dispose();
     this.sceneManager.dispose();
     this.renderSystem.dispose();
+    this.performanceMonitor.dispose();
     this.eventBus.clear();
   }
 
@@ -1275,6 +1321,9 @@ export class GameEngine {
     this.dom.subtitleEnabledToggle.addEventListener('change', this.handleSubtitleToggle);
     this.dom.subtitleSizeButton.addEventListener('click', this.handleSubtitleSizeClick);
     window.addEventListener('keydown', this.handleWindowKeyDown);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    }
 
     this.unsubscribers.push(
       this.eventBus.on('state:changed', ({ to }) => {
@@ -1681,15 +1730,15 @@ export class GameEngine {
       }),
       this.eventBus.on('anchor:targeted', (target) => {
         if (!target || !this.stateMachine.isPlaying()) {
-          this.dom.hudPrompt.classList.add('hidden');
-          this.dom.hudPrompt.classList.remove('is-locked');
-          this.dom.hudReticle.classList.remove('is-anchor-targeted');
+          this.setHudFlag(this.dom.hudPrompt, 'hidden', true);
+          this.setHudFlag(this.dom.hudPrompt, 'is-locked', false);
+          this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', false);
           return;
         }
-        this.dom.hudPrompt.textContent = target.prompt;
-        this.dom.hudPrompt.classList.remove('hidden');
-        this.dom.hudPrompt.classList.toggle('is-locked', !target.canActivate);
-        this.dom.hudReticle.classList.toggle('is-anchor-targeted', target.canActivate);
+        this.setHudText(this.dom.hudPrompt, target.prompt);
+        this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+        this.setHudFlag(this.dom.hudPrompt, 'is-locked', !target.canActivate);
+        this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', target.canActivate);
       }),
       this.eventBus.on('anchor:actionCompleted', ({ anchorId, actionType }) => {
         const pos = this.anchorManager?.getAnchor(anchorId)?.definition.position;
@@ -1733,6 +1782,9 @@ export class GameEngine {
       }),
       this.eventBus.on('world:regionChanged', ({ to, displayName }) => {
         this.sceneManager.applyRegionLightingProfile(to, this.realityManager.mode);
+        if (this.regionRegistry) {
+          this.sceneManager.setVisibleRegions(this.regionRegistry.getVisibleRegionSet());
+        }
         if (this.stateMachine.isPlaying()) {
           this.showStatusBanner(displayName.toUpperCase());
         }
@@ -1747,6 +1799,7 @@ export class GameEngine {
 
   private handleFixedUpdate(fixedDt: number): void {
     if (!this.playerController || !this.combatSystem || !this.stateMachine.isPlaying()) return;
+    const simStartMs = performance.now();
     const axes = this.input.getMovementAxes();
     const sprinting = this.input.isSprinting();
     this.playerController.setCrouchDesired(this.input.isCrouchDesired());
@@ -1764,7 +1817,7 @@ export class GameEngine {
     const bodyPos = this.playerController.bodyPosition;
     const camPose = this.playerController.getCameraPose();
     const realityMode = this.realityManager.mode;
-    const a11y = this.userSettings.getSnapshot().accessibility;
+    const a11y = this.cachedUserSettings.accessibility;
 
     // Update two-weapon state machine (reload, ADS, switch timing, frame-rate-independent auto-fire)
     if (this.weaponController) {
@@ -1859,7 +1912,7 @@ export class GameEngine {
           });
         },
       });
-      for (const enemy of this.enemyManager?.getAllEnemies() ?? []) {
+      for (const enemy of this.enemyManager?.getEnemyValues() ?? []) {
         if (!enemy.isDead) {
           this.audioManager.updateOwnerPosition(`enemy:${enemy.id}`, enemy.position);
         }
@@ -1916,48 +1969,55 @@ export class GameEngine {
       this.bossManager?.getCoreOverloadInteractPrompt(camPose, postUnrenderReality, true) ?? null;
     const corePrompt = this.bossManager?.getCoreInteractPrompt(bodyPos) ?? null;
     if (overloadPrompt) {
-      this.dom.hudPrompt.textContent = overloadPrompt;
-      this.dom.hudPrompt.classList.remove('hidden', 'is-locked');
-      this.dom.hudReticle.classList.add('is-anchor-targeted');
+      this.setHudText(this.dom.hudPrompt, overloadPrompt);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', false);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', true);
     } else if (supplyTargets.armory) {
-      this.dom.hudPrompt.textContent = supplyTargets.armory.prompt;
-      this.dom.hudPrompt.classList.remove('hidden', 'is-locked');
-      this.dom.hudReticle.classList.add('is-anchor-targeted');
+      this.setHudText(this.dom.hudPrompt, supplyTargets.armory.prompt);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', false);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', true);
     } else if (corePrompt && !this.anchorInteraction?.targetedAnchor) {
-      this.dom.hudPrompt.textContent = corePrompt;
-      this.dom.hudPrompt.classList.remove('hidden', 'is-locked');
-      this.dom.hudReticle.classList.add('is-anchor-targeted');
+      this.setHudText(this.dom.hudPrompt, corePrompt);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', false);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', true);
     } else if (!this.anchorInteraction?.targetedAnchor && causalityTarget) {
-      this.dom.hudPrompt.textContent = causalityTarget.prompt;
-      this.dom.hudPrompt.classList.remove('hidden');
-      this.dom.hudPrompt.classList.toggle('is-locked', !causalityTarget.canInteract);
-      this.dom.hudReticle.classList.toggle('is-anchor-targeted', causalityTarget.canInteract);
+      this.setHudText(this.dom.hudPrompt, causalityTarget.prompt);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', !causalityTarget.canInteract);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', causalityTarget.canInteract);
     } else if (!this.anchorInteraction?.targetedAnchor && terminalTarget) {
-      this.dom.hudPrompt.textContent = terminalTarget.prompt;
-      this.dom.hudPrompt.classList.remove('hidden');
-      this.dom.hudPrompt.classList.toggle('is-locked', !terminalTarget.canUse);
-      this.dom.hudReticle.classList.toggle('is-anchor-targeted', terminalTarget.canUse);
+      this.setHudText(this.dom.hudPrompt, terminalTarget.prompt);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', !terminalTarget.canUse);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', terminalTarget.canUse);
     } else if (!this.anchorInteraction?.targetedAnchor && supplyTargets.supply) {
-      this.dom.hudPrompt.textContent = supplyTargets.supply.prompt;
-      this.dom.hudPrompt.classList.remove('hidden');
-      this.dom.hudPrompt.classList.toggle('is-locked', !supplyTargets.supply.canUse);
-      this.dom.hudReticle.classList.toggle('is-anchor-targeted', supplyTargets.supply.canUse);
+      this.setHudText(this.dom.hudPrompt, supplyTargets.supply.prompt);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', !supplyTargets.supply.canUse);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', supplyTargets.supply.canUse);
     } else if (!this.anchorInteraction?.targetedAnchor && stationTarget) {
-      this.dom.hudPrompt.textContent = stationTarget.prompt;
-      this.dom.hudPrompt.classList.remove('hidden');
-      this.dom.hudPrompt.classList.toggle('is-locked', !stationTarget.canUse);
-      this.dom.hudReticle.classList.toggle('is-anchor-targeted', stationTarget.canUse);
+      this.setHudText(this.dom.hudPrompt, stationTarget.prompt);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', !stationTarget.canUse);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', stationTarget.canUse);
     } else if (!this.anchorInteraction?.targetedAnchor && unrenderStationTarget) {
-      this.dom.hudPrompt.textContent = unrenderStationTarget.statusMessage;
-      this.dom.hudPrompt.classList.remove('hidden');
-      this.dom.hudPrompt.classList.toggle('is-locked', !unrenderStationTarget.canInteract);
-      this.dom.hudReticle.classList.toggle('is-anchor-targeted', unrenderStationTarget.canInteract);
+      this.setHudText(this.dom.hudPrompt, unrenderStationTarget.statusMessage);
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', !unrenderStationTarget.canInteract);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', unrenderStationTarget.canInteract);
     } else if (!this.anchorInteraction?.targetedAnchor && archivePrompt?.visible) {
-      this.dom.hudPrompt.textContent = archivePrompt.alreadyDiscovered
-        ? `[E] REPLAY ARCHIVE // ${archivePrompt.title}`
-        : `[E] ACCESS ARCHIVE // ${archivePrompt.title}`;
-      this.dom.hudPrompt.classList.remove('hidden', 'is-locked');
-      this.dom.hudReticle.classList.add('is-anchor-targeted');
+      this.setHudText(
+        this.dom.hudPrompt,
+        archivePrompt.alreadyDiscovered
+          ? `[E] REPLAY ARCHIVE // ${archivePrompt.title}`
+          : `[E] ACCESS ARCHIVE // ${archivePrompt.title}`,
+      );
+      this.setHudFlag(this.dom.hudPrompt, 'hidden', false);
+      this.setHudFlag(this.dom.hudPrompt, 'is-locked', false);
+      this.setHudFlag(this.dom.hudReticle, 'is-anchor-targeted', true);
     }
     this.updateBossHud();
     this.updateCampaignHud();
@@ -1967,21 +2027,52 @@ export class GameEngine {
     this.updateHealingHud();
     this.updateDashHud();
     this.updateWeaponHud();
+
+    const movedSq =
+      (bodyPos.x - this.lastShadowPlayerX) * (bodyPos.x - this.lastShadowPlayerX) +
+      (bodyPos.z - this.lastShadowPlayerZ) * (bodyPos.z - this.lastShadowPlayerZ);
+    if (
+      movedSq > 0.002 ||
+      isBossActive ||
+      (this.enemyManager?.activeCount ?? 0) > 0 ||
+      this.causalityController?.hasActiveMachineryMotion
+    ) {
+      this.lastShadowPlayerX = bodyPos.x;
+      this.lastShadowPlayerZ = bodyPos.z;
+      this.sceneManager.markShadowsDirty();
+    }
+    this.physicsTimeMsAccum += performance.now() - simStartMs;
   }
 
-  private handleRender(frameDelta: number): void {
+  private handleRender(alpha: number, frameDelta: number): void {
+    const renderStartMs = performance.now();
     const isPlaying = this.stateMachine.isPlaying();
+    const adaptiveDecision = this.adaptiveQuality.observeFrame(frameDelta, isPlaying);
+    if (adaptiveDecision.changed) {
+      const effectiveGraphics = this.adaptiveQuality.buildEffectiveSettings(
+        this.cachedUserSettings.graphics,
+      );
+      this.renderSystem.applyGraphicsSettings(effectiveGraphics);
+      this.sceneManager.applyGraphicsSettings(effectiveGraphics);
+      this.combatEffects.applyGraphicsSettings(effectiveGraphics);
+    }
+    const decorativeCadenceHz = this.adaptiveQuality.isEnabled
+      ? this.adaptiveQuality.currentTier.decorativeAnimationCadenceHz
+      : 60;
+
     if (this.playerController && isPlaying) {
       const lookDelta = this.input.consumeLookDelta();
       if (lookDelta.x !== 0 || lookDelta.y !== 0) {
         this.playerController.applyLookDelta(lookDelta);
         this.campaignManager?.notifyLookDelta(lookDelta.x, lookDelta.y);
       }
-      this.syncCameraPose();
-      this.sceneManager.update(frameDelta);
+      this.syncCameraPose(alpha);
+      this.anchorManager?.syncInterpolatedVisuals(alpha);
+      this.causalityController?.syncInterpolatedVisuals(alpha);
+      this.sceneManager.update(frameDelta, decorativeCadenceHz);
       this.combatEffects.update(frameDelta);
-      this.enemyManager?.updateVisuals(frameDelta, this.realityManager.mode);
-      this.bossManager?.updateVisuals(frameDelta, this.realityManager.mode, true);
+      this.enemyManager?.updateVisuals(frameDelta, this.realityManager.mode, alpha);
+      this.bossManager?.updateVisuals(frameDelta, this.realityManager.mode, true, alpha);
       this.archiveBeacons?.update(
         frameDelta,
         this.realityManager.mode,
@@ -2011,7 +2102,7 @@ export class GameEngine {
 
       const vel = this.playerController.currentVelocity;
       const moving = Math.hypot(vel.x, vel.z) > 0.35;
-      const a11y = this.userSettings.getSnapshot().accessibility;
+      const a11y = this.cachedUserSettings.accessibility;
       const healSnap = this.healingController?.getSnapshot(true);
       const weaponSnap = this.weaponController?.getSnapshot();
       const aimAlpha = weaponSnap?.aimAlpha ?? 0;
@@ -2021,9 +2112,11 @@ export class GameEngine {
         !weaponSnap.isReloading &&
         !weaponSnap.isSwitching;
 
-      this.dom.hudScopeOverlay?.classList.toggle('hidden', !scopedOptical);
-      this.dom.hudReticle.classList.toggle('is-aiming', aimAlpha > 0.35 && !scopedOptical);
-      this.dom.hudReticle.classList.toggle('is-scoped', scopedOptical);
+      if (this.dom.hudScopeOverlay) {
+        this.setHudFlag(this.dom.hudScopeOverlay, 'hidden', !scopedOptical);
+      }
+      this.setHudFlag(this.dom.hudReticle, 'is-aiming', aimAlpha > 0.35 && !scopedOptical);
+      this.setHudFlag(this.dom.hudReticle, 'is-scoped', scopedOptical);
 
       this.viewmodel.update(frameDelta, {
         isMoving: moving,
@@ -2045,10 +2138,13 @@ export class GameEngine {
         isCrouched: this.playerController.isCrouched,
       });
     } else {
-      this.dom.hudScopeOverlay?.classList.add('hidden');
-      this.dom.hudReticle.classList.remove('is-aiming', 'is-scoped');
-      this.enemyManager?.updateVisuals(0, this.realityManager.mode);
-      this.bossManager?.updateVisuals(0, this.realityManager.mode, false);
+      if (this.dom.hudScopeOverlay) {
+        this.setHudFlag(this.dom.hudScopeOverlay, 'hidden', true);
+      }
+      this.setHudFlag(this.dom.hudReticle, 'is-aiming', false);
+      this.setHudFlag(this.dom.hudReticle, 'is-scoped', false);
+      this.enemyManager?.updateVisuals(0, this.realityManager.mode, 1);
+      this.bossManager?.updateVisuals(0, this.realityManager.mode, false, 1);
       this.unrenderPowerStationVisuals?.update(
         0,
         this.unrenderController.getSnapshot(),
@@ -2081,18 +2177,47 @@ export class GameEngine {
       }
     }
 
+    if (this.sceneManager.consumeShadowsDirty()) {
+      this.renderSystem.invalidateShadows();
+    }
+
+    this.performanceMonitor.beginGpuFrame();
     this.renderSystem.render(
       this.sceneManager.scene,
       this.sceneManager.camera,
       isPlaying ? this.viewmodel.scene : undefined,
       isPlaying ? this.viewmodel.camera : undefined,
     );
+    this.performanceMonitor.endGpuFrame();
+
+    const renderSubmitMs = performance.now() - renderStartMs;
+    if (frameDelta > 0) {
+      const renderStats = this.renderSystem.getRenderStats();
+      this.performanceMonitor.recordFrame({
+        frameTimeMs: frameDelta * 1000,
+        physicsTimeMs: this.physicsTimeMsAccum,
+        renderSubmitTimeMs: renderSubmitMs,
+        drawCalls: renderStats.drawCalls,
+        triangles: renderStats.triangles,
+        geometries: renderStats.geometries,
+        textures: renderStats.textures,
+        activeEntities: (this.enemyManager?.activeCount ?? 0) + (this.bossManager?.hasActiveBoss ? 1 : 0),
+        internalWidth: renderStats.internalWidth,
+        internalHeight: renderStats.internalHeight,
+        pixelRatio: renderStats.pixelRatio,
+        graphicsPreset: this.cachedUserSettings.graphics.preset,
+        adaptiveTierIndex: this.adaptiveQuality.tierIndex,
+        adaptiveScale: this.adaptiveQuality.currentTier.renderScale,
+        decorativeAnimationCadenceHz: decorativeCadenceHz,
+      });
+    }
+    this.physicsTimeMsAccum = 0;
   }
 
-  private syncCameraPose(): void {
+  private syncCameraPose(alpha = 1): void {
     if (!this.playerController) return;
-    const pose = this.playerController.getCameraPose();
-    const a11y = this.userSettings.getSnapshot().accessibility;
+    const pose = this.playerController.getInterpolatedCameraPose(alpha);
+    const a11y = this.cachedUserSettings.accessibility;
     const landDip =
       a11y.reducedMotion || a11y.reducedCameraShake
         ? 0
@@ -2107,10 +2232,10 @@ export class GameEngine {
 
   private updateRealityHud(mode: RealityMode): void {
     const isDiagnostic = mode === 'DIAGNOSTIC';
-    this.dom.hudReality.textContent = isDiagnostic ? 'DIAGNOSTIC MODE' : 'RENDERED MODE';
-    this.dom.hudReality.classList.toggle('is-diagnostic', isDiagnostic);
-    this.dom.hudReality.classList.toggle('is-rendered', !isDiagnostic);
-    this.dom.hudReticle.classList.toggle('is-diagnostic', isDiagnostic);
+    this.setHudText(this.dom.hudReality, isDiagnostic ? 'DIAGNOSTIC MODE' : 'RENDERED MODE');
+    this.setHudFlag(this.dom.hudReality, 'is-diagnostic', isDiagnostic);
+    this.setHudFlag(this.dom.hudReality, 'is-rendered', !isDiagnostic);
+    this.setHudFlag(this.dom.hudReticle, 'is-diagnostic', isDiagnostic);
     this.updateUnrenderHud();
     this.updateCausalityHud();
   }
@@ -2125,33 +2250,47 @@ export class GameEngine {
       return;
     }
 
-    const activeRegion = this.regionRegistry?.getSnapshot().activeRegionId;
+    const activeRegion = this.regionRegistry?.getActiveRegionId() ?? null;
     const showCard =
       activeRegion === 'structural-sector' && this.stateMachine.isPlaying();
-    cardEl.classList.toggle('hidden', !showCard);
+    this.setHudFlag(cardEl, 'hidden', !showCard);
     if (!showCard) return;
 
     const snap = this.causalityController.getSnapshot();
-    circuitEl.classList.remove('is-fault', 'is-isolated', 'is-restored');
+    let circuitText = '';
+    let circuitState: 'is-fault' | 'is-isolated' | 'is-restored' = 'is-fault';
     if (snap.gridCondition === 'MAIN_RESTORED') {
-      circuitEl.textContent = 'SYSTEM RESTORED';
-      circuitEl.classList.add('is-restored');
+      circuitText = 'SYSTEM RESTORED';
+      circuitState = 'is-restored';
     } else if (snap.gridCondition === 'ISOLATED_BACKUP') {
-      circuitEl.textContent =
+      circuitText =
         snap.circuitCondition === 'REPAIRED' ? 'REPAIRED — REACTIVATE [E]' : 'CIRCUIT ISOLATED';
-      circuitEl.classList.add(snap.circuitCondition === 'REPAIRED' ? 'is-restored' : 'is-isolated');
+      circuitState = snap.circuitCondition === 'REPAIRED' ? 'is-restored' : 'is-isolated';
     } else {
-      circuitEl.textContent =
-        snap.circuitCondition === 'REPAIRED' ? 'CIRCUIT REPAIRED' : 'CIRCUIT FAULTY';
-      circuitEl.classList.add(snap.circuitCondition === 'REPAIRED' ? 'is-restored' : 'is-fault');
+      circuitText = snap.circuitCondition === 'REPAIRED' ? 'CIRCUIT REPAIRED' : 'CIRCUIT FAULTY';
+      circuitState = snap.circuitCondition === 'REPAIRED' ? 'is-restored' : 'is-fault';
     }
 
-    powerEl.textContent = `GRID: ${snap.gridCondition.replace('_', ' ')} // MAIN: ${snap.mainMachineryState}`;
-    routeEl.textContent = `MAIN: ${snap.mainRouteAccessible ? 'OPEN' : 'SEALED'} // MAINT: ${snap.maintenanceRouteAccessible ? 'OPEN' : 'SEALED'}`;
+    this.setHudText(circuitEl, circuitText);
+    this.setHudFlag(circuitEl, 'is-fault', circuitState === 'is-fault');
+    this.setHudFlag(circuitEl, 'is-isolated', circuitState === 'is-isolated');
+    this.setHudFlag(circuitEl, 'is-restored', circuitState === 'is-restored');
+
+    this.setHudText(
+      powerEl,
+      `GRID: ${snap.gridCondition.replace('_', ' ')} // MAIN: ${snap.mainMachineryState}`,
+    );
+    this.setHudText(
+      routeEl,
+      `MAIN: ${snap.mainRouteAccessible ? 'OPEN' : 'SEALED'} // MAINT: ${snap.maintenanceRouteAccessible ? 'OPEN' : 'SEALED'}`,
+    );
     const latest = snap.consequenceHistory[snap.consequenceHistory.length - 1];
-    conseqEl.textContent = latest
-      ? `${latest.sequenceIndex}. ${latest.label}`
-      : 'USE [E] POWER TERMINAL OR UNRENDER [Q] TO INSPECT';
+    this.setHudText(
+      conseqEl,
+      latest
+        ? `${latest.sequenceIndex}. ${latest.label}`
+        : 'USE [E] POWER TERMINAL OR UNRENDER [Q] TO INSPECT',
+    );
   }
 
   private updateUnrenderHud(): void {
@@ -2163,84 +2302,65 @@ export class GameEngine {
     if (!stateEl || !energyEl || !barEl) return;
 
     const pct = Math.max(0, Math.min(100, snap.normalizedEnergy * 100));
-    energyEl.textContent = `${Math.round(pct)}% (${snap.estimatedSecondsRemaining.toFixed(1)}s)`;
+    this.setHudText(energyEl, `${Math.round(pct)}% (${snap.estimatedSecondsRemaining.toFixed(1)}s)`);
 
-    cardEl?.classList.remove(
-      'is-active',
-      'is-low',
-      'is-critical',
-      'is-depleted',
-      'is-recharging',
-      'is-safe-return',
-    );
-    stateEl.classList.remove(
-      'is-ready',
-      'is-active',
-      'is-low',
-      'is-critical',
-      'is-depleted',
-      'is-recharging',
-      'is-safe-return',
-      'is-muted',
-    );
+    let modeKey = 'ready';
+    let stateText = 'READY';
+    let widthStr = `${pct.toFixed(1)}%`;
 
     if (snap.state === 'RECHARGING') {
       const chPct = Math.round(snap.rechargeProgress * 100);
-      stateEl.textContent = `RECHARGING ${chPct}%`;
-      stateEl.classList.add('is-recharging');
-      cardEl?.classList.add('is-recharging');
-      barEl.style.width = `${Math.max(5, chPct)}%`;
-      return;
-    }
-
-    if (snap.state === 'SAFE_RETURN_PENDING') {
-      stateEl.textContent = 'SAFE RETURN PENDING // MOVE CLEAR';
-      stateEl.classList.add('is-safe-return');
-      cardEl?.classList.add('is-safe-return');
-      barEl.style.width = '0%';
-      return;
-    }
-
-    if (snap.state === 'DEPLETED') {
-      stateEl.textContent =
+      modeKey = 'recharging';
+      stateText = `RECHARGING ${chPct}%`;
+      widthStr = `${Math.max(5, chPct)}%`;
+    } else if (snap.state === 'SAFE_RETURN_PENDING') {
+      modeKey = 'safe-return';
+      stateText = 'SAFE RETURN PENDING // MOVE CLEAR';
+      widthStr = '0%';
+    } else if (snap.state === 'DEPLETED') {
+      modeKey = 'depleted';
+      stateText =
         snap.emergencySurgeSecondsRemaining !== null
           ? `SUIT RECHARGING (${snap.emergencySurgeSecondsRemaining.toFixed(1)}s)`
           : 'UNRENDER DEPLETED';
-      stateEl.classList.add('is-depleted');
-      cardEl?.classList.add('is-depleted');
-      barEl.style.width = '0%';
-      return;
-    }
-
-    if (snap.state === 'LOCKED') {
-      stateEl.textContent = 'LOCKED';
-      stateEl.classList.add('is-muted');
-      barEl.style.width = '0%';
-      return;
-    }
-
-    barEl.style.width = `${pct.toFixed(1)}%`;
-
-    if (snap.isCriticalEnergy) {
-      stateEl.textContent = snap.isDiagnosticActive
+      widthStr = '0%';
+    } else if (snap.state === 'LOCKED') {
+      modeKey = 'locked';
+      stateText = 'LOCKED';
+      widthStr = '0%';
+    } else if (snap.isCriticalEnergy) {
+      modeKey = 'critical';
+      stateText = snap.isDiagnosticActive
         ? 'CRITICAL ENERGY'
         : snap.canActivate
           ? 'CRITICAL — [Q] UNRENDER'
           : 'CRITICAL — RECHARGE';
-      stateEl.classList.add('is-critical');
-      cardEl?.classList.add('is-critical');
     } else if (snap.isLowEnergy) {
-      stateEl.textContent = snap.isDiagnosticActive ? 'LOW ENERGY' : 'LOW ENERGY — [Q]';
-      stateEl.classList.add('is-low');
-      cardEl?.classList.add('is-low');
+      modeKey = 'low';
+      stateText = snap.isDiagnosticActive ? 'LOW ENERGY' : 'LOW ENERGY — [Q]';
     } else if (snap.isDiagnosticActive) {
-      stateEl.textContent = 'ACTIVE (DRAINING)';
-      stateEl.classList.add('is-active');
-      cardEl?.classList.add('is-active');
-    } else {
-      stateEl.textContent = 'READY';
-      stateEl.classList.add('is-ready');
+      modeKey = 'active';
+      stateText = 'ACTIVE (DRAINING)';
     }
+
+    this.setHudText(stateEl, stateText);
+    this.setHudWidth(barEl, widthStr);
+    if (cardEl) {
+      this.setHudFlag(cardEl, 'is-active', modeKey === 'active');
+      this.setHudFlag(cardEl, 'is-low', modeKey === 'low');
+      this.setHudFlag(cardEl, 'is-critical', modeKey === 'critical');
+      this.setHudFlag(cardEl, 'is-depleted', modeKey === 'depleted');
+      this.setHudFlag(cardEl, 'is-recharging', modeKey === 'recharging');
+      this.setHudFlag(cardEl, 'is-safe-return', modeKey === 'safe-return');
+    }
+    this.setHudFlag(stateEl, 'is-ready', modeKey === 'ready');
+    this.setHudFlag(stateEl, 'is-active', modeKey === 'active');
+    this.setHudFlag(stateEl, 'is-low', modeKey === 'low');
+    this.setHudFlag(stateEl, 'is-critical', modeKey === 'critical');
+    this.setHudFlag(stateEl, 'is-depleted', modeKey === 'depleted');
+    this.setHudFlag(stateEl, 'is-recharging', modeKey === 'recharging');
+    this.setHudFlag(stateEl, 'is-safe-return', modeKey === 'safe-return');
+    this.setHudFlag(stateEl, 'is-muted', modeKey === 'locked');
   }
 
   private updateHealthHud(): void {
@@ -2250,10 +2370,13 @@ export class GameEngine {
     const pct = Math.max(0, Math.min(100, hp.normalizedHealth * 100));
     const isLow = current <= 30;
 
-    this.dom.hudHealthValue.textContent = `${current} / ${hp.maxHealth} HP`;
-    this.dom.hudHealthBar.style.width = `${pct.toFixed(1)}%`;
-    this.dom.hudHealthBar.classList.toggle('is-low', isLow);
-    this.dom.hudHealthBar.parentElement?.parentElement?.classList.toggle('is-low', isLow);
+    this.setHudText(this.dom.hudHealthValue, `${current} / ${hp.maxHealth} HP`);
+    this.setHudWidth(this.dom.hudHealthBar, `${pct.toFixed(1)}%`);
+    this.setHudFlag(this.dom.hudHealthBar, 'is-low', isLow);
+    const parentBox = this.dom.hudHealthBar.parentElement?.parentElement;
+    if (parentBox) {
+      this.setHudFlag(parentBox, 'is-low', isLow);
+    }
     this.updateHealingHud();
   }
 
@@ -2266,39 +2389,49 @@ export class GameEngine {
     const barEl = this.dom.hudHealingBar;
     if (!stateEl || !chargesEl || !barEl) return;
 
-    chargesEl.textContent = `${snap.charges} / ${snap.maxCharges}`;
-    cardEl?.classList.toggle('is-healing', snap.state === 'HEALING');
-    cardEl?.classList.toggle('is-depleted', snap.charges === 0);
+    this.setHudText(chargesEl, `${snap.charges} / ${snap.maxCharges}`);
+    if (cardEl) {
+      this.setHudFlag(cardEl, 'is-healing', snap.state === 'HEALING');
+      this.setHudFlag(cardEl, 'is-depleted', snap.charges === 0);
+    }
 
-    stateEl.classList.remove('is-ready', 'is-healing', 'is-cooldown', 'is-depleted', 'is-muted');
-    barEl.classList.remove('is-healing', 'is-cooldown', 'is-depleted');
+    let statusKey: 'healing' | 'cooldown' | 'depleted' | 'muted' | 'ready' = 'ready';
+    let stateText = `RECOVERY AVAILABLE (+${snap.healAmount} HP)`;
+    let barKey: 'is-healing' | 'is-cooldown' | 'is-depleted' = 'is-healing';
+    let widthStr = '100%';
 
     if (snap.state === 'HEALING') {
-      stateEl.textContent = `RECOVERING ${Math.round(snap.channelProgress * 100)}%`;
-      stateEl.classList.add('is-healing');
-      barEl.classList.add('is-healing');
-      barEl.style.width = `${(snap.channelProgress * 100).toFixed(1)}%`;
+      statusKey = 'healing';
+      stateText = `RECOVERING ${Math.round(snap.channelProgress * 100)}%`;
+      barKey = 'is-healing';
+      widthStr = `${(snap.channelProgress * 100).toFixed(1)}%`;
     } else if (snap.state === 'COOLDOWN') {
-      stateEl.textContent = `RECOVERY COOLDOWN ${snap.cooldownRemaining.toFixed(1)}s`;
-      stateEl.classList.add('is-cooldown');
-      barEl.classList.add('is-cooldown');
-      barEl.style.width = `${(snap.cooldownProgress * 100).toFixed(1)}%`;
+      statusKey = 'cooldown';
+      stateText = `RECOVERY COOLDOWN ${snap.cooldownRemaining.toFixed(1)}s`;
+      barKey = 'is-cooldown';
+      widthStr = `${(snap.cooldownProgress * 100).toFixed(1)}%`;
     } else if (snap.hudStatus === 'NO CHARGES') {
-      stateEl.textContent = 'NO CHARGES';
-      stateEl.classList.add('is-depleted');
-      barEl.classList.add('is-depleted');
-      barEl.style.width = '0%';
+      statusKey = 'depleted';
+      stateText = 'NO CHARGES';
+      barKey = 'is-depleted';
+      widthStr = '0%';
     } else if (snap.hudStatus === 'VITALITY FULL') {
-      stateEl.textContent = 'VITALITY FULL';
-      stateEl.classList.add('is-muted');
-      barEl.classList.add('is-healing');
-      barEl.style.width = '100%';
-    } else {
-      stateEl.textContent = `RECOVERY AVAILABLE (+${snap.healAmount} HP)`;
-      stateEl.classList.add('is-healing');
-      barEl.classList.add('is-healing');
-      barEl.style.width = '100%';
+      statusKey = 'muted';
+      stateText = 'VITALITY FULL';
+      barKey = 'is-healing';
+      widthStr = '100%';
     }
+
+    this.setHudText(stateEl, stateText);
+    this.setHudWidth(barEl, widthStr);
+    this.setHudFlag(stateEl, 'is-ready', false);
+    this.setHudFlag(stateEl, 'is-healing', statusKey === 'healing' || statusKey === 'ready');
+    this.setHudFlag(stateEl, 'is-cooldown', statusKey === 'cooldown');
+    this.setHudFlag(stateEl, 'is-depleted', statusKey === 'depleted');
+    this.setHudFlag(stateEl, 'is-muted', statusKey === 'muted');
+    this.setHudFlag(barEl, 'is-healing', barKey === 'is-healing');
+    this.setHudFlag(barEl, 'is-cooldown', barKey === 'is-cooldown');
+    this.setHudFlag(barEl, 'is-depleted', barKey === 'is-depleted');
   }
 
   private updateDashHud(): void {
@@ -2306,23 +2439,24 @@ export class GameEngine {
     const stateEl = this.dom.hudDashState;
     const barEl = this.dom.hudDashBar;
 
-    stateEl.classList.remove('is-ready', 'is-active', 'is-cooldown');
-    barEl.classList.remove('is-cooldown');
-
-    if (snap.state === 'READY') {
-      stateEl.textContent = 'READY';
-      stateEl.classList.add('is-ready');
-      barEl.style.width = '100%';
-    } else if (snap.state === 'ACTIVE') {
-      stateEl.textContent = 'ACTIVE';
-      stateEl.classList.add('is-active');
-      barEl.style.width = '100%';
-    } else {
-      stateEl.textContent = `COOLDOWN ${snap.remainingCooldown.toFixed(1)}s`;
-      stateEl.classList.add('is-cooldown');
-      barEl.classList.add('is-cooldown');
-      barEl.style.width = `${(snap.cooldownProgress * 100).toFixed(1)}%`;
+    let text = 'READY';
+    let mode: 'ready' | 'active' | 'cooldown' = 'ready';
+    let widthStr = '100%';
+    if (snap.state === 'ACTIVE') {
+      text = 'ACTIVE';
+      mode = 'active';
+    } else if (snap.state !== 'READY') {
+      text = `COOLDOWN ${snap.remainingCooldown.toFixed(1)}s`;
+      mode = 'cooldown';
+      widthStr = `${(snap.cooldownProgress * 100).toFixed(1)}%`;
     }
+
+    this.setHudText(stateEl, text);
+    this.setHudWidth(barEl, widthStr);
+    this.setHudFlag(stateEl, 'is-ready', mode === 'ready');
+    this.setHudFlag(stateEl, 'is-active', mode === 'active');
+    this.setHudFlag(stateEl, 'is-cooldown', mode === 'cooldown');
+    this.setHudFlag(barEl, 'is-cooldown', mode === 'cooldown');
   }
 
   private updateWeaponHud(): void {
@@ -2331,11 +2465,12 @@ export class GameEngine {
 
     if (!this.weaponController) {
       const snap = this.energyPulse.getSnapshot();
-      stateEl.classList.remove('is-ready', 'is-cooldown');
-      barEl.classList.remove('is-cooldown');
-      stateEl.textContent = snap.state === 'READY' ? 'READY' : 'RECHARGING';
-      stateEl.classList.add(snap.state === 'READY' ? 'is-ready' : 'is-cooldown');
-      barEl.style.width = `${(snap.cooldownProgress * 100).toFixed(1)}%`;
+      const ready = snap.state === 'READY';
+      this.setHudText(stateEl, ready ? 'READY' : 'RECHARGING');
+      this.setHudFlag(stateEl, 'is-ready', ready);
+      this.setHudFlag(stateEl, 'is-cooldown', !ready);
+      this.setHudFlag(barEl, 'is-cooldown', !ready);
+      this.setHudWidth(barEl, `${(snap.cooldownProgress * 100).toFixed(1)}%`);
       return;
     }
 
@@ -2344,78 +2479,77 @@ export class GameEngine {
     const hasAk47 = snap.unlockedWeapons.includes('aether-ak47');
 
     if (this.dom.hudWeaponName) {
-      this.dom.hudWeaponName.textContent = activeProfile.displayName;
+      this.setHudText(this.dom.hudWeaponName, activeProfile.displayName);
     }
     if (this.dom.hudWeaponAmmo) {
-      this.dom.hudWeaponAmmo.textContent = `${activeAmmo.magazine} / ${activeAmmo.reserve}`;
+      this.setHudText(this.dom.hudWeaponAmmo, `${activeAmmo.magazine} / ${activeAmmo.reserve}`);
       const lowThreshold = Math.max(2, Math.ceil(activeAmmo.magazineCapacity * 0.25));
-      this.dom.hudWeaponAmmo.classList.toggle('is-empty', activeAmmo.magazine === 0);
-      this.dom.hudWeaponAmmo.classList.toggle(
+      this.setHudFlag(this.dom.hudWeaponAmmo, 'is-empty', activeAmmo.magazine === 0);
+      this.setHudFlag(
+        this.dom.hudWeaponAmmo,
         'is-low',
         activeAmmo.magazine > 0 && activeAmmo.magazine <= lowThreshold,
       );
     }
     if (this.dom.hudSlotP01) {
-      this.dom.hudSlotP01.classList.toggle('is-active', snap.activeWeaponId === 'aether-p01');
+      this.setHudFlag(this.dom.hudSlotP01, 'is-active', snap.activeWeaponId === 'aether-p01');
     }
     if (this.dom.hudSlotAk47) {
-      this.dom.hudSlotAk47.classList.toggle('hidden', !hasAk47);
-      this.dom.hudSlotAk47.classList.toggle('is-active', snap.activeWeaponId === 'aether-ak47');
+      this.setHudFlag(this.dom.hudSlotAk47, 'hidden', !hasAk47);
+      this.setHudFlag(this.dom.hudSlotAk47, 'is-active', snap.activeWeaponId === 'aether-ak47');
     }
 
-    stateEl.classList.remove('is-ready', 'is-cooldown');
-    barEl.classList.remove('is-cooldown');
+    let stateText = activeProfile.firingMode === 'AUTO' ? 'AUTO // READY' : 'SEMI // READY';
+    let isReady = true;
+    let widthStr = `${((activeAmmo.magazine / Math.max(1, activeAmmo.magazineCapacity)) * 100).toFixed(1)}%`;
 
     if (snap.isReloading) {
-      stateEl.textContent = `RELOADING ${Math.round(snap.reloadProgress * 100)}%`;
-      stateEl.classList.add('is-cooldown');
-      barEl.classList.add('is-cooldown');
-      barEl.style.width = `${(snap.reloadProgress * 100).toFixed(1)}%`;
+      stateText = `RELOADING ${Math.round(snap.reloadProgress * 100)}%`;
+      isReady = false;
+      widthStr = `${(snap.reloadProgress * 100).toFixed(1)}%`;
     } else if (snap.isSwitching) {
-      stateEl.textContent = snap.state === 'UNEQUIPPING' ? 'HOLSTERING' : 'EQUIPPING';
-      stateEl.classList.add('is-cooldown');
-      barEl.classList.add('is-cooldown');
-      barEl.style.width = `${(snap.switchProgress * 100).toFixed(1)}%`;
+      stateText = snap.state === 'UNEQUIPPING' ? 'HOLSTERING' : 'EQUIPPING';
+      isReady = false;
+      widthStr = `${(snap.switchProgress * 100).toFixed(1)}%`;
     } else if (activeAmmo.isEmpty) {
-      stateEl.textContent = activeAmmo.reserve > 0 ? 'EMPTY // [R] RELOAD' : 'NO AMMO';
-      stateEl.classList.add('is-cooldown');
-      barEl.classList.add('is-cooldown');
-      barEl.style.width = '0%';
+      stateText = activeAmmo.reserve > 0 ? 'EMPTY // [R] RELOAD' : 'NO AMMO';
+      isReady = false;
+      widthStr = '0%';
     } else if (snap.isAiming) {
-      stateEl.textContent = activeProfile.hasOpticalSight ? 'OPTICAL SIGHT' : 'AIMING';
-      stateEl.classList.add('is-ready');
-      barEl.style.width = `${((activeAmmo.magazine / Math.max(1, activeAmmo.magazineCapacity)) * 100).toFixed(1)}%`;
-    } else {
-      stateEl.textContent = activeProfile.firingMode === 'AUTO' ? 'AUTO // READY' : 'SEMI // READY';
-      stateEl.classList.add('is-ready');
-      barEl.style.width = `${((activeAmmo.magazine / Math.max(1, activeAmmo.magazineCapacity)) * 100).toFixed(1)}%`;
+      stateText = activeProfile.hasOpticalSight ? 'OPTICAL SIGHT' : 'AIMING';
     }
+
+    this.setHudText(stateEl, stateText);
+    this.setHudWidth(barEl, widthStr);
+    this.setHudFlag(stateEl, 'is-ready', isReady);
+    this.setHudFlag(stateEl, 'is-cooldown', !isReady);
+    this.setHudFlag(barEl, 'is-cooldown', !isReady);
   }
 
   private updateBossHud(): void {
     const snap = this.bossManager?.getActiveHudSnapshot();
     if (!snap || !snap.visible) {
-      this.dom.hudBoss.classList.add('hidden');
+      this.setHudFlag(this.dom.hudBoss, 'hidden', true);
       return;
     }
 
     // Prevent regular encounter banner clutter while Guardian HUD is active
-    this.dom.hudEncounter.classList.add('hidden');
-    this.dom.hudTarget.classList.add('hidden');
+    this.setHudFlag(this.dom.hudEncounter, 'hidden', true);
+    this.setHudFlag(this.dom.hudTarget, 'hidden', true);
 
     const pct = Math.max(0, Math.min(100, (snap.currentHealth / Math.max(1, snap.maxHealth)) * 100));
-    this.dom.hudBossName.textContent = snap.displayName;
-    this.dom.hudBossTitle.textContent = snap.title;
-    this.dom.hudBossPhase.textContent = snap.phaseName;
-    this.dom.hudBossHp.textContent = `${snap.currentHealth} / ${snap.maxHealth} HP`;
-    this.dom.hudBossBar.style.width = `${pct.toFixed(1)}%`;
-    this.dom.hudBossBar.classList.toggle('is-shielded', snap.shieldActive);
-    this.dom.hudBoss.classList.toggle('is-paradox', snap.bossId === 'paradox');
-    this.dom.hudBoss.classList.toggle('is-axon', snap.bossId === 'axon');
-    this.dom.hudBoss.classList.toggle('boss-theme-sentinel', snap.bossId === 'sentinel');
-    this.dom.hudBoss.classList.toggle('boss-theme-mason', snap.bossId === 'mason');
-    this.dom.hudBoss.classList.toggle('boss-theme-paradox', snap.bossId === 'paradox');
-    this.dom.hudBoss.classList.toggle('boss-theme-axon', snap.bossId === 'axon');
+    this.setHudText(this.dom.hudBossName, snap.displayName);
+    this.setHudText(this.dom.hudBossTitle, snap.title);
+    this.setHudText(this.dom.hudBossPhase, snap.phaseName);
+    this.setHudText(this.dom.hudBossHp, `${snap.currentHealth} / ${snap.maxHealth} HP`);
+    this.setHudWidth(this.dom.hudBossBar, `${pct.toFixed(1)}%`);
+    this.setHudFlag(this.dom.hudBossBar, 'is-shielded', snap.shieldActive);
+    this.setHudFlag(this.dom.hudBoss, 'is-paradox', snap.bossId === 'paradox');
+    this.setHudFlag(this.dom.hudBoss, 'is-axon', snap.bossId === 'axon');
+    this.setHudFlag(this.dom.hudBoss, 'boss-theme-sentinel', snap.bossId === 'sentinel');
+    this.setHudFlag(this.dom.hudBoss, 'boss-theme-mason', snap.bossId === 'mason');
+    this.setHudFlag(this.dom.hudBoss, 'boss-theme-paradox', snap.bossId === 'paradox');
+    this.setHudFlag(this.dom.hudBoss, 'boss-theme-axon', snap.bossId === 'axon');
 
     const statusSuffix =
       (snap.bossId === 'paradox' || (snap.bossId === 'axon' && snap.dimensionalState)) &&
@@ -2423,9 +2557,9 @@ export class GameEngine {
       !snap.shieldActive
         ? ` [${snap.vulnerableReality === 'BOTH' ? 'CONVERGED' : `${snap.vulnerableReality} VULNERABLE`}]`
         : '';
-    this.dom.hudBossStatus.textContent = `${snap.statusMessage}${statusSuffix}`;
-    this.dom.hudBossStatus.classList.toggle('is-exposed', !snap.shieldActive);
-    this.dom.hudBossStatus.classList.toggle('is-paradox-dim', snap.bossId === 'paradox');
+    this.setHudText(this.dom.hudBossStatus, `${snap.statusMessage}${statusSuffix}`);
+    this.setHudFlag(this.dom.hudBossStatus, 'is-exposed', !snap.shieldActive);
+    this.setHudFlag(this.dom.hudBossStatus, 'is-paradox-dim', snap.bossId === 'paradox');
 
     const echoSuffix =
       (snap.bossId === 'paradox' || snap.bossId === 'axon') &&
@@ -2434,20 +2568,23 @@ export class GameEngine {
         ? ` // ECHOES: ${snap.activeEchoCount}`
         : '';
     if (snap.syncProgressText) {
-      this.dom.hudBossObjective.textContent = `${snap.syncProgressText}${echoSuffix}`;
-      this.dom.hudBossObjective.classList.remove('hidden');
+      this.setHudText(this.dom.hudBossObjective, `${snap.syncProgressText}${echoSuffix}`);
+      this.setHudFlag(this.dom.hudBossObjective, 'hidden', false);
     } else if (snap.coreOverloadReady) {
-      this.dom.hudBossObjective.textContent = '[E] INITIATE CORE OVERLOAD AT CENTRAL TERMINAL';
-      this.dom.hudBossObjective.classList.remove('hidden');
+      this.setHudText(this.dom.hudBossObjective, '[E] INITIATE CORE OVERLOAD AT CENTRAL TERMINAL');
+      this.setHudFlag(this.dom.hudBossObjective, 'hidden', false);
     } else if (snap.objectiveText || echoSuffix) {
-      this.dom.hudBossObjective.textContent = snap.objectiveText
-        ? `OBJECTIVE // ${snap.objectiveText}${echoSuffix}`
-        : `CONTINUITY SIGNATURE DETECTED${echoSuffix}`;
-      this.dom.hudBossObjective.classList.remove('hidden');
+      this.setHudText(
+        this.dom.hudBossObjective,
+        snap.objectiveText
+          ? `OBJECTIVE // ${snap.objectiveText}${echoSuffix}`
+          : `CONTINUITY SIGNATURE DETECTED${echoSuffix}`,
+      );
+      this.setHudFlag(this.dom.hudBossObjective, 'hidden', false);
     } else {
-      this.dom.hudBossObjective.classList.add('hidden');
+      this.setHudFlag(this.dom.hudBossObjective, 'hidden', true);
     }
-    this.dom.hudBoss.classList.remove('hidden');
+    this.setHudFlag(this.dom.hudBoss, 'hidden', false);
   }
 
   private updateReticleTargetHud(
@@ -2468,7 +2605,7 @@ export class GameEngine {
     const target = binding ? this.combatSystem.registry.getById(binding.targetId) : undefined;
 
     if (!target || target.health.isDefeated) {
-      this.dom.hudTarget.classList.add('hidden');
+      this.setHudFlag(this.dom.hudTarget, 'hidden', true);
       return;
     }
 
@@ -2477,10 +2614,10 @@ export class GameEngine {
     const pct = Math.max(0, Math.min(100, target.health.normalizedHealth * 100));
     const shielded = target.shield?.isActive ?? false;
 
-    this.dom.hudTargetName.textContent = target.displayName;
-    this.dom.hudTargetHealth.textContent = `${hp} / ${maxHp} HP`;
-    this.dom.hudTargetBar.style.width = `${pct.toFixed(1)}%`;
-    this.dom.hudTargetBar.classList.toggle('is-shielded', shielded);
+    this.setHudText(this.dom.hudTargetName, target.displayName);
+    this.setHudText(this.dom.hudTargetHealth, `${hp} / ${maxHp} HP`);
+    this.setHudWidth(this.dom.hudTargetBar, `${pct.toFixed(1)}%`);
+    this.setHudFlag(this.dom.hudTargetBar, 'is-shielded', shielded);
 
     let tag = '';
     let isDiagTag = false;
@@ -2500,14 +2637,14 @@ export class GameEngine {
     }
 
     if (tag) {
-      this.dom.hudTargetTag.textContent = tag;
-      this.dom.hudTargetTag.classList.toggle('is-diagnostic', isDiagTag);
-      this.dom.hudTargetTag.classList.remove('hidden');
+      this.setHudText(this.dom.hudTargetTag, tag);
+      this.setHudFlag(this.dom.hudTargetTag, 'is-diagnostic', isDiagTag);
+      this.setHudFlag(this.dom.hudTargetTag, 'hidden', false);
     } else {
-      this.dom.hudTargetTag.classList.add('hidden');
+      this.setHudFlag(this.dom.hudTargetTag, 'hidden', true);
     }
 
-    this.dom.hudTarget.classList.remove('hidden');
+    this.setHudFlag(this.dom.hudTarget, 'hidden', false);
   }
 
   private triggerRealityFx(cssClass: 'is-sweeping' | 'is-rejected'): void {
@@ -2580,17 +2717,18 @@ export class GameEngine {
         this.weaponController?.aim.forceRelease(this.weaponController.activeWeaponId);
         this.sceneManager.setAimFovDelta(0);
         this.input.setTransientSensitivityMultiplier(1.0);
-        this.dom.hudScopeOverlay?.classList.add('hidden');
-        this.dom.hudReticle.classList.remove('is-aiming', 'is-scoped');
+        if (this.dom.hudScopeOverlay) this.setHudFlag(this.dom.hudScopeOverlay, 'hidden', true);
+        this.setHudFlag(this.dom.hudReticle, 'is-aiming', false);
+        this.setHudFlag(this.dom.hudReticle, 'is-scoped', false);
         this.dom.dashFx.classList.remove('is-active');
         this.sceneManager.setDashFovActive(false);
         this.anchorInteraction?.clearTarget();
         this.unrenderPowerStationManager?.cancelChannel('PAUSED');
-        this.dom.hudTarget.classList.add('hidden');
-        this.dom.hudPrompt.classList.add('hidden');
+        this.setHudFlag(this.dom.hudTarget, 'hidden', true);
+        this.setHudFlag(this.dom.hudPrompt, 'hidden', true);
         this.dom.hudWarning.classList.add('hidden');
-        this.dom.hudChapterBanner.classList.add('hidden');
-        this.dom.hudTutorial.classList.add('hidden');
+        this.setHudFlag(this.dom.hudChapterBanner, 'hidden', true);
+        this.setHudFlag(this.dom.hudTutorial, 'hidden', true);
         this.dom.hud.classList.add('hidden');
         this.dom.defeatOverlay.classList.add('hidden');
         this.dom.completeOverlay.classList.add('hidden');
@@ -2613,19 +2751,20 @@ export class GameEngine {
         this.weaponController?.aim.forceRelease(this.weaponController.activeWeaponId);
         this.sceneManager.setAimFovDelta(0);
         this.input.setTransientSensitivityMultiplier(1.0);
-        this.dom.hudScopeOverlay?.classList.add('hidden');
-        this.dom.hudReticle.classList.remove('is-aiming', 'is-scoped');
+        if (this.dom.hudScopeOverlay) this.setHudFlag(this.dom.hudScopeOverlay, 'hidden', true);
+        this.setHudFlag(this.dom.hudReticle, 'is-aiming', false);
+        this.setHudFlag(this.dom.hudReticle, 'is-scoped', false);
         this.dom.dashFx.classList.remove('is-active');
         this.sceneManager.setDashFovActive(false);
         this.anchorInteraction?.clearTarget();
         this.unrenderPowerStationManager?.cancelChannel('DEFEATED');
         this.input.clearState();
-        this.dom.hudTarget.classList.add('hidden');
-        this.dom.hudBoss.classList.add('hidden');
-        this.dom.hudPrompt.classList.add('hidden');
+        this.setHudFlag(this.dom.hudTarget, 'hidden', true);
+        this.setHudFlag(this.dom.hudBoss, 'hidden', true);
+        this.setHudFlag(this.dom.hudPrompt, 'hidden', true);
         this.dom.hudWarning.classList.add('hidden');
-        this.dom.hudChapterBanner.classList.add('hidden');
-        this.dom.hudTutorial.classList.add('hidden');
+        this.setHudFlag(this.dom.hudChapterBanner, 'hidden', true);
+        this.setHudFlag(this.dom.hudTutorial, 'hidden', true);
         this.dom.hud.classList.add('hidden');
         this.dom.overlay.classList.add('hidden');
         this.dom.completeOverlay.classList.add('hidden');
@@ -2647,19 +2786,20 @@ export class GameEngine {
         this.weaponController?.aim.forceRelease(this.weaponController.activeWeaponId);
         this.sceneManager.setAimFovDelta(0);
         this.input.setTransientSensitivityMultiplier(1.0);
-        this.dom.hudScopeOverlay?.classList.add('hidden');
-        this.dom.hudReticle.classList.remove('is-aiming', 'is-scoped');
+        if (this.dom.hudScopeOverlay) this.setHudFlag(this.dom.hudScopeOverlay, 'hidden', true);
+        this.setHudFlag(this.dom.hudReticle, 'is-aiming', false);
+        this.setHudFlag(this.dom.hudReticle, 'is-scoped', false);
         this.dom.dashFx.classList.remove('is-active');
         this.sceneManager.setDashFovActive(false);
         this.anchorInteraction?.clearTarget();
         this.unrenderPowerStationManager?.cancelChannel('COMPLETED');
         this.input.clearState();
-        this.dom.hudTarget.classList.add('hidden');
-        this.dom.hudBoss.classList.add('hidden');
-        this.dom.hudPrompt.classList.add('hidden');
+        this.setHudFlag(this.dom.hudTarget, 'hidden', true);
+        this.setHudFlag(this.dom.hudBoss, 'hidden', true);
+        this.setHudFlag(this.dom.hudPrompt, 'hidden', true);
         this.dom.hudWarning.classList.add('hidden');
-        this.dom.hudChapterBanner.classList.add('hidden');
-        this.dom.hudTutorial.classList.add('hidden');
+        this.setHudFlag(this.dom.hudChapterBanner, 'hidden', true);
+        this.setHudFlag(this.dom.hudTutorial, 'hidden', true);
         this.dom.hud.classList.add('hidden');
         this.dom.overlay.classList.add('hidden');
         this.dom.defeatOverlay.classList.add('hidden');
@@ -2681,53 +2821,68 @@ export class GameEngine {
     const snap = this.campaignManager?.getProgressSnapshot();
     if (!snap) return;
 
-    this.dom.hudCampaignChapter.textContent = snap.activeChapterTitle ?? 'CAMPAIGN COMPLETED';
+    this.setHudText(this.dom.hudCampaignChapter, snap.activeChapterTitle ?? 'CAMPAIGN COMPLETED');
 
     if (snap.activePrimaryObjective) {
       const progressSuffix =
         snap.activePrimaryObjective.total > 1
           ? ` (${snap.activePrimaryObjective.progress}/${snap.activePrimaryObjective.total})`
           : '';
-      this.dom.hudCampaignObjective.textContent = `${snap.activePrimaryObjective.title}${progressSuffix}`;
-      this.dom.hudCampaignDetail.textContent = snap.activePrimaryObjective.description;
+      this.setHudText(
+        this.dom.hudCampaignObjective,
+        `${snap.activePrimaryObjective.title}${progressSuffix}`,
+      );
+      this.setHudText(this.dom.hudCampaignDetail, snap.activePrimaryObjective.description);
     } else {
-      this.dom.hudCampaignObjective.textContent =
-        snap.state === 'COMPLETED' ? 'ITERATION COMPLETE' : 'PROCEED';
-      this.dom.hudCampaignDetail.textContent =
+      this.setHudText(
+        this.dom.hudCampaignObjective,
+        snap.state === 'COMPLETED' ? 'ITERATION COMPLETE' : 'PROCEED',
+      );
+      this.setHudText(
+        this.dom.hudCampaignDetail,
         snap.state === 'COMPLETED'
           ? 'Core continuity stabilized.'
-          : 'Awaiting next sector objective.';
+          : 'Awaiting next sector objective.',
+      );
     }
 
-    const chapterOptCompleted = snap.activeOptionalObjectives.filter(
-      (o) => o.state === 'COMPLETED',
-    ).length;
+    let chapterOptCompleted = 0;
     const chapterOptTotal = snap.activeOptionalObjectives.length;
-    this.dom.hudCampaignOptional.textContent =
+    for (let i = 0; i < chapterOptTotal; i++) {
+      if (snap.activeOptionalObjectives[i]!.state === 'COMPLETED') {
+        chapterOptCompleted += 1;
+      }
+    }
+    this.setHudText(
+      this.dom.hudCampaignOptional,
       chapterOptTotal > 0
         ? `OPTIONAL OBJECTIVES: ${chapterOptCompleted}/${chapterOptTotal}`
-        : `OPTIONAL OBJECTIVES: ${snap.optionalCompletedCount}/${snap.optionalTotalCount}`;
-    this.dom.hudCampaignCheckpoint.textContent = snap.activeCheckpointLabel
-      ? `CHECKPOINT: ${snap.activeCheckpointLabel}`
-      : 'CHECKPOINT: NONE';
+        : `OPTIONAL OBJECTIVES: ${snap.optionalCompletedCount}/${snap.optionalTotalCount}`,
+    );
+    this.setHudText(
+      this.dom.hudCampaignCheckpoint,
+      snap.activeCheckpointLabel
+        ? `CHECKPOINT: ${snap.activeCheckpointLabel}`
+        : 'CHECKPOINT: NONE',
+    );
 
     const banner = snap.activeChapterPresentation;
     if (banner && this.stateMachine.isPlaying()) {
-      this.dom.hudChapterBannerEyebrow.textContent = banner.headerLabel;
-      this.dom.hudChapterBannerTitle.textContent = banner.title;
-      this.dom.hudChapterBannerSub.textContent = banner.subtitle;
-      this.dom.hudChapterBanner.classList.remove('hidden');
+      this.setHudText(this.dom.hudChapterBannerEyebrow, banner.headerLabel);
+      this.setHudText(this.dom.hudChapterBannerTitle, banner.title);
+      this.setHudText(this.dom.hudChapterBannerSub, banner.subtitle);
+      this.setHudFlag(this.dom.hudChapterBanner, 'hidden', false);
     } else {
-      this.dom.hudChapterBanner.classList.add('hidden');
+      this.setHudFlag(this.dom.hudChapterBanner, 'hidden', true);
     }
 
     const tutorial = snap.activeTutorial;
     if (tutorial && this.stateMachine.isPlaying()) {
-      this.dom.hudTutorialTitle.textContent = tutorial.title;
-      this.dom.hudTutorialPrompt.textContent = tutorial.prompt;
-      this.dom.hudTutorial.classList.remove('hidden');
+      this.setHudText(this.dom.hudTutorialTitle, tutorial.title);
+      this.setHudText(this.dom.hudTutorialPrompt, tutorial.prompt);
+      this.setHudFlag(this.dom.hudTutorial, 'hidden', false);
     } else {
-      this.dom.hudTutorial.classList.add('hidden');
+      this.setHudFlag(this.dom.hudTutorial, 'hidden', true);
     }
   }
 
@@ -2801,7 +2956,27 @@ export class GameEngine {
     this.stateMachine.transition('READY');
   };
 
+  private readonly handleVisibilityChange = (): void => {
+    if (typeof document === 'undefined') return;
+    if (document.hidden) {
+      this.loop.resetClock();
+      this.input.clearState();
+      this.playerController?.clearTransientInputs();
+      if (this.stateMachine.state === 'PLAYING' && this.stateMachine.canTransition('PAUSED')) {
+        this.stateMachine.transition('PAUSED');
+        this.input.exitPointerLock();
+      }
+    } else {
+      this.loop.resetClock();
+    }
+  };
+
   private readonly handleWindowKeyDown = (event: KeyboardEvent): void => {
+    if (event.code === 'F3') {
+      event.preventDefault();
+      this.togglePerformanceOverlay();
+      return;
+    }
     if (event.code === 'Tab' && this.uiScreenController?.getActiveSubModal() !== 'NONE') {
       this.uiScreenController?.handleTabKey(event);
       return;
@@ -2927,9 +3102,12 @@ export class GameEngine {
   }
 
   private applyUserSettings(snap: UserSettingsSnapshot): void {
-    this.renderSystem.applyGraphicsSettings(snap.graphics);
-    this.sceneManager.applyGraphicsSettings(snap.graphics);
-    this.combatEffects.applyGraphicsSettings(snap.graphics);
+    this.cachedUserSettings = snap;
+    this.adaptiveQuality.setPreset(snap.graphics.preset);
+    const effectiveGraphics = this.adaptiveQuality.buildEffectiveSettings(snap.graphics);
+    this.renderSystem.applyGraphicsSettings(effectiveGraphics);
+    this.sceneManager.applyGraphicsSettings(effectiveGraphics);
+    this.combatEffects.applyGraphicsSettings(effectiveGraphics);
 
     this.input.setMouseSensitivity(snap.controls.mouseSensitivity);
     this.input.setToggleCrouch(snap.controls.toggleCrouch);
@@ -3018,5 +3196,28 @@ export class GameEngine {
       default:
         return 'TIP: Toggle Diagnostic Mode [Q] for weak points, press [F] to Phase Dash, [SPACE] to Jump, and [H] for Vitality Recovery (refill at [E] Recovery Stations).';
     }
+  }
+
+  private setHudText(el: HTMLElement, nextText: string): void {
+    if (this.hudTextCache.get(el) === nextText) return;
+    this.hudTextCache.set(el, nextText);
+    el.textContent = nextText;
+  }
+
+  private setHudWidth(el: HTMLElement, nextWidth: string): void {
+    if (this.hudWidthCache.get(el) === nextWidth) return;
+    this.hudWidthCache.set(el, nextWidth);
+    el.style.width = nextWidth;
+  }
+
+  private setHudFlag(el: HTMLElement, cls: string, active: boolean): void {
+    let flags = this.hudFlagCache.get(el);
+    if (!flags) {
+      flags = new Map<string, boolean>();
+      this.hudFlagCache.set(el, flags);
+    }
+    if (flags.get(cls) === active) return;
+    flags.set(cls, active);
+    el.classList.toggle(cls, active);
   }
 }

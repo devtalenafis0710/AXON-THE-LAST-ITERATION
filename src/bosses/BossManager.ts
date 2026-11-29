@@ -526,10 +526,15 @@ export class BossManager {
     this.projectiles.update(dt, this.physics, this.combatSystem, currentReality);
   }
 
-  updateVisuals(frameDelta: number, currentReality: RealityMode, isPlaying: boolean): void {
+  updateVisuals(
+    frameDelta: number,
+    currentReality: RealityMode,
+    isPlaying: boolean,
+    alpha = 1,
+  ): void {
     if (this.disposed) return;
     for (const entry of this.bosses.values()) {
-      entry.boss.updateVisuals(isPlaying ? frameDelta : 0, currentReality);
+      entry.boss.updateVisuals(isPlaying ? frameDelta : 0, currentReality, alpha);
     }
     if (isPlaying) {
       this.coreManager.updateVisuals(frameDelta);

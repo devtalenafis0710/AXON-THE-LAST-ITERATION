@@ -122,6 +122,9 @@ export class EnemyEntity implements CombatTarget {
 
   private readonly tmpEyePos = { x: 0, y: 0, z: 0 };
   private readonly tmpWpPos = { x: 0, y: 0, z: 0 };
+  private readonly prevVisualPos = { x: 0, y: 0, z: 0 };
+  private readonly interpVisualPos = { x: 0, y: 0, z: 0 };
+  private prevVisualYaw = 0;
 
   constructor(
     spawn: EnemySpawnDefinition,
@@ -245,11 +248,16 @@ export class EnemyEntity implements CombatTarget {
   ): void {
     if (this.disposed || this.isDead || dt <= 0) return;
 
+    const pos = this.movement.position;
+    this.prevVisualPos.x = pos.x;
+    this.prevVisualPos.y = pos.y;
+    this.prevVisualPos.z = pos.z;
+    this.prevVisualYaw = this.movement.rotationYaw;
+
     this.totalTimeSeconds += dt;
     this.lastActiveReality = currentReality;
     this.activePlayerPos = playerEyePos;
 
-    const pos = this.movement.position;
     this.tmpEyePos.x = pos.x;
     this.tmpEyePos.y = pos.y + 0.15;
     this.tmpEyePos.z = pos.z;
@@ -312,10 +320,20 @@ export class EnemyEntity implements CombatTarget {
     return this.effectiveConfig.attack.telegraphDuration;
   }
 
-  updateVisuals(frameDelta: number, currentReality: RealityMode): void {
+  updateVisuals(frameDelta: number, currentReality: RealityMode, alpha = 1): void {
     if (this.disposed || !this.visual) return;
     this.lastActiveReality = currentReality;
-    this.visual.syncTransform(this.movement.position, this.movement.rotationYaw);
+    const t = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+    const currPos = this.movement.position;
+    const currYaw = this.movement.rotationYaw;
+    this.interpVisualPos.x = this.prevVisualPos.x + (currPos.x - this.prevVisualPos.x) * t;
+    this.interpVisualPos.y = this.prevVisualPos.y + (currPos.y - this.prevVisualPos.y) * t;
+    this.interpVisualPos.z = this.prevVisualPos.z + (currPos.z - this.prevVisualPos.z) * t;
+    let yawDiff = currYaw - this.prevVisualYaw;
+    while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+    while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+    const interpYaw = this.prevVisualYaw + yawDiff * t;
+    this.visual.syncTransform(this.interpVisualPos, interpYaw);
 
     this.visualSnapshot.state = this.fsm.state;
     this.visualSnapshot.phase = this.activePhase;
@@ -406,7 +424,16 @@ export class EnemyEntity implements CombatTarget {
     this.behaviour.onReset?.(this.createBehaviourContext(0, this.lastActiveReality));
     this.setCollidersEnabled(true);
     this.syncTransforms();
+    this.snapVisualPresentation();
     this.visual?.resetVisuals();
+  }
+
+  snapVisualPresentation(): void {
+    const pos = this.movement.position;
+    this.prevVisualPos.x = pos.x;
+    this.prevVisualPos.y = pos.y;
+    this.prevVisualPos.z = pos.z;
+    this.prevVisualYaw = this.movement.rotationYaw;
   }
 
   dispose(): void {
@@ -538,6 +565,7 @@ export class EnemyEntity implements CombatTarget {
 
     this.movement.setPositionImmediate(bestCandidate);
     this.syncTransforms();
+    this.snapVisualPresentation();
     return true;
   }
 

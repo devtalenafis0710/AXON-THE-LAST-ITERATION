@@ -108,7 +108,11 @@ export class CausalityController {
   private readonly consequenceHistory: CausalConsequenceEntry[] = [];
 
   private shuttlePosition: Vec3Tuple = { ...CAUSALITY_SHUTTLE_POSITIONS.disengaged };
+  private readonly prevShuttlePosition = { ...CAUSALITY_SHUTTLE_POSITIONS.disengaged };
   private backupPistonPosition: Vec3Tuple = { ...CAUSALITY_PISTON_POSITIONS.stowed };
+  private readonly prevBackupPistonPosition = { ...CAUSALITY_PISTON_POSITIONS.stowed };
+  private readonly tmpInterpShuttle: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
+  private readonly tmpInterpPiston: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
   private activeTranslations: KinematicTranslation[] = [];
   private currentTarget: CausalityTargetInfo | null = null;
   private lastKnownReality: RealityMode = 'RENDERED';
@@ -156,6 +160,10 @@ export class CausalityController {
 
   get isEmergencyRechargeAvailable(): boolean {
     return this.emergencyRechargeAvailable;
+  }
+
+  get hasActiveMachineryMotion(): boolean {
+    return this.activeTranslations.length > 0;
   }
 
   /**
@@ -292,6 +300,12 @@ export class CausalityController {
    * deterministically with `fixedDt`.
    */
   update(fixedDt: number): void {
+    this.prevShuttlePosition.x = this.shuttlePosition.x;
+    this.prevShuttlePosition.y = this.shuttlePosition.y;
+    this.prevShuttlePosition.z = this.shuttlePosition.z;
+    this.prevBackupPistonPosition.x = this.backupPistonPosition.x;
+    this.prevBackupPistonPosition.y = this.backupPistonPosition.y;
+    this.prevBackupPistonPosition.z = this.backupPistonPosition.z;
     if (fixedDt <= 0 || this.activeTranslations.length === 0) return;
 
     const remaining: KinematicTranslation[] = [];
@@ -347,6 +361,7 @@ export class CausalityController {
     this.activeTranslations = [];
     this.shuttlePosition = { ...CAUSALITY_SHUTTLE_POSITIONS.disengaged };
     this.backupPistonPosition = { ...CAUSALITY_PISTON_POSITIONS.stowed };
+    this.snapVisualPresentation();
     this.setTarget(null);
     this.syncPhysicalBarriersAndPositions();
     this.emitStateChanged();
@@ -366,6 +381,7 @@ export class CausalityController {
       this.backupPowerState === 'ACTIVE'
         ? { ...CAUSALITY_PISTON_POSITIONS.active }
         : { ...CAUSALITY_PISTON_POSITIONS.stowed };
+    this.snapVisualPresentation();
     this.setTarget(null);
     this.syncPhysicalBarriersAndPositions();
     if (this.mainMachineryState === 'OPERATIONAL' && !this.mainRouteAccessible) {
@@ -398,6 +414,41 @@ export class CausalityController {
       off();
     }
     this.visualDriver?.dispose?.();
+  }
+
+  /** Smoothly interpolate Causality machinery visuals between fixed simulation ticks. */
+  syncInterpolatedVisuals(alpha: number): void {
+    if (this.activeTranslations.length === 0) return;
+    const t = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+    this.tmpInterpShuttle.x =
+      this.prevShuttlePosition.x + (this.shuttlePosition.x - this.prevShuttlePosition.x) * t;
+    this.tmpInterpShuttle.y =
+      this.prevShuttlePosition.y + (this.shuttlePosition.y - this.prevShuttlePosition.y) * t;
+    this.tmpInterpShuttle.z =
+      this.prevShuttlePosition.z + (this.shuttlePosition.z - this.prevShuttlePosition.z) * t;
+    this.tmpInterpPiston.x =
+      this.prevBackupPistonPosition.x +
+      (this.backupPistonPosition.x - this.prevBackupPistonPosition.x) * t;
+    this.tmpInterpPiston.y =
+      this.prevBackupPistonPosition.y +
+      (this.backupPistonPosition.y - this.prevBackupPistonPosition.y) * t;
+    this.tmpInterpPiston.z =
+      this.prevBackupPistonPosition.z +
+      (this.backupPistonPosition.z - this.prevBackupPistonPosition.z) * t;
+
+    this.objectDriver?.setObjectPosition(CAUSALITY_MAIN_SHUTTLE_ID, this.tmpInterpShuttle);
+    this.visualDriver?.setObjectPosition?.(CAUSALITY_MAIN_SHUTTLE_ID, this.tmpInterpShuttle);
+    this.objectDriver?.setObjectPosition(CAUSALITY_BACKUP_PISTON_ID, this.tmpInterpPiston);
+    this.visualDriver?.setObjectPosition?.(CAUSALITY_BACKUP_PISTON_ID, this.tmpInterpPiston);
+  }
+
+  snapVisualPresentation(): void {
+    this.prevShuttlePosition.x = this.shuttlePosition.x;
+    this.prevShuttlePosition.y = this.shuttlePosition.y;
+    this.prevShuttlePosition.z = this.shuttlePosition.z;
+    this.prevBackupPistonPosition.x = this.backupPistonPosition.x;
+    this.prevBackupPistonPosition.y = this.backupPistonPosition.y;
+    this.prevBackupPistonPosition.z = this.backupPistonPosition.z;
   }
 
   private handleCircuitAnchorRepaired(): void {
