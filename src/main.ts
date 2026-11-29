@@ -1,5 +1,6 @@
 import './styles/main.css';
 import { GameEngine, type EngineUIDom } from './core/GameEngine';
+import type { MobileControlsDom } from './ui/mobile/MobileControlsOverlay';
 import type { UIScreenDomElements } from './ui/UIScreenController';
 import type { JournalTabId, SettingsTabId } from './ui/UITypes';
 
@@ -57,6 +58,8 @@ const uiScreenDom: UIScreenDomElements = {
   pauseJournalBtn: queryRequiredElement<HTMLButtonElement>('pause-journal-btn'),
   pauseHowToPlayBtn: queryRequiredElement<HTMLButtonElement>('pause-how-to-play-btn'),
   pauseTitleBtn: queryRequiredElement<HTMLButtonElement>('pause-title-btn'),
+  pauseFullscreenBtn: queryRequiredElement<HTMLButtonElement>('pause-fullscreen-btn'),
+  pauseSubtitle: queryRequiredElement<HTMLElement>('pause-subtitle'),
 
   settingsModal: queryRequiredElement<HTMLElement>('settings-modal'),
   settingsCloseBtn: queryRequiredElement<HTMLButtonElement>('settings-close-btn'),
@@ -73,10 +76,17 @@ const uiScreenDom: UIScreenDomElements = {
   gfxEffectsSelect: queryRequiredElement<HTMLSelectElement>('gfx-effects-select'),
   gfxFovSlider: queryRequiredElement<HTMLInputElement>('gfx-fov-slider'),
   gfxFovValue: queryRequiredElement<HTMLElement>('gfx-fov-value'),
+  gfxShowPerfToggle: queryRequiredElement<HTMLInputElement>('gfx-show-perf-toggle'),
   gfxResetBtn: queryRequiredElement<HTMLButtonElement>('gfx-reset-btn'),
 
   ctrlInvertYToggle: queryRequiredElement<HTMLInputElement>('ctrl-invert-y'),
   ctrlToggleCrouchToggle: queryRequiredElement<HTMLInputElement>('ctrl-toggle-crouch'),
+  ctrlInputModeSelect: queryRequiredElement<HTMLSelectElement>('ctrl-input-mode'),
+  ctrlTouchSensitivitySlider: queryRequiredElement<HTMLInputElement>('ctrl-touch-sensitivity'),
+  ctrlTouchSensitivityValue: queryRequiredElement<HTMLElement>('ctrl-touch-sensitivity-value'),
+  ctrlJoystickModeSelect: queryRequiredElement<HTMLSelectElement>('ctrl-joystick-mode'),
+  ctrlSprintModeSelect: queryRequiredElement<HTMLSelectElement>('ctrl-sprint-mode'),
+  ctrlResetTutorialsBtn: queryRequiredElement<HTMLButtonElement>('ctrl-reset-tutorials-btn'),
   ctrlResetBtn: queryRequiredElement<HTMLButtonElement>('ctrl-reset-btn'),
 
   a11yOpacitySlider: queryRequiredElement<HTMLInputElement>('a11y-opacity-slider'),
@@ -85,6 +95,7 @@ const uiScreenDom: UIScreenDomElements = {
   a11yReducedMotionToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-motion'),
   a11yReducedShakeToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-shake'),
   a11yReducedFlashToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-flash'),
+  a11yHudModeSelect: queryRequiredElement<HTMLSelectElement>('a11y-hud-mode'),
   a11yResetBtn: queryRequiredElement<HTMLButtonElement>('a11y-reset-btn'),
 
   journalModal: queryRequiredElement<HTMLElement>('journal-modal'),
@@ -106,6 +117,32 @@ const uiScreenDom: UIScreenDomElements = {
   confirmBody: queryRequiredElement<HTMLElement>('confirm-body'),
   confirmAcceptBtn: queryRequiredElement<HTMLButtonElement>('confirm-accept-btn'),
   confirmCancelBtn: queryRequiredElement<HTMLButtonElement>('confirm-cancel-btn'),
+};
+
+const mobileControlsDom: MobileControlsDom = {
+  root: queryRequiredElement<HTMLElement>('mobile-controls'),
+  joystickZone: queryRequiredElement<HTMLElement>('touch-joystick-zone'),
+  joystickBase: queryRequiredElement<HTMLElement>('touch-joystick-base'),
+  joystickKnob: queryRequiredElement<HTMLElement>('touch-joystick-knob'),
+  lookZone: queryRequiredElement<HTMLElement>('touch-look-zone'),
+  fireBtn: queryRequiredElement<HTMLButtonElement>('touch-fire-btn'),
+  aimBtn: queryRequiredElement<HTMLButtonElement>('touch-aim-btn'),
+  interactBtn: queryRequiredElement<HTMLButtonElement>('touch-interact-btn'),
+  jumpBtn: queryRequiredElement<HTMLButtonElement>('touch-jump-btn'),
+  crouchBtn: queryRequiredElement<HTMLButtonElement>('touch-crouch-btn'),
+  dashBtn: queryRequiredElement<HTMLButtonElement>('touch-dash-btn'),
+  unrenderBtn: queryRequiredElement<HTMLButtonElement>('touch-unrender-btn'),
+  sprintBtn: queryRequiredElement<HTMLButtonElement>('touch-sprint-btn'),
+  pauseBtn: queryRequiredElement<HTMLButtonElement>('touch-pause-btn'),
+  moreToggleBtn: queryRequiredElement<HTMLButtonElement>('touch-more-btn'),
+  secondaryTray: queryRequiredElement<HTMLElement>('touch-secondary-tray'),
+  healBtn: queryRequiredElement<HTMLButtonElement>('touch-heal-btn'),
+  reloadBtn: queryRequiredElement<HTMLButtonElement>('touch-reload-btn'),
+  swapWeaponBtn: queryRequiredElement<HTMLButtonElement>('touch-swap-btn'),
+  landscapeHint: document.getElementById('mobile-landscape-hint'),
+  landscapeDismissBtn: document.getElementById(
+    'mobile-landscape-dismiss',
+  ) as HTMLButtonElement | null,
 };
 
 const dom: EngineUIDom = {
@@ -227,6 +264,8 @@ const dom: EngineUIDom = {
   subtitleText: queryRequiredElement<HTMLElement>('subtitle-text'),
   overlayError: queryRequiredElement<HTMLElement>('overlay-error'),
   uiScreenDom,
+  mobileControlsDom,
+  titleInputModeNote: document.getElementById('title-input-mode-note'),
   hudDifficultyBadge: queryRequiredElement<HTMLElement>('hud-difficulty-badge'),
   defeatHint: queryRequiredElement<HTMLElement>('defeat-hint'),
   defeatTitleButton: queryRequiredElement<HTMLButtonElement>('defeat-title-btn'),

@@ -20,8 +20,9 @@ Complete directory of player guides, game design records, special mechanism docu
 - [Campaign Content Inventory](./CAMPAIGN_CONTENT_INVENTORY.md) & [Dialogue Script](./DIALOGUE_SCRIPT.md) & [Narrative Trigger Map](./NARRATIVE_TRIGGER_MAP.md)
 
 ## Technical Architecture
-- [Technical Architecture](./TECHNICAL_ARCHITECTURE.md) — Subsystem architecture across rendering, Rapier 3D physics, performance telemetry, weapons, UNRENDER, Causality, bosses, and audio
+- [Technical Architecture](./TECHNICAL_ARCHITECTURE.md) — Subsystem architecture across rendering, Rapier 3D physics, unified input, performance telemetry, weapons, UNRENDER, Causality, bosses, and audio
 - [Performance Optimization Report](./PERFORMANCE_OPTIMIZATION_REPORT.md) — Phase 23 root-cause fixes (`AUTO` preset, Retina DPR caps, light pooling, shadow dirty flags, sector culling, render interpolation, zero-alloc telemetry)
+- [Cross-Platform UX Optimization Report](./CROSS_PLATFORM_UX_OPTIMIZATION_REPORT.md) — Phase 24 unified desktop/touch input, mobile controls, minimalist HUD, centralized notifications, and mobile rendering/audio stabilization
 - [Developer Guide](./DEVELOPER_GUIDE.md) — Repository layout, init lifecycle, chunk splitting, and build scripts
 - [UI & UX Design](./UI_UX_DESIGN.md) — Palette, HUD hierarchy, Contextual Causality Card, Settings/Journal modals
 - [Animation and Effects](./ANIMATION_AND_EFFECTS.md) & [Visual Design Guide](./VISUAL_DESIGN_GUIDE.md) & [Visual Asset Manifest](./VISUAL_ASSET_MANIFEST.md)

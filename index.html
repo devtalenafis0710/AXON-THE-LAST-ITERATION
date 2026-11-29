@@ -3,9 +3,9 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description"
-    content="AXON: THE LAST ITERATION — Every escape has happened before. A browser-based first-person 3D sci-fi action-puzzle adventure." />
+    content="AXON: THE LAST ITERATION — Every escape has happened before. A cross-platform 3D sci-fi action-puzzle adventure for desktop and mobile browsers." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <title>AXON: THE LAST ITERATION</title>
 </head>
@@ -25,59 +25,59 @@
       </div>
       <div id="damage-fx" class="damage-fx" aria-hidden="true"></div>
 
-      <!-- Top-Left: Reality Indicator, Subject Vitality & Telemetry -->
+      <!-- Top-Left: Vitality, Reality State & Optional Telemetry -->
       <div class="hud-top-left">
-        <div class="hud-header-line">
-          <div class="hud-badge">AETHERION // SECTOR TELEMETRY</div>
+        <div class="hud-header-line hud-detailed-only">
+          <div class="hud-badge">AETHERION // TELEMETRY</div>
           <span id="hud-difficulty-badge" class="hud-difficulty-badge">STANDARD</span>
         </div>
-        <div class="hud-sub">SUBJECT: NK-07</div>
+        <div class="hud-sub hud-detailed-only">SUBJECT: NK-07</div>
         <div class="hud-health-row">
           <div class="hud-health-header">
-            <span>CONSCIOUSNESS INTEGRITY</span>
-            <span id="hud-health-value">100 / 100 HP</span>
+            <span>VITALITY</span>
+            <span id="hud-health-value">100 / 100</span>
           </div>
           <div class="hud-health-track">
             <div id="hud-health-bar" class="hud-health-bar"></div>
           </div>
         </div>
         <div class="hud-reality-row">
-          <div id="hud-reality" class="hud-reality is-rendered">RENDERED MODE</div>
-          <div id="hud-status" class="hud-status">GROUNDED</div>
+          <div id="hud-reality" class="hud-reality is-rendered">RENDERED</div>
+          <div id="hud-status" class="hud-status hud-detailed-only">GROUNDED</div>
         </div>
-        <div class="hud-telemetry-list">
-          <div id="hud-puzzle" class="hud-puzzle">CALIBRATION SEQUENCE 01 // 0/3</div>
-          <div id="hud-combat" class="hud-puzzle">COMBAT SECTOR 01 // 0/3 TARGETS</div>
+        <div class="hud-telemetry-list hud-detailed-only">
+          <div id="hud-puzzle" class="hud-puzzle">CALIBRATION 01 // 0/3</div>
+          <div id="hud-combat" class="hud-puzzle">COMBAT SECTOR 01 // 0/3</div>
           <div id="hud-encounter" class="hud-puzzle hidden">ENCOUNTER // ACTIVE</div>
           <div id="hud-cores" class="hud-puzzle">GUARDIAN CORES // 0/3</div>
         </div>
         <aside id="hud-causality-card" class="hud-causality-card hidden" role="status">
           <div class="hud-causality-header">
-            <span class="hud-causality-title">CAUSALITY PROTOCOL</span>
+            <span class="hud-causality-title">FOUNDRY GRID</span>
             <span id="hud-causality-circuit" class="hud-causality-badge is-fault">CIRCUIT FAULTY</span>
           </div>
-          <div id="hud-causality-power" class="hud-causality-line">GRID: STANDBY // MAIN: OFFLINE</div>
-          <div id="hud-causality-route" class="hud-causality-line">ROUTE: MAIN SEALED // MAINT SEALED</div>
+          <div id="hud-causality-power" class="hud-causality-line hud-detailed-only">GRID: STANDBY // MAIN: OFFLINE</div>
+          <div id="hud-causality-route" class="hud-causality-line hud-detailed-only">MAIN: SEALED // MAINT: SEALED</div>
           <div id="hud-causality-consequence" class="hud-causality-consequence"></div>
         </aside>
       </div>
 
-      <!-- Top-Right: Chapter, Objective & Archive Progress -->
+      <!-- Top-Right: Primary Objective & Detailed Campaign Meta -->
       <div id="hud-campaign" class="hud-top-right">
-        <div id="hud-campaign-chapter" class="hud-campaign-chapter">PROLOGUE — WAKE UP</div>
-        <div class="hud-campaign-label">PRIMARY OBJECTIVE</div>
+        <div id="hud-campaign-chapter" class="hud-campaign-chapter hud-detailed-only">PROLOGUE — WAKE UP</div>
+        <div class="hud-campaign-label">OBJECTIVE</div>
         <div id="hud-campaign-objective" class="hud-campaign-objective">AWAKEN</div>
         <div id="hud-campaign-detail" class="hud-campaign-detail">Initialize inside Containment Cell NK-07.</div>
-        <div class="hud-campaign-meta">
+        <div class="hud-campaign-meta hud-detailed-only">
           <div id="hud-campaign-optional" class="hud-campaign-optional">OPTIONAL: 0/3</div>
-          <div id="hud-archive-count" class="hud-campaign-optional">RESEARCH ARCHIVES // 0/10</div>
+          <div id="hud-archive-count" class="hud-campaign-optional">ARCHIVES // 0/10</div>
         </div>
-        <div id="hud-campaign-checkpoint" class="hud-campaign-checkpoint">CHECKPOINT: Containment Cell NK-07</div>
+        <div id="hud-campaign-checkpoint" class="hud-campaign-checkpoint hud-detailed-only">CHECKPOINT: Containment Cell NK-07</div>
       </div>
 
       <!-- Archive Toast Card -->
       <aside id="hud-archive-card" class="hud-archive-card hidden" role="status">
-        <div id="hud-archive-code" class="hud-archive-code">ARC-00 // [E] CLOSE</div>
+        <div id="hud-archive-code" class="hud-archive-code">ARC-00 // CLOSE</div>
         <div id="hud-archive-title" class="hud-archive-title">Archive Entry</div>
         <div id="hud-archive-speaker" class="hud-archive-speaker">DR. MIRA SEN [ARCHIVE]</div>
         <div id="hud-archive-body" class="hud-archive-body"></div>
@@ -93,11 +93,11 @@
       <!-- Contextual Tutorial Pill -->
       <div id="hud-tutorial" class="hud-tutorial hidden" role="status">
         <div id="hud-tutorial-title" class="hud-tutorial-title">LOCOMOTION</div>
-        <div id="hud-tutorial-prompt" class="hud-tutorial-prompt">Move with [WASD]</div>
+        <div id="hud-tutorial-prompt" class="hud-tutorial-prompt">Move with WASD</div>
       </div>
 
       <!-- Top-Center Status & Boss Bar -->
-      <div id="hud-warning" class="hud-warning hidden" role="status"></div>
+      <div id="hud-warning" class="hud-warning hidden" role="status" aria-live="polite"></div>
       <div id="hud-boss" class="hud-boss hidden" role="status">
         <div class="hud-boss-top">
           <div>
@@ -140,8 +140,8 @@
       <div id="hud-reticle" class="reticle" aria-hidden="true"></div>
       <div id="hud-prompt" class="hud-prompt hidden" role="status"></div>
 
-      <!-- Bottom-Left Minimal Controls Bar -->
-      <div class="hud-bottom-left">
+      <!-- Optional Detailed Controls Legend (hidden in Minimal & Immersive HUD modes) -->
+      <div class="hud-bottom-left hud-detailed-only">
         <span class="key-hint">WASD</span> Move
         <span class="key-hint">SHIFT</span> Sprint
         <span class="key-hint">CTRL</span> Crouch
@@ -157,12 +157,12 @@
         <span class="key-hint">ESC</span> Menu
       </div>
 
-      <!-- Bottom-Right UNRENDER, Vitality Recovery, Weapon & Phase Dash Cards -->
+      <!-- Bottom-Right Compact Ability & Weapon Strip -->
       <div class="hud-bottom-right">
         <div id="hud-unrender-card" class="hud-ability-card hud-unrender-card">
           <div class="hud-dash-header">
-            <span class="hud-dash-label">Q — UNRENDER</span>
-            <span id="hud-unrender-energy" class="hud-unrender-energy">100% (20.0s)</span>
+            <span class="hud-dash-label">UNRENDER</span>
+            <span id="hud-unrender-energy" class="hud-unrender-energy">100%</span>
           </div>
           <div class="hud-unrender-subrow">
             <span id="hud-unrender-state" class="hud-dash-state is-ready">READY</span>
@@ -172,13 +172,13 @@
           </div>
         </div>
 
-        <div id="hud-healing-card" class="hud-ability-card hud-healing-card">
+        <div id="hud-healing-card" class="hud-ability-card hud-healing-card hud-compact-secondary">
           <div class="hud-dash-header">
-            <span class="hud-dash-label">H — VITALITY RECOVERY</span>
+            <span class="hud-dash-label">RECOVERY</span>
             <span id="hud-healing-charges" class="hud-healing-charges">3 / 3</span>
           </div>
-          <div class="hud-healing-subrow">
-            <span id="hud-healing-state" class="hud-dash-state is-ready">VITALITY FULL</span>
+          <div class="hud-healing-subrow hud-detailed-only">
+            <span id="hud-healing-state" class="hud-dash-state is-ready">FULL</span>
           </div>
           <div class="hud-dash-track">
             <div id="hud-healing-bar" class="hud-dash-bar is-healing"></div>
@@ -193,8 +193,8 @@
           <div class="hud-weapon-subrow">
             <span id="hud-weapon-state" class="hud-dash-state is-ready">READY</span>
             <div id="hud-weapon-slots" class="hud-weapon-slots">
-              <span id="hud-slot-p01" class="hud-weapon-slot is-active">[1] P-01</span>
-              <span id="hud-slot-ak47" class="hud-weapon-slot hidden">[2] AK-47</span>
+              <span id="hud-slot-p01" class="hud-weapon-slot is-active">P-01</span>
+              <span id="hud-slot-ak47" class="hud-weapon-slot hidden">AK-47</span>
             </div>
           </div>
           <div class="hud-dash-track">
@@ -202,13 +202,76 @@
           </div>
         </div>
 
-        <div class="hud-ability-card">
+        <div class="hud-ability-card hud-compact-secondary">
           <div class="hud-dash-header">
-            <span class="hud-dash-label">F — PHASE DASH</span>
+            <span class="hud-dash-label">PHASE DASH</span>
             <span id="hud-dash-state" class="hud-dash-state is-ready">READY</span>
           </div>
           <div class="hud-dash-track">
             <div id="hud-dash-bar" class="hud-dash-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE TOUCH CONTROLS OVERLAY (Visible only during active Touch Gameplay) -->
+      <div id="mobile-controls" class="mobile-controls hidden" aria-hidden="true">
+        <div id="mobile-landscape-hint" class="mobile-landscape-hint hidden" role="status">
+          <span>Rotate to landscape for best visibility</span>
+          <button id="mobile-landscape-dismiss" type="button" class="touch-hint-dismiss">OK</button>
+        </div>
+
+        <button id="touch-pause-btn" type="button" class="touch-pill-btn touch-pause-btn" aria-label="Pause Game">
+          PAUSE
+        </button>
+
+        <div id="touch-joystick-zone" class="touch-joystick-zone" aria-label="Movement Joystick">
+          <div id="touch-joystick-base" class="touch-joystick-base">
+            <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+          </div>
+        </div>
+
+        <button id="touch-sprint-btn" type="button" class="touch-pill-btn touch-sprint-btn" aria-label="Sprint">
+          SPRINT
+        </button>
+
+        <div id="touch-look-zone" class="touch-look-zone" aria-label="Camera Look Area">
+          <div class="touch-action-cluster">
+            <button id="touch-interact-btn" type="button" class="touch-action-btn touch-interact-btn is-contextual-idle" aria-label="Interact">
+              ACT
+            </button>
+            <button id="touch-unrender-btn" type="button" class="touch-action-btn touch-unrender-btn" aria-label="Toggle UNRENDER">
+              UNRENDER
+            </button>
+            <button id="touch-aim-btn" type="button" class="touch-action-btn touch-aim-btn" aria-label="Aim">
+              AIM
+            </button>
+            <button id="touch-fire-btn" type="button" class="touch-action-btn touch-fire-btn" aria-label="Fire Weapon">
+              FIRE
+            </button>
+            <button id="touch-jump-btn" type="button" class="touch-action-btn touch-jump-btn" aria-label="Jump">
+              JUMP
+            </button>
+            <button id="touch-crouch-btn" type="button" class="touch-action-btn touch-crouch-btn" aria-label="Crouch">
+              CROUCH
+            </button>
+            <button id="touch-dash-btn" type="button" class="touch-action-btn touch-dash-btn" aria-label="Phase Dash">
+              DASH
+            </button>
+            <button id="touch-more-btn" type="button" class="touch-action-btn touch-more-btn" aria-expanded="false" aria-label="More Actions">
+              MORE
+            </button>
+          </div>
+
+          <div id="touch-secondary-tray" class="touch-secondary-tray hidden">
+            <button id="touch-heal-btn" type="button" class="touch-pill-btn" aria-label="Vitality Recovery">
+              HEAL (3)
+            </button>
+            <button id="touch-reload-btn" type="button" class="touch-pill-btn" aria-label="Reload Weapon">
+              RELOAD
+            </button>
+            <button id="touch-swap-btn" type="button" class="touch-pill-btn hidden" aria-label="Switch Weapon">
+              SWAP
+            </button>
           </div>
         </div>
       </div>
@@ -224,7 +287,7 @@
             <circle cx="60" cy="60" r="14" class="sigil-core" />
           </svg>
         </div>
-        <p class="eyebrow">AETHERION SIMULATION // INITIALIZATION PROTOCOL</p>
+        <p class="eyebrow">AETHERION SIMULATION // INITIALIZATION</p>
         <h1 class="loading-title">AXON: THE LAST ITERATION</h1>
         <div class="loading-stage-row">
           <span id="loading-stage-text">STAGE 1/5 — INITIALIZING CORE ENGINE</span>
@@ -246,7 +309,7 @@
           <svg viewBox="0 0 640 420" class="aetherion-architecture-svg">
             <defs>
               <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#48D7F2" stop-opacity="0.32" />
+                <stop offset="0%" stop-color="#48D7F2" stop-opacity="0.28" />
                 <stop offset="55%" stop-color="#48D7F2" stop-opacity="0.06" />
                 <stop offset="100%" stop-color="#070B12" stop-opacity="0" />
               </radialGradient>
@@ -255,19 +318,17 @@
             <circle cx="320" cy="210" r="158" class="arch-ring-outer" />
             <circle cx="320" cy="210" r="112" class="arch-ring-mid" />
             <polygon points="320,42 465,210 320,378 175,210" class="arch-frame" />
-            <line x1="60" y1="210" x2="580" y2="210" class="arch-axis" />
-            <line x1="320" y1="20" x2="320" y2="400" class="arch-axis" />
             <circle cx="320" cy="210" r="34" class="arch-core" />
           </svg>
         </div>
 
         <div class="title-content-card">
-          <p class="eyebrow">AETHERION RESEARCH FACILITY // ITERATION 07</p>
+          <p class="eyebrow">AETHERION RESEARCH FACILITY</p>
           <h1 id="overlay-title" class="title-wordmark">AXON: THE LAST ITERATION</h1>
           <p id="overlay-subtitle" class="subtitle title-tagline">Every escape has happened before.</p>
 
           <div class="title-difficulty-row">
-            <label for="title-difficulty-select" class="difficulty-label">SIMULATION DIFFICULTY</label>
+            <label for="title-difficulty-select" class="difficulty-label">DIFFICULTY</label>
             <select id="title-difficulty-select" class="ui-select">
               <option value="STORY">STORY — Narrative Focus</option>
               <option value="STANDARD" selected>STANDARD — Canonical Balance</option>
@@ -276,7 +337,7 @@
           </div>
 
           <nav class="menu-button-stack" aria-label="Main Menu">
-            <button id="title-continue-btn" type="button" class="primary-btn hidden">CONTINUE (SESSION ONLY)</button>
+            <button id="title-continue-btn" type="button" class="primary-btn hidden">CONTINUE (SESSION)</button>
             <button id="start-btn" type="button" class="primary-btn">NEW GAME</button>
             <button id="title-settings-btn" type="button" class="secondary-btn">SETTINGS</button>
             <button id="title-how-to-play-btn" type="button" class="secondary-btn">HOW TO PLAY</button>
@@ -284,20 +345,16 @@
           </nav>
 
           <p id="overlay-error" class="error-text hidden"></p>
-
-          <div class="mobile-notice" role="note">
-            DESKTOP BROWSER REQUIRED — Pointer Lock, mouse look, and keyboard controls are required. Mobile touch
-            controls are not supported.
-          </div>
+          <p id="title-input-mode-note" class="input-mode-note">Desktop &amp; Touchscreen Ready</p>
         </div>
       </section>
 
       <!-- PAUSE MENU -->
       <section id="pause-screen" class="pause-screen hidden" aria-label="Pause Menu">
         <div class="overlay-card pause-card">
-          <p class="eyebrow">AETHERION // SIMULATION SUSPENDED</p>
+          <p class="eyebrow">SIMULATION SUSPENDED</p>
           <h1 class="pause-title">PAUSED</h1>
-          <p class="subtitle">Pointer lock released. Select an action to resume or configure systems.</p>
+          <p id="pause-subtitle" class="subtitle">Select an action to resume or configure systems.</p>
 
           <nav class="menu-button-stack" aria-label="Pause Menu Actions">
             <button id="pause-resume-btn" type="button" class="primary-btn">RESUME</button>
@@ -305,6 +362,7 @@
             <button id="pause-journal-btn" type="button" class="secondary-btn">RESEARCH JOURNAL</button>
             <button id="pause-settings-btn" type="button" class="secondary-btn">SETTINGS</button>
             <button id="pause-how-to-play-btn" type="button" class="secondary-btn">HOW TO PLAY</button>
+            <button id="pause-fullscreen-btn" type="button" class="secondary-btn hidden">ENTER FULLSCREEN</button>
             <button id="pause-title-btn" type="button" class="secondary-btn danger-outline-btn">RETURN TO TITLE</button>
           </nav>
         </div>
@@ -319,7 +377,7 @@
             <p class="eyebrow">SYSTEM CONFIGURATION</p>
             <h2>SETTINGS</h2>
           </div>
-          <button id="settings-close-btn" type="button" class="secondary-btn compact-btn">CLOSE [ESC]</button>
+          <button id="settings-close-btn" type="button" class="secondary-btn compact-btn">CLOSE</button>
         </div>
 
         <div class="tab-bar" role="tablist" aria-label="Settings Categories">
@@ -379,7 +437,7 @@
         <!-- GRAPHICS TAB -->
         <div id="settings-panel-graphics" class="tab-panel hidden">
           <div class="panel-toolbar">
-            <span class="panel-note">Changes apply live to WebGL rendering, shadows, lighting, and VFX pools.</span>
+            <span class="panel-note">Live WebGL quality, scaling, and shadow controls.</span>
             <button id="gfx-reset-btn" type="button" class="secondary-btn compact-btn">RESET GRAPHICS</button>
           </div>
           <div class="settings-list">
@@ -428,44 +486,77 @@
               <input id="gfx-fov-slider" type="range" min="65" max="95" step="1" value="75" />
               <span id="gfx-fov-value" class="setting-val">75°</span>
             </label>
+            <label class="setting-row" for="gfx-show-perf-toggle">
+              <span>Show Performance Stats (FPS / Frame Time)</span>
+              <input id="gfx-show-perf-toggle" type="checkbox" />
+            </label>
           </div>
         </div>
 
         <!-- CONTROLS TAB -->
         <div id="settings-panel-controls" class="tab-panel hidden">
           <div class="panel-toolbar">
-            <span class="panel-note">Aim with RMB, reload with R, switch weapons with 1 / 2 / Mouse Wheel, crouch with Left Ctrl, jump with Space, Phase Dash with F, and activate UNRENDER with Q.</span>
-            <button id="ctrl-reset-btn" type="button" class="secondary-btn compact-btn">RESET CONTROLS</button>
+            <span class="panel-note">Supports keyboard/mouse and multi-touch controls.</span>
+            <div class="panel-toolbar-actions">
+              <button id="ctrl-reset-tutorials-btn" type="button" class="secondary-btn compact-btn">RESET TUTORIALS</button>
+              <button id="ctrl-reset-btn" type="button" class="secondary-btn compact-btn">RESET CONTROLS</button>
+            </div>
           </div>
           <div class="settings-list">
+            <label class="setting-row" for="ctrl-input-mode">
+              <span>Input Mode</span>
+              <select id="ctrl-input-mode" class="ui-select">
+                <option value="AUTO" selected>AUTO (Detect Device)</option>
+                <option value="DESKTOP">DESKTOP (Keyboard &amp; Mouse)</option>
+                <option value="TOUCH">TOUCH (On-Screen Controls)</option>
+              </select>
+            </label>
             <label class="setting-row" for="sensitivity-slider">
               <span>Mouse Sensitivity</span>
               <input id="sensitivity-slider" type="range" min="0.2" max="2.5" step="0.05" value="1.0" />
               <span id="sensitivity-value" class="setting-val">1.00x</span>
+            </label>
+            <label class="setting-row" for="ctrl-touch-sensitivity">
+              <span>Touch Look Sensitivity</span>
+              <input id="ctrl-touch-sensitivity" type="range" min="0.2" max="2.5" step="0.05" value="1.0" />
+              <span id="ctrl-touch-sensitivity-value" class="setting-val">1.00x</span>
+            </label>
+            <label class="setting-row" for="ctrl-joystick-mode">
+              <span>Touch Joystick Behavior</span>
+              <select id="ctrl-joystick-mode" class="ui-select">
+                <option value="FLOATING" selected>FLOATING (Dynamic Origin)</option>
+                <option value="FIXED">FIXED (Anchored Pad)</option>
+              </select>
+            </label>
+            <label class="setting-row" for="ctrl-sprint-mode">
+              <span>Touch Sprint Control</span>
+              <select id="ctrl-sprint-mode" class="ui-select">
+                <option value="HOLD_BUTTON" selected>SPRINT BUTTON</option>
+                <option value="JOYSTICK_EDGE">JOYSTICK OUTER EDGE</option>
+              </select>
             </label>
             <label class="setting-row" for="ctrl-invert-y">
               <span>Invert Vertical Look (Y-Axis)</span>
               <input id="ctrl-invert-y" type="checkbox" />
             </label>
             <label class="setting-row" for="ctrl-toggle-crouch">
-              <span>Toggle Crouch (Left Ctrl)</span>
+              <span>Toggle Crouch (Desktop Left Ctrl)</span>
               <input id="ctrl-toggle-crouch" type="checkbox" />
             </label>
           </div>
           <div class="controls-grid">
-            <div><kbd>W A S D</kbd> Move</div>
-            <div><kbd>Shift</kbd> Sprint</div>
-            <div><kbd>Left Ctrl</kbd> Crouch / Duck</div>
-            <div><kbd>Space</kbd> Jump</div>
-            <div><kbd>F</kbd> Phase Dash</div>
-            <div><kbd>H</kbd> Vitality Recovery (Heal)</div>
-            <div><kbd>LMB</kbd> Fire (Semi / Full-Auto)</div>
-            <div><kbd>RMB</kbd> Optical Aim / Scope</div>
-            <div><kbd>R</kbd> Reload Active Weapon</div>
-            <div><kbd>1 / 2 / Wheel</kbd> Switch Weapons</div>
-            <div><kbd>Q</kbd> UNRENDER (Limited Energy)</div>
-            <div><kbd>E</kbd> Interact / Energy Terminals / Ammo / Archives</div>
-            <div><kbd>Esc</kbd> Pause / Close Menu</div>
+            <div><kbd>WASD</kbd> / Stick: Move</div>
+            <div><kbd>Shift</kbd> / Sprint: Sprint</div>
+            <div><kbd>Ctrl</kbd> / Crouch: Crouch</div>
+            <div><kbd>Space</kbd> / Jump: Jump</div>
+            <div><kbd>F</kbd> / Dash: Phase Dash</div>
+            <div><kbd>H</kbd> / Heal: Vitality Recovery</div>
+            <div><kbd>LMB</kbd> / Fire: Fire Weapon</div>
+            <div><kbd>RMB</kbd> / Aim: Optical Aim</div>
+            <div><kbd>R</kbd> / Reload: Reload</div>
+            <div><kbd>1/2</kbd> / Swap: Switch Weapon</div>
+            <div><kbd>Q</kbd> / UNRENDER: Switch Reality</div>
+            <div><kbd>E</kbd> / ACT: Interact</div>
           </div>
         </div>
 
@@ -476,6 +567,14 @@
             <button id="a11y-reset-btn" type="button" class="secondary-btn compact-btn">RESET ACCESSIBILITY</button>
           </div>
           <div class="settings-list">
+            <label class="setting-row" for="a11y-hud-mode">
+              <span>HUD Display Mode</span>
+              <select id="a11y-hud-mode" class="ui-select">
+                <option value="MINIMAL" selected>MINIMAL (Clean Immersion)</option>
+                <option value="DETAILED">DETAILED (Full Telemetry)</option>
+                <option value="IMMERSIVE">IMMERSIVE (Essential Warnings Only)</option>
+              </select>
+            </label>
             <div class="setting-row">
               <label class="checkbox-label">
                 <input id="subtitle-enabled-toggle" type="checkbox" checked />
@@ -515,10 +614,10 @@
       <div class="modal-card journal-modal-card">
         <div class="modal-header">
           <div>
-            <p class="eyebrow">AETHERION // DISCOVERED MEMORY INDEX</p>
+            <p class="eyebrow">AETHERION // MEMORY INDEX</p>
             <h2>RESEARCH JOURNAL</h2>
           </div>
-          <button id="journal-close-btn" type="button" class="secondary-btn compact-btn">CLOSE [ESC]</button>
+          <button id="journal-close-btn" type="button" class="secondary-btn compact-btn">CLOSE</button>
         </div>
 
         <div class="tab-bar" role="tablist" aria-label="Journal Sections">
@@ -567,31 +666,28 @@
       <div class="modal-card info-modal-card">
         <div class="modal-header">
           <div>
-            <p class="eyebrow">SUBJECT NK-07 // FIELD BRIEFING</p>
+            <p class="eyebrow">FIELD BRIEFING</p>
             <h2>HOW TO PLAY</h2>
           </div>
-          <button id="how-to-play-close-btn" type="button" class="secondary-btn compact-btn">CLOSE [ESC]</button>
+          <button id="how-to-play-close-btn" type="button" class="secondary-btn compact-btn">CLOSE</button>
         </div>
         <div class="info-sections">
           <div class="info-block">
-            <h3>UNRENDER [Q] — EXCLUSIVE DIAGNOSTIC POWER-UP</h3>
-            <p><strong>Rendered Mode</strong> is your primary simulation environment (Control Terminals, Ammo Supply Stations, solid cover, kinetic stability, and physical threats). Press <strong>Q</strong> to expend limited <strong>UNRENDER Energy</strong> and enter <strong>Diagnostic Mode</strong> to stabilize Geometry Anchors, cross hidden bridges, break shields, and strike dimensional weak points. Press <strong>Q</strong> again early to conserve unused energy, and recharge at <strong>Rendered-Mode Reality Energy Terminals [E]</strong> (locked during active Guardian encounters).</p>
+            <h3>DESKTOP &amp; TOUCHSCREEN CONTROLS</h3>
+            <p><strong>Desktop:</strong> Move with <strong>WASD</strong>, look with <strong>Mouse</strong>, fire with <strong>LMB</strong>, aim with <strong>RMB</strong>, reload with <strong>R</strong>, switch weapons with <strong>1 / 2 / Wheel</strong>, sprint with <strong>Shift</strong>, crouch with <strong>Ctrl</strong>, jump with <strong>Space</strong>, Phase Dash with <strong>F</strong>, heal with <strong>H</strong>, interact with <strong>E</strong>, and toggle UNRENDER with <strong>Q</strong>.</p>
+            <p><strong>Touchscreen:</strong> Move with the <strong>left virtual joystick</strong>, drag the <strong>right screen</strong> to look, tap <strong>FIRE / AIM / JUMP / CROUCH / DASH / UNRENDER</strong> on the right, tap <strong>ACT</strong> when interacting with terminals or anchors, and open <strong>MORE</strong> for <strong>HEAL / RELOAD / SWAP</strong>. Switch between Auto, Desktop, and Touch anytime in Settings.</p>
           </div>
           <div class="info-block">
-            <h3>TWO-WEAPON ARSENAL [LMB / RMB / R / 1 / 2 / WHEEL]</h3>
-            <p>Begin with the semi-automatic <strong>AETHER P-01</strong> handgun. Defeat <strong>SENTINEL</strong> to unlock the full-auto <strong>AETHER AK-47</strong> rifle with an integrated optical sight. Hold <strong>RMB</strong> to aim down sights, press <strong>R</strong> to reload, and resupply at <strong>Rendered-Mode Ammo Stations [E]</strong>.</p>
+            <h3>UNRENDER — DUAL-REALITY ABILITY</h3>
+            <p><strong>Rendered Mode</strong> is the physical facility (terminals, ammo stations, recovery stations, and solid cover). Activate <strong>UNRENDER</strong> to spend finite energy and reveal <strong>Diagnostic Mode</strong>—stabilizing Geometry Anchors, crossing hidden bridges, breaking shields, and exposing dimensional weak points. Deactivate early to conserve energy, and recharge at Rendered-Mode Reality Energy Terminals.</p>
           </div>
           <div class="info-block">
-            <h3>MOVEMENT, CROUCH, JUMP &amp; PHASE DASH [WASD / CTRL / SPACE / F]</h3>
-            <p>Hold <strong>Left Ctrl</strong> (or enable Toggle Crouch in Settings) to crouch behind low cover, lower enemy detection range, and pass beneath low-clearance baffles. Press <strong>Space</strong> to jump and <strong>F</strong> to Phase Dash through incoming hazards.</p>
-          </div>
-          <div class="info-block">
-            <h3>VITALITY RECOVERY [H] &amp; PHYSICAL SYSTEMS [E]</h3>
-            <p>Press <strong>H</strong> to channel Vitality Recovery (3 charges, 5.0 s cooldown; interrupted by damage or Phase Dash). Operate <strong>Rendered-Mode Control Terminals [E]</strong>, <strong>Ammo Supply Crates [E]</strong>, <strong>Recovery Stations [E]</strong>, and <strong>Diagnostic Geometry Anchors [E]</strong> across all five sectors.</p>
+            <h3>ARSENAL, RECOVERY &amp; CAUSALITY PROTOCOL</h3>
+            <p>Begin with the semi-auto <strong>AETHER P-01</strong> and unlock the full-auto <strong>AETHER AK-47</strong> after defeating SENTINEL. In Chapter 02 (Structural Foundry), repairing or bypassing the hidden Diagnostic circuit changes how the Power Distribution Terminal routes power and unlocks routes.</p>
           </div>
           <div class="info-block">
             <h3>GUARDIANS &amp; CHECKPOINTS</h3>
-            <p>Each Guardian protects a Core required to access the Central Core. Pre-boss and campaign checkpoints preserve your unlocked weapons, Guardian Cores, and minimum ammo/recovery floors automatically.</p>
+            <p>Each Guardian protects a Core needed for the Central Core. Campaign and Guardian checkpoints automatically preserve unlocked weapons, Guardian Cores, and minimum resource floors.</p>
           </div>
         </div>
       </div>
@@ -606,14 +702,13 @@
             <p class="eyebrow">AXON: THE LAST ITERATION</p>
             <h2>CREDITS</h2>
           </div>
-          <button id="standalone-credits-close-btn" type="button" class="secondary-btn compact-btn">CLOSE [ESC]</button>
+          <button id="standalone-credits-close-btn" type="button" class="secondary-btn compact-btn">CLOSE</button>
         </div>
         <div class="info-sections">
           <div class="info-block">
             <h3>PROJECT &amp; VERSION</h3>
             <p><strong>AXON: THE LAST ITERATION</strong> — Release Candidate <code>v1.0.0-rc.4</code>. Created and
-              directed by the repository owner (<code>nafisdevtale</code>; final public credit name subject to creator
-              confirmation).</p>
+              directed by the repository owner (<code>devtalenafis0710</code> / <code>nafisdevtale</code>).</p>
           </div>
           <div class="info-block">
             <h3>TECHNOLOGY ACKNOWLEDGEMENTS</h3>
@@ -655,11 +750,10 @@
     <!-- DEFEAT OVERLAY -->
     <div id="defeat-overlay" class="overlay hidden">
       <div class="overlay-card defeat-card">
-        <p class="eyebrow defeat-eyebrow">AETHERION // CONSCIOUSNESS INTEGRITY LOST</p>
+        <p class="eyebrow defeat-eyebrow">CONSCIOUSNESS INTEGRITY LOST</p>
         <h1>SUBJECT NK-07 NEUTRALIZED</h1>
         <p class="subtitle">Every escape has happened before.</p>
-        <p id="defeat-hint" class="defeat-hint">TIP: Switch to Diagnostic Mode [Q] to expose structural weak points, use
-          Phase Dash [F] to evade surges, and press [H] behind cover for Vitality Recovery.</p>
+        <p id="defeat-hint" class="defeat-hint">Use UNRENDER to expose structural weak points, Phase Dash to evade surges, and Vitality Recovery behind cover.</p>
         <div class="defeat-actions">
           <button id="restart-btn" type="button" class="primary-btn">RESTART SIMULATION</button>
           <button id="defeat-title-btn" type="button" class="secondary-btn">RETURN TO TITLE</button>
@@ -671,7 +765,7 @@
     <div id="complete-overlay" class="overlay hidden">
       <div class="overlay-card complete-card">
         <div id="ending-story-stage" class="ending-story-stage">
-          <p id="ending-eyebrow" class="eyebrow complete-eyebrow">AETHERION // ITERATION COMPLETE</p>
+          <p id="ending-eyebrow" class="eyebrow complete-eyebrow">ITERATION COMPLETE</p>
           <h1 id="ending-title">THE CAGE DISSOLVES</h1>
           <p id="ending-body" class="subtitle ending-body">Core continuity stabilized. Consciousness preserved beyond
             the loop.</p>
