@@ -155,3 +155,27 @@ src/
 ### Remaining Open Decisions
 1. **`[UNRESOLVED]` Save Storage Limit (`localStorage` vs. `IndexedDB`):** `localStorage` is sufficient for JSON checkpoints/settings; `IndexedDB` only needed if caching larger data later.
 2. **`[UNRESOLVED]` Adaptive Music Implementation:** Pre-rendered stems vs. procedural Web Audio synth sequencing (Phase 03 decision).
+
+---
+
+## Release Candidate `v1.0.0-rc.3` Architecture Extensions
+- **Modular Weapon Subsystem (`src/weapons/*`):**
+  - `WeaponTypes.ts` & `WeaponConfig.ts`: Canonical profiles for `AETHER P-01` (slot 1, semi-auto, initial) and `AETHER AK-47` (slot 2, full-auto, SENTINEL-gated), 7 Rendered-Mode Ammo Supply Crates, and SENTINEL's Security Armory Display.
+  - `WeaponInventory.ts`, `AmmunitionManager.ts`, `ReloadController.ts`, `AimController.ts`, `WeaponController.ts`: Independent mag/reserve slots, atomic reload transfers, frame-rate-independent auto-fire, timed holster/equip switching, optical ADS FOV/sensitivity/move scaling, and unified execution via `CombatSystem.fireWeaponShot(...)` (zero parallel combat engine).
+  - `AmmoSupplyManager.ts` & `AmmoSupplyVisuals.ts`: Rendered-Mode supply stations with anti-exploit cooldowns and SENTINEL Security Armory Display visual rig.
+- **Rapier Dynamic Crouch & Overhead Clearance (`src/physics/PhysicsWorld.ts`, `src/player/PlayerController.ts`):**
+  - Dynamic capsule swap (`0.55 m ↔ 0.22 m` half-height, floor-anchored `±0.33 m` translation shift), active query shape update for `wouldEmbedInReality`, native `canPlayerStand()` Rapier intersection check, smooth damped eye height (`1.60 m ↔ 0.91 m`), crouched enemy perception (`-25%` radius), and crouched vertical hitbox in `EnemyProjectileManager`.
+- **Dual-Reality Physical Systems (`src/world/PhysicalSystemsTypes.ts`, `PhysicalSystemsManager.ts`, `src/render/environment/PhysicalSystemsVisuals.ts`):**
+  - Five Rendered-Mode physical Control Terminals across all five sectors (including crouch-gated `term-ch03-phase-stabilizer` behind `dimensional-crouch-baffle`).
+- **Rendering Stability & Dynamic Shadow Tracking (`src/render/SceneManager.ts`, `src/reality/RealityRenderRegistry.ts`):**
+  - Texel-snapped `SceneManager.updateShadowAnchor(playerPos)` keeps the directional shadow frustum centered across all five sectors (`z ∈ [-181, +42]`); `RealityRenderRegistry` supports explicit `hidden?: boolean` state for unlocked gates and disabled shields.
+
+---
+
+## Release Candidate `v1.0.0-rc.4` — Exclusive `UNRENDER` Ability Subsystem
+- **Authoritative UNRENDER Simulation (`src/reality/UnrenderTypes.ts`, `UnrenderConfig.ts`, `UnrenderController.ts`):**
+  - Extends `RealityManager` cleanly without duplicating `RealityMode` (`'RENDERED' | 'DIAGNOSTIC'`), preserving existing standalone unit contracts while enforcing finite suit energy (`100` max, `3.5 / 5.0 / 6.25 per sec` difficulty drain, `0` passive regen, `minActivationEnergy = drainRate * 2.0 s`), frame-rate-independent fixed-step depletion, zero-cost rejected activations, and energy preservation on voluntary `Q` exits.
+  - Implements the 7-state machine (`LOCKED | READY | ACTIVE | LOW_ENERGY | DEPLETED | RECHARGING | SAFE_RETURN_PENDING`): when energy expires inside `RENDERED_ONLY` physics geometry (`PhysicsWorld.wouldEmbedInReality('RENDERED')`), enters `SAFE_RETURN_PENDING`, blocks `AnchorInteractionSystem` activations (`canInteractWithDiagnosticElements()`), polls clearance every tick, and returns immediately once clear.
+  - Prevents Guardian softlocks via bounded phase-transition surges (`boss:phaseChanged`) plus a `10.0 s` Rendered-Mode Boss Emergency Suit Capacitor (`+45` energy surge when depleted during active Guardian mechanics).
+- **AETHERION Reality Energy Terminals (`src/reality/UnrenderPowerStationManager.ts`, `src/render/environment/UnrenderPowerStationVisuals.ts`):**
+  - Manages 7 Rendered-only `[E]` charging terminals with Rapier LOS targeting, `2.0 s` atomic channel recharge, move/pause/reality/dash/defeat cancellation, active-Guardian lockouts, and industrial cyan capacitor kiosk meshes.

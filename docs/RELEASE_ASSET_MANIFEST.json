@@ -1,0 +1,827 @@
+{
+  "project": "AXON: THE LAST ITERATION",
+  "version": "1.0.0-rc.4",
+  "releaseTag": "v1.0.0-rc.4",
+  "generatedAt": "2026-11-29T13:06:18.981Z",
+  "distributionDirectory": "dist",
+  "totalDistFiles": 130,
+  "totalDistBytes": 50036102,
+  "categorySummary": {
+    "css": {
+      "count": 1,
+      "bytes": 31293
+    },
+    "javascript": {
+      "count": 3,
+      "bytes": 5833554
+    },
+    "music_audio": {
+      "count": 40,
+      "bytes": 34254585
+    },
+    "voice_audio": {
+      "count": 83,
+      "bytes": 9877488
+    },
+    "visual_asset": {
+      "count": 2,
+      "bytes": 1971
+    },
+    "html": {
+      "count": 1,
+      "bytes": 37211
+    }
+  },
+  "voiceAssetsVerified": 83,
+  "musicAssetsVerified": 40,
+  "licenseNotices": [
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sizeBytes": 3971,
+      "sha256": "6ebe849283470a4089afdb76949a0782bbaa470cf40d205f796e4b3ddf6ecb5d",
+      "category": "license_notice"
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/index-BZ4lcsU_.css",
+      "sizeBytes": 31293,
+      "sha256": "83c021e07c2937c2345cf28196af049d1498fb27670f3cab6b08b1eda69cd4b3",
+      "category": "css"
+    },
+    {
+      "path": "assets/index-DlkoFWL9.js",
+      "sizeBytes": 951712,
+      "sha256": "64e8eeb8ab61675388d8ebbf0a719f3b22fd8ecdcce29f51618141cc55b6f41b",
+      "category": "javascript"
+    },
+    {
+      "path": "assets/vendor-rapier-BZ8nwG1N.js",
+      "sizeBytes": 4332819,
+      "sha256": "6462b88f92d8201b2a218676b3713321f769b3c78fa65969aceb0d6f92c44133",
+      "category": "javascript"
+    },
+    {
+      "path": "assets/vendor-three-BIT2lsFP.js",
+      "sizeBytes": 549023,
+      "sha256": "c0959e32a5a5cb19bf7e45b92e3e2a0973f2244ac66f9b9c2e0d95cfd43f7b8b",
+      "category": "javascript"
+    },
+    {
+      "path": "audio/music/axon/axon-architect-harmony.mp3",
+      "sizeBytes": 829171,
+      "sha256": "e7b17e8e105149d3a722ae131cfa68a2d35d4c87e112171d2b26ddb1cbfabad1",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-architect-percussion.mp3",
+      "sizeBytes": 829171,
+      "sha256": "994abf764992dcfeacb5d753ca75d14334f0a1d452a0547c9df2d2d70a7a6765",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-creator-harmony.mp3",
+      "sizeBytes": 829171,
+      "sha256": "8d5b3b5f1a1fbf5ff322ce52c25dc98c0e6f051d8ed66c24672131e19bb60673",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-creator-pulse.mp3",
+      "sizeBytes": 829171,
+      "sha256": "f0281bed0bd679ba19fb733520b9c916391c0c03cf0a97e6d529ed3f9b93a85e",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-last-iteration-base.mp3",
+      "sizeBytes": 994265,
+      "sha256": "46b65ecfa563caa11d3de680c13057a1e4c29b37d649e22cd1d6d1c429b05f55",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-last-iteration-convergence.mp3",
+      "sizeBytes": 994265,
+      "sha256": "73b8a2b3ccfe552ff8e55f6d87a467c4bd8a0092f307510e64faebdb032a185e",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-last-iteration-overload.mp3",
+      "sizeBytes": 994265,
+      "sha256": "f8a8c26bb6b3419d41cc79ce380325e80b0cbfe6a2ad595f4f11ef716017eeae",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-unrendered-harmony.mp3",
+      "sizeBytes": 829171,
+      "sha256": "5c22226fd8dc154ff51822dfad43d7c64cd18f25680de24d6dddaa1e3db2e7b4",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/axon/axon-unrendered-pulse.mp3",
+      "sizeBytes": 829171,
+      "sha256": "91276d4c525f9393bfd61586576e269c5e7dec18abc3392a2408a504c63c346a",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/ending/end-every-escape-credits.mp3",
+      "sizeBytes": 1012028,
+      "sha256": "4d115b6c3eff178f26a8f153a687c232f9c5eba371781d0725caba91cd0d39a7",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/ending/end-every-escape-intro.mp3",
+      "sizeBytes": 1264371,
+      "sha256": "dbe394dd076bd0e6334d2336056f40fbb1524fb13b036d0c6fcbce5973118ebd",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-initialization-atmosphere.mp3",
+      "sizeBytes": 1109204,
+      "sha256": "e71cdde8e2ece80a8a710e6ef3f02aa1fc49cfd4df0315493f5cb930337e790c",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-initialization-percussion.mp3",
+      "sizeBytes": 1109204,
+      "sha256": "d200f17aacf31bb71ce5c726f4aaa3e153e688212bb0ce0e0af7e25415013508",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-initialization-pulse.mp3",
+      "sizeBytes": 1109204,
+      "sha256": "c23d83e0e82545ce8b5c4c8baad673dfc4b1589549a29bf289b33f2e6b2da66c",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-reconstruction-atmosphere.mp3",
+      "sizeBytes": 1044943,
+      "sha256": "1db3972b6900fde24cbf7b534aca4e410c75d1046b1c99a28986f30d4c018854",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-reconstruction-percussion.mp3",
+      "sizeBytes": 1044943,
+      "sha256": "6a39be33264fe629d17a3051e5a97857dc132bb7742344c5e9753d69e6bf4d80",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-reconstruction-pulse.mp3",
+      "sizeBytes": 1044943,
+      "sha256": "e2e80588f49382940ba41bd897aed09ac6121ccec47468297d2497233a90acdb",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-the-collapse-atmosphere.mp3",
+      "sizeBytes": 961351,
+      "sha256": "2ffb378d34332d34ee3f5cd73016eba9f7c44460999c2c3dfd77088037228e26",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-the-collapse-percussion.mp3",
+      "sizeBytes": 961351,
+      "sha256": "f3df2b0e174e1c814a7b8d8970045acf433e8c0b9d7a67fdafa5c00d87046f1a",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-the-collapse-pulse.mp3",
+      "sizeBytes": 961351,
+      "sha256": "61e3f5081d83a70f587832b5d2ba94831bba4d94914375398db26806d9ab6683",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-the-core-atmosphere.mp3",
+      "sizeBytes": 1092485,
+      "sha256": "c1c6c2c59597c4b29a474819ba1a7e2cf8adbffb1006e05d97ef053d295dcfc7",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-the-core-percussion.mp3",
+      "sizeBytes": 1092485,
+      "sha256": "7df1f9aef5b2850587e43779704e20947e8e1dc8515d072917ad955dd0b70147",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-the-core-pulse.mp3",
+      "sizeBytes": 1092485,
+      "sha256": "cc58fc9d55270700d05f5ab9ae3ed918f99eabbde4a6fac4dddecd86369e786e",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-wake-up-atmosphere.mp3",
+      "sizeBytes": 985906,
+      "sha256": "b7fa7e65d3498aba534239c442d0dbb0be2490407af72c9f19dbf498e4a920bb",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/exploration/exp-wake-up-melody.mp3",
+      "sizeBytes": 985906,
+      "sha256": "1de9992adfdf118fd9fe1782f543cd4c127a79f6971502dafc1e228f6f15cb58",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-mason-base.mp3",
+      "sizeBytes": 1001579,
+      "sha256": "f8d444a7a7322b7a1877f205ba96d6bda057a7f4ca4e5b39658046b8bf6f8ad5",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-mason-climax.mp3",
+      "sizeBytes": 1001579,
+      "sha256": "d4ffbffcf7eb9af7f1ed11f610e7d66361ffb1babc3066429123e6c9c5651f0d",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-mason-escalation.mp3",
+      "sizeBytes": 1001579,
+      "sha256": "cdb8bc92136d716a07e0c8c265a5b0c34f71ff3aee34c5f95980d4445d247503",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-paradox-base.mp3",
+      "sizeBytes": 1029792,
+      "sha256": "371fa8c628884545a8adcf1f5d5b4132b13381c002cd1f1b2d995f79a202533d",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-paradox-climax.mp3",
+      "sizeBytes": 1029792,
+      "sha256": "0d6de5ffc2d3e79c8ca26b1209af73aec71fe344d97d884d3ffbdcb1cadcc61b",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-paradox-escalation.mp3",
+      "sizeBytes": 1029792,
+      "sha256": "200c700d50ea4a44b3a718315f01b5dd6ef66b784641ddcd5dab24b8857257e8",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-sentinel-base.mp3",
+      "sizeBytes": 930526,
+      "sha256": "813afe8511d30d3cee565b8da4e9b4963b9734765bed812f2b84bdd53002d2cb",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-sentinel-climax.mp3",
+      "sizeBytes": 930526,
+      "sha256": "5e3048f0ad2104fe0e2db0360fd17c24349abdfc3f26b0022770724c72d4d5c6",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/guardians/boss-sentinel-escalation.mp3",
+      "sizeBytes": 930526,
+      "sha256": "1a28c59b4354f69dd0b82c3db02cc7ad9f97854cb5ed1abb37c1d2f03e6c1e45",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/transitions/stinger-axon-phase.mp3",
+      "sizeBytes": 84159,
+      "sha256": "5d1cb3ecbab741306fbaa4441aaf96f6e49cf18e59ae19269e186cc8a5acb9a5",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/transitions/stinger-core-acquired.mp3",
+      "sizeBytes": 90428,
+      "sha256": "deb22a527b377c694286d7715085e175f81270462c5039151384e1109c43266a",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/transitions/stinger-core-sync.mp3",
+      "sizeBytes": 84159,
+      "sha256": "62403405b6a37e8f82f16f661c3ecaf93d5714d501239affb79c833e32e86ff4",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/transitions/stinger-guardian-defeat.mp3",
+      "sizeBytes": 97220,
+      "sha256": "4bbcf64a467be49fd4a77c38c624b14f2ec4e99e6c6de18d6bc50208498ab35e",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/transitions/stinger-guardian-intro.mp3",
+      "sizeBytes": 81547,
+      "sha256": "6ab23c4404318faa92de6be9e9675ae9bef58b387eccbdc9bfedd991f94cbdac",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/music/transitions/stinger-overload-resolution.mp3",
+      "sizeBytes": 101400,
+      "sha256": "ea1136690ba3f08bec241f6bd347172a56eabb558d13570717cc25aca1366026",
+      "category": "music_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch01-observe-001.mp3",
+      "sizeBytes": 149255,
+      "sha256": "a0c736c857fe392e237dc46431a923bd1468bf28d0c6f3330357fb781c3b82e0",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch02-form-001.mp3",
+      "sizeBytes": 140896,
+      "sha256": "5a3ff932204ab69366341f86d98a921a3bf9d617e99de1d210dd9a5a011b12fb",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch04-auth-001.mp3",
+      "sizeBytes": 180602,
+      "sha256": "16dc9a0dfee424920eb4771edd86bb54911bf4160d3ebb1ed4c767de50bc9f8f",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch04-intro-001.mp3",
+      "sizeBytes": 145075,
+      "sha256": "c46ad16a108cf4078285bbecb9c43b6d143569f6212156f114d80e10379df4d5",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch04-overload-001.mp3",
+      "sizeBytes": 131701,
+      "sha256": "0263f3a6a3c26fa7c716b54497f6a6d7910df6a19a1f82ba279d3660411d5106",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch04-phase1-001.mp3",
+      "sizeBytes": 125431,
+      "sha256": "7563f58bae6ab5d9423356903ca36ad59bab1ecdd03f642c2081a62bc5829000",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch04-phase2-001.mp3",
+      "sizeBytes": 122506,
+      "sha256": "66b695c849a345c5fda35ceb2d67220b90ebd2c07ec52e4f1200cbf42813ec68",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch04-phase3-001.mp3",
+      "sizeBytes": 125431,
+      "sha256": "c9bf5465fca18b60a8ed61e8ae4297caa755979ab430e19b71aaf42db2ecab81",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-ch04-phase4-001.mp3",
+      "sizeBytes": 133791,
+      "sha256": "f9b719265e33a40e17bdf9712d49387ec97e63676ddd134703be67cd20cb6678",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/axon/axon-prologue-threshold-001.mp3",
+      "sizeBytes": 171407,
+      "sha256": "61b18466f897d68ac61c5705cfb1513bc2b49e6dbcfac8230021db742e62d1d6",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-arc02-react-002.mp3",
+      "sizeBytes": 122088,
+      "sha256": "9558a1f23db519bec4a184dde6d2acc17dfb4bd40d994fa963b36e2f1f15cf22",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch01-combatcal-001.mp3",
+      "sizeBytes": 105787,
+      "sha256": "3a9baa25d7b7aa8e661af73965bae2a06109df2499c802e4f3d827b9f6d45369",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch01-core-001.mp3",
+      "sizeBytes": 116654,
+      "sha256": "1bf546f84c056f7f206fb259863770de84cf3f5855c50a114eb156783cd6d6e3",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch01-entry-001.mp3",
+      "sizeBytes": 121252,
+      "sha256": "1c51585f34893ae808bdf57c5e5d1189e91e8c2ac2093e05d0f264a98482b219",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch01-entry-002.mp3",
+      "sizeBytes": 120834,
+      "sha256": "f653ad2f00db84f62a2a40e7bd46207810c3a331b230b852df9edb4bf25d262c",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch01-observe-002.mp3",
+      "sizeBytes": 123342,
+      "sha256": "bbda0b30588e7deef49b9ed4440ab2096cf0c0bf7b8223ebd98d1a924c0970e5",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch01-sentinel-p1hint.mp3",
+      "sizeBytes": 121670,
+      "sha256": "dddcace6497a6ea9bdbc11df2a4861c3124eba573e5d93f70740acfb0fc7de67",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch02-core-001.mp3",
+      "sizeBytes": 117908,
+      "sha256": "9deb27ba180fc1acf80d0a2259a23d165cea6292eee77c4cc72e8593222dabb5",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch02-entry-001.mp3",
+      "sizeBytes": 120834,
+      "sha256": "79322bd6d6ce13d2d43c511dfeb90b55bfaa6ac8a4b9a0c5a5d03753e69ef04b",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch02-mason-p1hint.mp3",
+      "sizeBytes": 125431,
+      "sha256": "292d1f1dca3131f6ec7968ce3f8b106044bf633483a07709f1158ffcad4052d5",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch02-reconstruct-001.mp3",
+      "sizeBytes": 126267,
+      "sha256": "c599d2c21e53f8e32c1645315d665d5a6747a3655bc43fb21b8fc297b78f28f6",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch03-continuity-001.mp3",
+      "sizeBytes": 146747,
+      "sha256": "a3deb973cdefca41d561f21fbf05d9b19cffbe50af7fe2d40b1215a0181b75c2",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch03-continuity-002.mp3",
+      "sizeBytes": 163048,
+      "sha256": "7c62c7a59848981709dc19be4a18d32137be0e4c4972df71e756ea2a05551862",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch03-continuity-003.mp3",
+      "sizeBytes": 100354,
+      "sha256": "42c8fc513a1d2ce5027f8810105de1b16d7d7355016d4b748525d9ee8b32ddd1",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch03-core-001.mp3",
+      "sizeBytes": 128357,
+      "sha256": "3106297053b5f367aeed239433c037c8d278c610e19c4c4d16f734e26f45ce78",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch03-entry-001.mp3",
+      "sizeBytes": 130447,
+      "sha256": "ad56931d98db4d5dc1768230a605ef817acdbb1986d7091f7d7f7f226ff2988c",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch03-paradox-p1hint.mp3",
+      "sizeBytes": 134626,
+      "sha256": "aa33f8501af434bdc4f2f4e089cface515117e6904c1a777dd3f001f674c7728",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch04-auth-002.mp3",
+      "sizeBytes": 160540,
+      "sha256": "29354ad8e64dd4f90542ba4fb30825c9d4da8e535756a1f066630a555476aa8f",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch04-overload-002.mp3",
+      "sizeBytes": 145075,
+      "sha256": "593914f5c7babc225356619bdbc9b2f3ab60b8cc0905ac6b19f1e18067eb15ba",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch04-phase1-002.mp3",
+      "sizeBytes": 97428,
+      "sha256": "6810b0c56946decfbdfb2b6e2fc28c122492424946b31cc1891d8a3cc8bd7d90",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch04-phase2-002.mp3",
+      "sizeBytes": 114146,
+      "sha256": "607792c44ada82ecfe3c31306bc8785647fb10fc225aabcb8c2201b0a4ab89c7",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch04-phase3-002.mp3",
+      "sizeBytes": 120834,
+      "sha256": "6a68e20209720449cf96691741f090da1a017f32f512b9ca832e45b4db226fd7",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch04-phase4-002.mp3",
+      "sizeBytes": 130447,
+      "sha256": "f042914644ba81a690aa557e8ae793a586c7280cf93b451816e07dfeeb241481",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ch04-sync-001.mp3",
+      "sizeBytes": 122088,
+      "sha256": "ad93ba8f740bca8f89e1b429bd9f02713ffcb3709e20fad87cc22b4cf3906242",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-encounter-ch01-clear.mp3",
+      "sizeBytes": 105787,
+      "sha256": "e763e2dba3688808049ad263410a57cd8c0e85dd7756d6a695d42d387ecbfbf7",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-encounter-ch04-clear.mp3",
+      "sizeBytes": 103697,
+      "sha256": "907fb1a903af7fcc38312fac7c40ae9c38cb3b04ecba1b3457fd551136d24ed5",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ending-closure-002.mp3",
+      "sizeBytes": 155942,
+      "sha256": "c1c76fe3220aa35f1c18aa288e56a7943a68b55990475c87dd90ae310d61be67",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-ending-closure-003.mp3",
+      "sizeBytes": 132955,
+      "sha256": "78673d13682b5374d521961fdb950c270e112cecd8707a33987b7f4f8ada5e31",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-enemy-fragment-002.mp3",
+      "sizeBytes": 99100,
+      "sha256": "fe96c0973ec528f46f7ad434c4d6b2101c8eb6523be64e64d198c9ca27e2f2b3",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-enemy-stalker-002.mp3",
+      "sizeBytes": 102862,
+      "sha256": "50be8cd821948feec0beac4a520dbc47cb570374a0d3e44186f2d92dbaeb04cc",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-enemy-warden-002.mp3",
+      "sizeBytes": 110385,
+      "sha256": "f121eb9bdf168559ad41eca874176a565264a4dde18fb2ce393cccaca1a94498",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-boot-002.mp3",
+      "sizeBytes": 120834,
+      "sha256": "726844d152246a81a1ee523ba6a620aac8dbdd6b5b31a020aef2b8836f469bdb",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-boot-003.mp3",
+      "sizeBytes": 117908,
+      "sha256": "2eee6cdef1979725b84b5443eb5ec4e2276cf38d7418ad5e8baf370954307377",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-corridor-001.mp3",
+      "sizeBytes": 142568,
+      "sha256": "43a204248e4fe597b315084df046be978bcac03d8d57bd84774392abbde79704",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-obs-001.mp3",
+      "sizeBytes": 108713,
+      "sha256": "cce202663c33bfe826e8539ce630600aabdaf9bf223d23e60f1d4133f0c5fd62",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-obs-002.mp3",
+      "sizeBytes": 128357,
+      "sha256": "6bdc80a8b0235abb5cac3dcfbfa4f46f9a33b163d3e654bff91b3bfd252a594b",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-shift-001.mp3",
+      "sizeBytes": 124595,
+      "sha256": "809a560e3f371d315d70c7df799850a387e15c06d6f3d684da120c4442041f3e",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-shift-002.mp3",
+      "sizeBytes": 116236,
+      "sha256": "f67871acb3bc3c6388ea1b9b1420b947821ae78992b351fe6a6d5b516ff64e56",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/eve/eve-prologue-threshold-002.mp3",
+      "sizeBytes": 130447,
+      "sha256": "a00f5e1f8fc74dfc7ff82987d8d9c621bfae101af4d792fe12e87dacf76b35f0",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mason/mason-ch02-defeat-001.mp3",
+      "sizeBytes": 76948,
+      "sha256": "0ea3a76efe8aa56fb3b1ae078ec458f9c6fea250a27feb901dd44d0bb8df56a4",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mason/mason-ch02-intro-001.mp3",
+      "sizeBytes": 122088,
+      "sha256": "2508c134ef9350c57613a0038767660bb65a20ba7b3b43ffdbe7287c9f224442",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mason/mason-ch02-objcomplete-001.mp3",
+      "sizeBytes": 97846,
+      "sha256": "9dc6624e0ef1ebea2644a092a6ec1cf4a1e90707ded6cfc59533b7649ff226e2",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mason/mason-ch02-phase1-001.mp3",
+      "sizeBytes": 73604,
+      "sha256": "5f78591834e98ed65ef7b6be543127e2fdd76ccfbf6b44c2fc4671746b5c7848",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mason/mason-ch02-phase2-001.mp3",
+      "sizeBytes": 85307,
+      "sha256": "f0627f6598de70dc2fa2a9421e107df4462fa8ca88069b629b940a5b9533138e",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mason/mason-ch02-phase3-001.mp3",
+      "sizeBytes": 100354,
+      "sha256": "b5537b15ef0e97457a3570bbaa7121e91ccf3c9563f92900a298b85e1f85a04e",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc01-001.mp3",
+      "sizeBytes": 119998,
+      "sha256": "dd49fd05f0c566ca40791003854f18f228a3783bafcb42bb6dc507c1c065b9bc",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc02-001.mp3",
+      "sizeBytes": 117908,
+      "sha256": "28474666a3dc89923c30e4547cc58841d43b4bcc0ded5f8b060b4ac8088ccec7",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc03-001.mp3",
+      "sizeBytes": 123342,
+      "sha256": "11ca0a5cdbdb6e30dd476fd078d3de6b91bd03e574fd5151b054aed5ea6d3d1a",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc04-001.mp3",
+      "sizeBytes": 122506,
+      "sha256": "f0e4b3dae2d63c48929c01742e16e6ea5b459828f63a78294182d0da2f8fa31a",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc05-001.mp3",
+      "sizeBytes": 107041,
+      "sha256": "3d674b1a681fb808d4b83d11d16dc2035b5c780f20d8d2a831633b6221cba87e",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc06-001.mp3",
+      "sizeBytes": 123342,
+      "sha256": "5bec198364a36a61820b19919e608b026ce98d247f18ab2a59d4b159677f36f7",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc07-001.mp3",
+      "sizeBytes": 123342,
+      "sha256": "6f14d73bdbe57e39bae26fb1f0c82a622c1b658e7337db8de660172bee14c559",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc09-001.mp3",
+      "sizeBytes": 131283,
+      "sha256": "3a99ca925841d7c22adaa7fed76d2536653e4b418247bd5dc859af813c0e864e",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/mira/mira-arc10-001.mp3",
+      "sizeBytes": 120416,
+      "sha256": "d4feaa4ff29e785ce8274b035a9f68c63b35b17bdea9d8b4bba1c80b5c5a675a",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/paradox/paradox-ch03-converge-001.mp3",
+      "sizeBytes": 102444,
+      "sha256": "952ec93b24580c79fe0b531b3bef313caa1d6d46d42c3555b90f5f9ac58282e5",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/paradox/paradox-ch03-defeat-001.mp3",
+      "sizeBytes": 97846,
+      "sha256": "2424895ca02cef0ac9c9b5f4c9e506dfd9e80cb6403307a4cf85414315ab8328",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/paradox/paradox-ch03-intro-001.mp3",
+      "sizeBytes": 122088,
+      "sha256": "52e4bb9655f090944ac8c5baa031eae212a29af76af9c8725846321eaab87114",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/paradox/paradox-ch03-phase1-001.mp3",
+      "sizeBytes": 109967,
+      "sha256": "172d37a010a020add8d9a1a513841dfcbdfd2a70d5357ecdcffa7175317818b0",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/paradox/paradox-ch03-phase2-001.mp3",
+      "sizeBytes": 108713,
+      "sha256": "48e17a5e1004e7a9a7a530bf1c2cf6678cf5c994dca6e3c91bd3c37484656c12",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/paradox/paradox-ch03-phase3-001.mp3",
+      "sizeBytes": 114146,
+      "sha256": "e8f828f33d8af4278c684c6d4f284bb04e7c5c1ec9e7f5552368210e45019c90",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/sentinel/sentinel-ch01-defeat-001.mp3",
+      "sizeBytes": 72351,
+      "sha256": "acf22bac43638c9744ac1099f8dd0df65280a1175bd554b88665af27b6f4cdcf",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/sentinel/sentinel-ch01-intro-001.mp3",
+      "sizeBytes": 130447,
+      "sha256": "34ab500d6ff28bab9335813254747fa58cd311a8af25f868a458644ecfd33895",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/sentinel/sentinel-ch01-phase1-001.mp3",
+      "sizeBytes": 86561,
+      "sha256": "0d15f3a5a028ddc18a5d8a6c59fd36ba80a9a1d52f62f77b932198c515d5d36d",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/sentinel/sentinel-ch01-phase2-001.mp3",
+      "sizeBytes": 92831,
+      "sha256": "2475152b71d71b6a48a85d2ea2d933caa289fe60832af4907ba286b8b7f4e139",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/sentinel/sentinel-ch01-phase3-001.mp3",
+      "sizeBytes": 108295,
+      "sha256": "406b54bc3b788a879aa3177a70080ce509a317488a8de0312634f81d6ac13b89",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/sentinel/sentinel-ch01-shieldbreak-001.mp3",
+      "sizeBytes": 84053,
+      "sha256": "a3b2d8a9e1c9bf0ee7ca6623a0a7daffa137d75143ffa53a3b1fc37c99efff88",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/system/sys-arc08-001.mp3",
+      "sizeBytes": 185199,
+      "sha256": "b70c769b4a49982d2eaceebbc6461c22198173e08a7b5944877c35a0311a63af",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/system/sys-ch04-overloadready-001.mp3",
+      "sizeBytes": 122924,
+      "sha256": "861bc2d37e85c87850bb2729529b9e97855b822c2064f4fb09798ceb3a3ffe37",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/system/sys-ending-protocol-001.mp3",
+      "sizeBytes": 114982,
+      "sha256": "44b482b72a2bbe0356b8effcbdbdc53ac37b3c3ddb5320511ec88fc0bbc680eb",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/system/sys-enemy-fragment-001.mp3",
+      "sizeBytes": 83635,
+      "sha256": "4b12cef4489f967375c41b752d8cf75b817e7038b24ec4e775d5f758aae4d472",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/system/sys-enemy-stalker-001.mp3",
+      "sizeBytes": 74022,
+      "sha256": "ec5dbc4eac6b808715448722359ee83a42c86ddcbc90f0157ca7a24cb34e5435",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/system/sys-enemy-warden-001.mp3",
+      "sizeBytes": 81128,
+      "sha256": "bd851897a0ca674cb77fce8bff932ed5d5f86ed60dd98be8fbc8e94e1a928bcd",
+      "category": "voice_audio"
+    },
+    {
+      "path": "audio/voice/system/sys-prologue-boot-001.mp3",
+      "sizeBytes": 97846,
+      "sha256": "c6da96e0fc478601f12288f18f7e5a8bcf4856ca0e2fda81067d9b91530feb2c",
+      "category": "voice_audio"
+    },
+    {
+      "path": "favicon.svg",
+      "sizeBytes": 502,
+      "sha256": "0f57cbf6d1f5445b03a54029389fb1cac3b61dae111f660d4358f405758428d3",
+      "category": "visual_asset"
+    },
+    {
+      "path": "index.html",
+      "sizeBytes": 37211,
+      "sha256": "d076fb38e4b77bd8670480c0f75b02e58dc88f2972b9a031ef8a18c2fea3d35c",
+      "category": "html"
+    },
+    {
+      "path": "social-preview.svg",
+      "sizeBytes": 1469,
+      "sha256": "5286c224c5abb7b8ce08be7427af1eecfcf61a62a84a4ec7a8aaff1c84a06240",
+      "category": "visual_asset"
+    }
+  ]
+}

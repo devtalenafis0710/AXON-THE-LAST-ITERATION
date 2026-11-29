@@ -1,9 +1,9 @@
 # AXON: THE LAST ITERATION — Sound Effects Catalog
 
-**Phase:** `12A — Audio Engine and Sound Design`  
-**Registered Sound Definitions:** 134  
+**Phase:** `12A + v1.0.0-rc.2 Gameplay Expansion + v1.0.0-rc.3 Two-Weapon & Crouch Expansion`  
+**Registered Sound Definitions:** 153  
 **Regional Ambience Profiles:** 5  
-**Estimated Buffer Footprint (@ 44.1 kHz Mono Float32):** 16969.9 KB (16.57 MB)
+**Estimated Buffer Footprint (@ 44.1 kHz Mono Float32):** ~17.7 MB (including 7 jump/landing/healing + 12 weapon/crouch/terminal definitions)
 
 ---
 
@@ -25,6 +25,13 @@
 | `player.health.low` | `PLAYER` | `SFX` | health:changed (< 25 HP threshold crossing) | No | No | 0.36s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 | `player.health.defeat` | `PLAYER` | `SFX` | combat:playerDefeated | No | No | 0.72s | `PLAYER` | `5` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 | `player.checkpoint.restore` | `PLAYER` | `SFX` | checkpoint restore health & stabilization | No | No | 0.42s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `player.jump` | `PLAYER` | `SFX` | player:jumped grounded/coyote takeoff | No | No | 0.14s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `player.land.soft` | `PLAYER` | `SFX` | player:landed standard landing impact | No | No | 0.13s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `player.land.heavy` | `PLAYER` | `SFX` | player:landed heavy drop impact | No | No | 0.18s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `healing.start` | `PLAYER` | `SFX` | healing:started suit stabilization channel | No | No | 0.32s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `healing.complete` | `PLAYER` | `SFX` | healing:completed vitality restored | No | No | 0.38s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `healing.interrupt` | `PLAYER` | `SFX` | healing:interrupted by damage or Phase Dash | No | No | 0.20s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `healing.station.refill` | `PLAYER` | `SFX` | healing:stationRefilled Recovery Station charge refill | No | No | 0.48s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 | `reality.shift.diagnostic` | `REALITY` | `SFX` | reality:changed (to DIAGNOSTIC) | No | No | 0.24s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 | `reality.shift.rendered` | `REALITY` | `SFX` | reality:changed (to RENDERED) | No | No | 0.22s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 | `reality.shift.rejected` | `REALITY` | `SFX` | reality:transitionRejected | No | No | 0.24s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
@@ -145,6 +152,25 @@
 | `ui.pause.open` | `UI` | `UI` | GameStateMachine -> PAUSED | No | No | 0.14s | `UI` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 | `ui.pause.resume` | `UI` | `UI` | GameStateMachine PAUSED -> PLAYING | No | No | 0.14s | `UI` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 | `ui.settings.confirm` | `UI` | `UI` | audio settings update confirmation | No | No | 0.14s | `UI` | `2` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.p01.fire` | `COMBAT` | `SFX` | combat:pulseFired (aether-p01) | No | No | 0.15s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.ak47.fire` | `COMBAT` | `SFX` | combat:pulseFired (aether-ak47) | No | No | 0.13s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.p01.reload` | `COMBAT` | `SFX` | weapon:reloadStarted (aether-p01) | No | No | 0.55s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.ak47.reload` | `COMBAT` | `SFX` | weapon:reloadStarted (aether-ak47) | No | No | 0.72s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.equip` | `PLAYER` | `SFX` | weapon:switched (equip) | No | No | 0.16s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.holster` | `PLAYER` | `SFX` | weapon:stateChanged (UNEQUIPPING) | No | No | 0.14s | `PLAYER` | `2` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.empty` | `COMBAT` | `SFX` | weapon:empty | No | No | 0.08s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.ammo.pickup` | `PLAYER` | `SFX` | ammo:pickedUp | No | No | 0.22s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `weapon.acquired` | `UI` | `UI` | weapon:unlocked (AETHER AK-47 acquired) | No | No | 0.62s | `GLOBAL` | `6` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `player.crouch.down` | `PLAYER` | `SFX` | player:crouchChanged (crouched=true) | No | No | 0.14s | `PLAYER` | `2` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `player.crouch.up` | `PLAYER` | `SFX` | player:crouchChanged (crouched=false) | No | No | 0.14s | `PLAYER` | `2` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `terminal.physical.activate` | `ENVIRONMENT` | `SFX` | terminal:activated (Rendered-Mode physical terminal) | No | No | 0.36s | `GLOBAL` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `unrender.low` | `REALITY` | `SFX` | unrender:lowEnergy (`<= 25%`) | No | No | 0.24s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `unrender.critical` | `REALITY` | `SFX` | unrender:criticalEnergy (`<= 10%`) | No | No | 0.26s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `unrender.depleted` | `REALITY` | `SFX` | unrender:depleted (`0%`) | No | No | 0.34s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `unrender.safeReturnPending` | `REALITY` | `SFX` | unrender:safeReturnPending (obstructed return) | No | No | 0.28s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `unrender.recharge.start` | `REALITY` | `SFX` | unrender:rechargeStarted (Terminal `[E]`) | No | No | 0.26s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `unrender.recharge.complete` | `REALITY` | `SFX` | unrender:rechargeCompleted (`100%`) | No | No | 0.34s | `PLAYER` | `4` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
+| `unrender.recharge.cancel` | `REALITY` | `SFX` | unrender:rechargeCancelled | No | No | 0.20s | `PLAYER` | `3` | `ORIGINAL_PROCEDURAL_SYNTHESIS` |
 
 ---
 
