@@ -9,11 +9,13 @@ export interface PropFactoryHandle {
   readonly propCount: number;
   readonly instancedBatchCount: number;
   update(deltaSeconds: number): void;
+  setVisibleRegions?(visibleRegions: ReadonlySet<string>): void;
   dispose(): void;
 }
 
 interface FloatingShardRecord {
   readonly mesh: THREE.InstancedMesh;
+  readonly regionId: string;
   readonly index: number;
   readonly basePosition: THREE.Vector3;
   readonly size: THREE.Vector3;
@@ -81,11 +83,12 @@ export function buildSectorDecorativeProps(
   const unitBoxGeo = tracker.trackGeometry(new THREE.BoxGeometry(1, 1, 1));
   const unitCylGeo = tracker.trackGeometry(new THREE.CylinderGeometry(0.5, 0.5, 1, 12));
 
-  // Bucket props into deterministic render batches: (useCylinder, visibility, kind)
+  // Bucket props into deterministic render batches: (regionId, useCylinder, visibility, kind)
+  // Region bucketing lets whole non-adjacent sector prop batches be hidden with zero CPU cost.
   const buckets = new Map<string, WorldDecorativePropDefinition[]>();
   for (const prop of props) {
     const resolved = resolvePropMaterials(prop.kind, materials, diagnosticMaterials);
-    const key = `${resolved.useCylinder ? 'cyl' : 'box'}|${prop.visibility}|${prop.kind}`;
+    const key = `${prop.regionId}|${resolved.useCylinder ? 'cyl' : 'box'}|${prop.visibility}|${prop.kind}`;
     const list = buckets.get(key);
     if (list) {
       list.push(prop);
@@ -97,6 +100,8 @@ export function buildSectorDecorativeProps(
   const dummy = new THREE.Object3D();
   const floatingShards: FloatingShardRecord[] = [];
   const createdInstancedMeshes: THREE.InstancedMesh[] = [];
+  const regionMeshes = new Map<string, THREE.InstancedMesh[]>();
+  const shardMeshes: THREE.InstancedMesh[] = [];
   let batchIndex = 0;
 
   for (const [key, groupProps] of buckets.entries()) {
@@ -122,17 +127,30 @@ export function buildSectorDecorativeProps(
       if (p.kind === 'FLOATING_SHARD') {
         floatingShards.push({
           mesh: instanced,
+          regionId: p.regionId,
           index: i,
           basePosition: new THREE.Vector3(p.position.x, p.position.y, p.position.z),
           size: new THREE.Vector3(p.size.x, p.size.y, p.size.z),
           rotation: new THREE.Euler(p.tiltXRad ?? 0, p.rotationYRad ?? 0, p.tiltZRad ?? 0),
           phase: floatingShards.length * 1.15,
         });
+        if (!shardMeshes.includes(instanced)) {
+          shardMeshes.push(instanced);
+        }
       }
     }
     instanced.instanceMatrix.needsUpdate = true;
+    instanced.computeBoundingSphere();
+    instanced.matrixAutoUpdate = false;
+    instanced.updateMatrix();
     root.add(instanced);
     createdInstancedMeshes.push(instanced);
+    const rList = regionMeshes.get(sample.regionId);
+    if (rList) {
+      rList.push(instanced);
+    } else {
+      regionMeshes.set(sample.regionId, [instanced]);
+    }
 
     realityRegistry.register({
       object: instanced,
@@ -143,15 +161,33 @@ export function buildSectorDecorativeProps(
 
   let elapsed = 0;
   const scratchObj = new THREE.Object3D();
+  const visibleRegions = new Set<string>(regionMeshes.keys());
 
   return {
     propCount: props.length,
     instancedBatchCount: createdInstancedMeshes.length,
+    setVisibleRegions(nextVisible: ReadonlySet<string>): void {
+      visibleRegions.clear();
+      for (const r of nextVisible) {
+        visibleRegions.add(r);
+      }
+      for (const [regionId, meshes] of regionMeshes.entries()) {
+        const show = visibleRegions.has(regionId);
+        for (let i = 0; i < meshes.length; i++) {
+          const m = meshes[i]!;
+          m.userData.__regionHidden = !show;
+          m.visible = show && (m.userData.__realityVisible ?? true);
+        }
+      }
+    },
     update(deltaSeconds: number): void {
       if (deltaSeconds <= 0 || floatingShards.length === 0) return;
       elapsed += deltaSeconds;
-      const dirtyMeshes = new Set<THREE.InstancedMesh>();
-      for (const shard of floatingShards) {
+      let anyUpdated = false;
+      for (let i = 0; i < floatingShards.length; i++) {
+        const shard = floatingShards[i]!;
+        if (!visibleRegions.has(shard.regionId) || !shard.mesh.visible) continue;
+        anyUpdated = true;
         const yOffset = Math.sin(elapsed * 1.4 + shard.phase) * 0.14;
         scratchObj.position.set(
           shard.basePosition.x,
@@ -166,10 +202,13 @@ export function buildSectorDecorativeProps(
         scratchObj.scale.copy(shard.size);
         scratchObj.updateMatrix();
         shard.mesh.setMatrixAt(shard.index, scratchObj.matrix);
-        dirtyMeshes.add(shard.mesh);
       }
-      for (const mesh of dirtyMeshes) {
-        mesh.instanceMatrix.needsUpdate = true;
+      if (!anyUpdated) return;
+      for (let i = 0; i < shardMeshes.length; i++) {
+        const mesh = shardMeshes[i]!;
+        if (mesh.visible) {
+          mesh.instanceMatrix.needsUpdate = true;
+        }
       }
     },
     dispose(): void {
@@ -177,6 +216,8 @@ export function buildSectorDecorativeProps(
         mesh.dispose();
       }
       createdInstancedMeshes.length = 0;
+      regionMeshes.clear();
+      shardMeshes.length = 0;
       floatingShards.length = 0;
     },
   };

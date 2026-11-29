@@ -171,8 +171,11 @@ export class ModularFacilityKit {
       if (box.rotation) {
         mesh.quaternion.set(box.rotation.x, box.rotation.y, box.rotation.z, box.rotation.w);
       }
-      mesh.castShadow = box.material !== 'floor';
+      mesh.castShadow =
+        box.material !== 'floor' && box.material !== 'trim' && box.material !== 'step';
       mesh.receiveShadow = true;
+      mesh.matrixAutoUpdate = false;
+      mesh.updateMatrix();
 
       let outline: THREE.LineSegments | undefined;
       if (box.material !== 'floor') {
@@ -183,6 +186,8 @@ export class ModularFacilityKit {
             : this.diagnosticPalette.outlineBlue;
         outline = new THREE.LineSegments(edgesGeo, edgeMat);
         outline.visible = false;
+        outline.matrixAutoUpdate = false;
+        outline.updateMatrix();
         mesh.add(outline);
       }
 

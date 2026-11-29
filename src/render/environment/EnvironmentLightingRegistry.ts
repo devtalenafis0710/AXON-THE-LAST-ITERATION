@@ -164,6 +164,171 @@ export const SECTOR_ACCENT_LIGHT_SPECS: readonly SectorAccentLightSpec[] = [
   },
 ];
 
+export interface RegionalLightSlotSpec {
+  readonly position: Vec3Tuple;
+  readonly distance: number;
+  readonly decay: number;
+  readonly renderedColorHex: number;
+  readonly diagnosticColorHex: number;
+  readonly renderedIntensity: number;
+  readonly diagnosticIntensity: number;
+}
+
+/**
+ * Calibrated 3-slot regional PointLight configurations per sector.
+ * Keeps simultaneous Three.js PointLights bounded to 3 (down from 12 global lights)
+ * while matching each sector's full industrial & diagnostic luminance cleanly.
+ */
+export const SECTOR_POOLED_LIGHTS: Readonly<
+  Record<WorldRegionId, readonly RegionalLightSlotSpec[]>
+> = {
+  'awakening-sector': [
+    {
+      position: { x: 2.8, y: 4.5, z: 37.5 },
+      distance: 24,
+      decay: 1.25,
+      renderedColorHex: 0xf2f7fc,
+      diagnosticColorHex: 0x38b6ff,
+      renderedIntensity: 16.0,
+      diagnosticIntensity: 6.5,
+    },
+    {
+      position: { x: -12.0, y: 4.8, z: 31.0 },
+      distance: 32,
+      decay: 1.2,
+      renderedColorHex: 0xedf4fb,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 20.0,
+      diagnosticIntensity: 8.0,
+    },
+    {
+      position: { x: 8.0, y: 2.8, z: 4.0 },
+      distance: 14,
+      decay: 1.4,
+      renderedColorHex: 0xffd28a,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 5.5,
+      diagnosticIntensity: 3.0,
+    },
+  ],
+  'research-sector': [
+    {
+      position: { x: 8.1, y: 4.1, z: -4.0 },
+      distance: 24,
+      decay: 1.35,
+      renderedColorHex: 0xf2f6fa,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 14.0,
+      diagnosticIntensity: 5.0,
+    },
+    {
+      position: { x: 13.2, y: 4.6, z: -15.6 },
+      distance: 28,
+      decay: 1.25,
+      renderedColorHex: 0xf2f7fc,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 20.0,
+      diagnosticIntensity: 6.5,
+    },
+    {
+      position: { x: 0, y: 5.4, z: -40.0 },
+      distance: 48,
+      decay: 1.15,
+      renderedColorHex: 0xedf4fc,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 26.0,
+      diagnosticIntensity: 9.0,
+    },
+  ],
+  'structural-sector': [
+    {
+      position: { x: 16.5, y: 4.9, z: -58.2 },
+      distance: 32,
+      decay: 1.2,
+      renderedColorHex: 0xffe0b5,
+      diagnosticColorHex: 0x52c7ff,
+      renderedIntensity: 22.0,
+      diagnosticIntensity: 8.5,
+    },
+    {
+      position: { x: 0, y: 5.4, z: -78.0 },
+      distance: 48,
+      decay: 1.15,
+      renderedColorHex: 0xffe0b5,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 26.0,
+      diagnosticIntensity: 9.0,
+    },
+    {
+      position: { x: 0, y: 5.4, z: -40.0 },
+      distance: 36,
+      decay: 1.2,
+      renderedColorHex: 0xedf4fc,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 14.0,
+      diagnosticIntensity: 6.0,
+    },
+  ],
+  'dimensional-sector': [
+    {
+      position: { x: -16.5, y: 4.9, z: -97.4 },
+      distance: 32,
+      decay: 1.2,
+      renderedColorHex: 0xe3dcf7,
+      diagnosticColorHex: 0x62d4ff,
+      renderedIntensity: 20.0,
+      diagnosticIntensity: 8.5,
+    },
+    {
+      position: { x: 0, y: 5.6, z: -117.0 },
+      distance: 50,
+      decay: 1.15,
+      renderedColorHex: 0xe0d8f8,
+      diagnosticColorHex: 0x62d4ff,
+      renderedIntensity: 24.0,
+      diagnosticIntensity: 10.0,
+    },
+    {
+      position: { x: 0, y: 5.4, z: -78.0 },
+      distance: 36,
+      decay: 1.2,
+      renderedColorHex: 0xffe0b5,
+      diagnosticColorHex: 0x45c8ff,
+      renderedIntensity: 12.0,
+      diagnosticIntensity: 6.0,
+    },
+  ],
+  'central-core-sector': [
+    {
+      position: { x: 17.5, y: 5.0, z: -138.8 },
+      distance: 32,
+      decay: 1.15,
+      renderedColorHex: 0xf2f7fc,
+      diagnosticColorHex: 0x72e2ff,
+      renderedIntensity: 24.0,
+      diagnosticIntensity: 9.0,
+    },
+    {
+      position: { x: 0, y: 6.2, z: -161.0 },
+      distance: 60,
+      decay: 1.05,
+      renderedColorHex: 0xf0f6fc,
+      diagnosticColorHex: 0x72e2ff,
+      renderedIntensity: 30.0,
+      diagnosticIntensity: 12.0,
+    },
+    {
+      position: { x: 0, y: 5.6, z: -117.0 },
+      distance: 38,
+      decay: 1.15,
+      renderedColorHex: 0xe0d8f8,
+      diagnosticColorHex: 0x62d4ff,
+      renderedIntensity: 14.0,
+      diagnosticIntensity: 6.0,
+    },
+  ],
+};
+
 export function getSectorLightingProfile(regionId: WorldRegionId): SectorLightingProfile {
   return SECTOR_LIGHTING_PROFILES[regionId];
 }

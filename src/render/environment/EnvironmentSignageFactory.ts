@@ -119,6 +119,10 @@ export function buildSectorSignage(
     }
 
     root.add(group);
+    group.matrixAutoUpdate = false;
+    group.updateMatrix();
+    frameMesh.matrixAutoUpdate = false;
+    frameMesh.updateMatrix();
   }
 
   return {

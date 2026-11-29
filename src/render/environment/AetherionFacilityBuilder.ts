@@ -7,6 +7,7 @@ import { RealityRenderRegistry } from '../../reality/RealityRenderRegistry';
 import type { RealityMode } from '../../reality/RealityTypes';
 import type { GreyboxLabLayout, Vec3Tuple } from '../../world/GreyboxLabLayout';
 import { createWorldLayout, type WorldLayoutBundle } from '../../world/WorldLayout';
+import type { WorldRegionId } from '../../world/WorldTypes';
 import {
   buildCombatCalibrationVisuals,
   type TrainingTargetVisualHandle,
@@ -33,7 +34,8 @@ export interface BuiltFacility {
   readonly anchorVisualDriver: AnchorVisualDriver;
   readonly combatTargetVisuals: Map<string, TrainingTargetVisualHandle>;
   applyRealityMode(mode: RealityMode): void;
-  update(deltaSeconds: number): void;
+  setVisibleRegions?(visibleRegions: ReadonlySet<WorldRegionId>): void;
+  update(deltaSeconds: number, decorativeCadenceHz?: number): void;
   dispose(): void;
 }
 
@@ -75,14 +77,43 @@ export function buildAetherionFacility(
   );
 
   // Encounter sector floor perimeter demarcations (Encounter 01, 02, 03)
+  const shellGroup = root.getObjectByName('aetherion-structural-shell');
+  const boxMembership: Array<{ mesh: THREE.Object3D; regionIds: WorldRegionId[] }> = [];
+  if (shellGroup) {
+    for (const box of layout.boxes) {
+      const mesh = shellGroup.getObjectByName(box.id);
+      if (!mesh) continue;
+      const halfX = box.size.x * 0.5 + 1.5;
+      const halfZ = box.size.z * 0.5 + 1.5;
+      const minX = box.center.x - halfX;
+      const maxX = box.center.x + halfX;
+      const minZ = box.center.z - halfZ;
+      const maxZ = box.center.z + halfZ;
+      const matched: WorldRegionId[] = [];
+      for (const region of worldBundle.regions) {
+        if (
+          maxX >= region.bounds.minX &&
+          minX <= region.bounds.maxX &&
+          maxZ >= region.bounds.minZ &&
+          minZ <= region.bounds.maxZ
+        ) {
+          matched.push(region.id);
+        }
+      }
+      if (matched.length > 0) {
+        boxMembership.push({ mesh, regionIds: matched });
+      }
+    }
+  }
+
   const encounterZones = [
-    { name: 'aetherion-encounter-01-zone', x: 0.5, z: -9.5, w: 9.2, d: 12.0, mat: diagnosticMaterials.outlineCyan },
-    { name: 'aetherion-encounter-02-zone', x: 15.2, z: -4.2, w: 8.2, d: 14.0, mat: diagnosticMaterials.amberMarkerLine },
-    { name: 'aetherion-encounter-03-zone', x: 15.4, z: 12.2, w: 7.8, d: 12.4, mat: diagnosticMaterials.outlineBlue },
-    { name: 'aetherion-guardian-chamber-01-zone', x: 0, z: -39.7, w: 28.4, d: 25.0, mat: diagnosticMaterials.outlineCyan },
-    { name: 'aetherion-guardian-chamber-02-zone', x: 0, z: -77.1, w: 29.0, d: 26.2, mat: diagnosticMaterials.amberMarkerLine },
-    { name: 'aetherion-guardian-chamber-03-zone', x: 0, z: -117.0, w: 29.0, d: 29.0, mat: diagnosticMaterials.outlineViolet },
-    { name: 'aetherion-central-core-chamber-zone', x: 0, z: -161.0, w: 34.0, d: 35.0, mat: diagnosticMaterials.outlineCyan },
+    { regionId: 'research-sector' as const, name: 'aetherion-encounter-01-zone', x: 0.5, z: -9.5, w: 9.2, d: 12.0, mat: diagnosticMaterials.outlineCyan },
+    { regionId: 'research-sector' as const, name: 'aetherion-encounter-02-zone', x: 15.2, z: -4.2, w: 8.2, d: 14.0, mat: diagnosticMaterials.amberMarkerLine },
+    { regionId: 'research-sector' as const, name: 'aetherion-encounter-03-zone', x: 15.4, z: 12.2, w: 7.8, d: 12.4, mat: diagnosticMaterials.outlineBlue },
+    { regionId: 'research-sector' as const, name: 'aetherion-guardian-chamber-01-zone', x: 0, z: -39.7, w: 28.4, d: 25.0, mat: diagnosticMaterials.outlineCyan },
+    { regionId: 'structural-sector' as const, name: 'aetherion-guardian-chamber-02-zone', x: 0, z: -77.1, w: 29.0, d: 26.2, mat: diagnosticMaterials.amberMarkerLine },
+    { regionId: 'dimensional-sector' as const, name: 'aetherion-guardian-chamber-03-zone', x: 0, z: -117.0, w: 29.0, d: 29.0, mat: diagnosticMaterials.outlineViolet },
+    { regionId: 'central-core-sector' as const, name: 'aetherion-central-core-chamber-zone', x: 0, z: -161.0, w: 34.0, d: 35.0, mat: diagnosticMaterials.outlineCyan },
   ] as const;
 
   for (const ez of encounterZones) {
@@ -90,7 +121,10 @@ export function buildAetherionFacility(
     const borderMesh = new THREE.LineSegments(borderGeo, ez.mat);
     borderMesh.name = ez.name;
     borderMesh.position.set(ez.x, 0.01, ez.z);
+    borderMesh.matrixAutoUpdate = false;
+    borderMesh.updateMatrix();
     root.add(borderMesh);
+    boxMembership.push({ mesh: borderMesh, regionIds: [ez.regionId] });
     realityRegistry.register({ object: borderMesh, visibility: 'DIAGNOSTIC_ONLY' });
   }
 
@@ -218,6 +252,20 @@ export function buildAetherionFacility(
   };
 
   let elapsedTime = 0;
+  let decorativeAccum = 0;
+  const activeRegionSet = new Set<WorldRegionId>([
+    'awakening-sector',
+    'research-sector',
+    'structural-sector',
+    'dimensional-sector',
+    'central-core-sector',
+  ]);
+  const isBoxInActiveRegion = (regionIds: readonly WorldRegionId[]): boolean => {
+    for (let i = 0; i < regionIds.length; i++) {
+      if (activeRegionSet.has(regionIds[i]!)) return true;
+    }
+    return false;
+  };
 
   return {
     root,
@@ -235,15 +283,42 @@ export function buildAetherionFacility(
       if (disposed) return;
       realityRegistry.applyMode(mode);
     },
-    update(deltaSeconds: number): void {
+    setVisibleRegions(visibleRegions: ReadonlySet<WorldRegionId>): void {
+      if (disposed) return;
+      activeRegionSet.clear();
+      for (const r of visibleRegions) {
+        activeRegionSet.add(r);
+      }
+      sectorEnvHandle.setVisibleRegions?.(activeRegionSet);
+      for (let i = 0; i < boxMembership.length; i++) {
+        const entry = boxMembership[i]!;
+        const show = isBoxInActiveRegion(entry.regionIds);
+        entry.mesh.userData.__regionHidden = !show;
+        entry.mesh.visible = show && (entry.mesh.userData.__realityVisible ?? true);
+      }
+    },
+    update(deltaSeconds: number, decorativeCadenceHz = 60): void {
       if (disposed || deltaSeconds <= 0) return;
       const dt = Math.min(0.1, deltaSeconds);
       elapsedTime += dt;
-      animatedHandle.update(dt);
-      sectorEnvHandle.update(dt);
       combatVisuals.update(dt);
 
+      const cadence = Math.max(10, Math.min(60, decorativeCadenceHz));
+      if (cadence >= 58) {
+        animatedHandle.update(dt);
+        sectorEnvHandle.update(dt);
+      } else {
+        decorativeAccum += dt;
+        const stepInterval = 1 / cadence;
+        if (decorativeAccum >= stepInterval) {
+          animatedHandle.update(decorativeAccum);
+          sectorEnvHandle.update(decorativeAccum);
+          decorativeAccum = 0;
+        }
+      }
+
       for (const node of demoHandles.anchors.values()) {
+        if (!node.group.visible) continue;
         if (node.activationBurstRemaining > 0) {
           node.activationBurstRemaining = Math.max(0, node.activationBurstRemaining - dt);
         }
@@ -260,6 +335,7 @@ export function buildAetherionFacility(
       if (disposed) return;
       disposed = true;
       realityRegistry.clear();
+      boxMembership.length = 0;
       demoHandles.anchors.clear();
       demoHandles.materializableTargets.clear();
       demoHandles.unlockableBarriers.clear();

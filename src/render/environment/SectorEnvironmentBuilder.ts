@@ -12,6 +12,7 @@ export interface SectorEnvironmentHandle {
   readonly signCount: number;
   readonly structuralColumnCount: number;
   update(deltaSeconds: number): void;
+  setVisibleRegions?(visibleRegions: ReadonlySet<string>): void;
   dispose(): void;
 }
 
@@ -80,6 +81,9 @@ export function buildSectorEnvironment(
     instancedCols.setMatrixAt(i, dummy.matrix);
   }
   instancedCols.instanceMatrix.needsUpdate = true;
+  instancedCols.computeBoundingSphere();
+  instancedCols.matrixAutoUpdate = false;
+  instancedCols.updateMatrix();
   root.add(instancedCols);
   realityRegistry.register({
     object: instancedCols,
@@ -88,11 +92,21 @@ export function buildSectorEnvironment(
   });
 
   // 2. Expansion wing floor zone perimeter markings (Diagnostic analytical overlay only)
+  const regionObjects = new Map<string, THREE.Object3D[]>();
+  const registerRegionObj = (regionId: string, obj: THREE.Object3D) => {
+    const arr = regionObjects.get(regionId);
+    if (arr) {
+      arr.push(obj);
+    } else {
+      regionObjects.set(regionId, [obj]);
+    }
+  };
+
   const wingZones = [
-    { name: 'aetherion-awakening-sector-zone', x: -7.5, z: 31.0, w: 24.5, d: 19.5, mat: diagnosticMaterials.outlineCyan },
-    { name: 'aetherion-structural-foundry-zone', x: 15.6, z: -58.2, w: 23.0, d: 7.4, mat: diagnosticMaterials.amberMarkerLine },
-    { name: 'aetherion-dimensional-wing-zone', x: -15.6, z: -97.4, w: 23.0, d: 7.4, mat: diagnosticMaterials.outlineViolet },
-    { name: 'aetherion-core-atrium-zone', x: 15.6, z: -138.8, w: 23.0, d: 7.4, mat: diagnosticMaterials.outlineCyan },
+    { regionId: 'awakening-sector', name: 'aetherion-awakening-sector-zone', x: -7.5, z: 31.0, w: 24.5, d: 19.5, mat: diagnosticMaterials.outlineCyan },
+    { regionId: 'structural-sector', name: 'aetherion-structural-foundry-zone', x: 15.6, z: -58.2, w: 23.0, d: 7.4, mat: diagnosticMaterials.amberMarkerLine },
+    { regionId: 'dimensional-sector', name: 'aetherion-dimensional-wing-zone', x: -15.6, z: -97.4, w: 23.0, d: 7.4, mat: diagnosticMaterials.outlineViolet },
+    { regionId: 'central-core-sector', name: 'aetherion-core-atrium-zone', x: 15.6, z: -138.8, w: 23.0, d: 7.4, mat: diagnosticMaterials.outlineCyan },
   ] as const;
 
   for (const wz of wingZones) {
@@ -100,7 +114,10 @@ export function buildSectorEnvironment(
     const borderMesh = new THREE.LineSegments(borderGeo, wz.mat);
     borderMesh.name = wz.name;
     borderMesh.position.set(wz.x, 0.01, wz.z);
+    borderMesh.matrixAutoUpdate = false;
+    borderMesh.updateMatrix();
     root.add(borderMesh);
+    registerRegionObj(wz.regionId, borderMesh);
     realityRegistry.register({ object: borderMesh, visibility: 'DIAGNOSTIC_ONLY' });
   }
 
@@ -129,10 +146,10 @@ export function buildSectorEnvironment(
   const trussFrameGeo = tracker.trackGeometry(new THREE.BoxGeometry(5.6, 0.24, 1.4));
   const diffuserPanelGeo = tracker.trackGeometry(new THREE.BoxGeometry(4.8, 0.08, 0.85));
   const baySpecs = [
-    { name: 'arch-bay-awakening-skylight', x: -7.5, y: 5.55, z: 31.0, ry: 0 },
-    { name: 'arch-bay-foundry-gantry', x: 15.6, y: 5.55, z: -58.2, ry: 0 },
-    { name: 'arch-bay-dimensional-truss', x: -15.6, y: 5.55, z: -97.4, ry: 0 },
-    { name: 'arch-bay-central-core-canopy', x: 0, y: 5.85, z: -161.0, ry: 0 },
+    { regionId: 'awakening-sector', name: 'arch-bay-awakening-skylight', x: -7.5, y: 5.55, z: 31.0, ry: 0 },
+    { regionId: 'structural-sector', name: 'arch-bay-foundry-gantry', x: 15.6, y: 5.55, z: -58.2, ry: 0 },
+    { regionId: 'dimensional-sector', name: 'arch-bay-dimensional-truss', x: -15.6, y: 5.55, z: -97.4, ry: 0 },
+    { regionId: 'central-core-sector', name: 'arch-bay-central-core-canopy', x: 0, y: 5.85, z: -161.0, ry: 0 },
   ] as const;
 
   for (const spec of baySpecs) {
@@ -148,7 +165,10 @@ export function buildSectorEnvironment(
     diffuser.position.y = -0.14;
     bayGroup.add(diffuser);
 
+    bayGroup.matrixAutoUpdate = false;
+    bayGroup.updateMatrix();
     root.add(bayGroup);
+    registerRegionObj(spec.regionId, bayGroup);
     realityRegistry.register({
       object: frame,
       visibility: 'BOTH',
@@ -165,6 +185,17 @@ export function buildSectorEnvironment(
     propCount: propHandle.propCount + baySpecs.length * 2,
     signCount: signHandle.signCount,
     structuralColumnCount: SECTOR_RIB_POSITIONS.length,
+    setVisibleRegions(visibleRegions: ReadonlySet<string>): void {
+      propHandle.setVisibleRegions?.(visibleRegions);
+      for (const [regionId, objs] of regionObjects.entries()) {
+        const show = visibleRegions.has(regionId);
+        for (let i = 0; i < objs.length; i++) {
+          const obj = objs[i]!;
+          obj.userData.__regionHidden = !show;
+          obj.visible = show && (obj.userData.__realityVisible ?? true);
+        }
+      }
+    },
     update(deltaSeconds: number): void {
       propHandle.update(deltaSeconds);
     },
@@ -172,6 +203,7 @@ export function buildSectorEnvironment(
       instancedCols.dispose();
       propHandle.dispose();
       signHandle.dispose();
+      regionObjects.clear();
     },
   };
 }
