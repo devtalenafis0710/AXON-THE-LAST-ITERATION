@@ -2,18 +2,18 @@
   "project": "AXON: THE LAST ITERATION",
   "version": "1.0.0-rc.4",
   "releaseTag": "v1.0.0-rc.4",
-  "generatedAt": "2026-11-29T13:06:18.981Z",
+  "generatedAt": "2026-11-29T13:14:29.708Z",
   "distributionDirectory": "dist",
   "totalDistFiles": 130,
-  "totalDistBytes": 50036102,
+  "totalDistBytes": 50062438,
   "categorySummary": {
-    "css": {
-      "count": 1,
-      "bytes": 31293
-    },
     "javascript": {
       "count": 3,
-      "bytes": 5833554
+      "bytes": 5860001
+    },
+    "css": {
+      "count": 1,
+      "bytes": 31113
     },
     "music_audio": {
       "count": 40,
@@ -29,7 +29,7 @@
     },
     "html": {
       "count": 1,
-      "bytes": 37211
+      "bytes": 37280
     }
   },
   "voiceAssetsVerified": 83,
@@ -44,16 +44,16 @@
   ],
   "files": [
     {
-      "path": "assets/index-BZ4lcsU_.css",
-      "sizeBytes": 31293,
-      "sha256": "83c021e07c2937c2345cf28196af049d1498fb27670f3cab6b08b1eda69cd4b3",
-      "category": "css"
+      "path": "assets/index-DoAF4j9t.js",
+      "sizeBytes": 978152,
+      "sha256": "8aa18fd97b7fe9acab35b1804113079d2ba9e22fe990069b59df1d1a363ff54f",
+      "category": "javascript"
     },
     {
-      "path": "assets/index-DlkoFWL9.js",
-      "sizeBytes": 951712,
-      "sha256": "64e8eeb8ab61675388d8ebbf0a719f3b22fd8ecdcce29f51618141cc55b6f41b",
-      "category": "javascript"
+      "path": "assets/index-DwTyDy7T.css",
+      "sizeBytes": 31113,
+      "sha256": "bef82e6743386b1944ed6a7940e3d8a23a6a84a3aab6bb2393c603b3c74fc48e",
+      "category": "css"
     },
     {
       "path": "assets/vendor-rapier-BZ8nwG1N.js",
@@ -62,9 +62,9 @@
       "category": "javascript"
     },
     {
-      "path": "assets/vendor-three-BIT2lsFP.js",
-      "sizeBytes": 549023,
-      "sha256": "c0959e32a5a5cb19bf7e45b92e3e2a0973f2244ac66f9b9c2e0d95cfd43f7b8b",
+      "path": "assets/vendor-three-DBGsER1O.js",
+      "sizeBytes": 549030,
+      "sha256": "8d7da7eb65bc05cd13b4ec127ffab026aa4c24026aac6a34a80c370f82ab78a1",
       "category": "javascript"
     },
     {
@@ -813,8 +813,8 @@
     },
     {
       "path": "index.html",
-      "sizeBytes": 37211,
-      "sha256": "d076fb38e4b77bd8670480c0f75b02e58dc88f2972b9a031ef8a18c2fea3d35c",
+      "sizeBytes": 37280,
+      "sha256": "1c33259a312b19987e60c8cb0e67fdc3d8ce728c79116bec8da80e21cf199189",
       "category": "html"
     },
     {

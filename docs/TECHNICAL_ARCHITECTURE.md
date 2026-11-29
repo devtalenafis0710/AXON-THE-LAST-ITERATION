@@ -29,6 +29,7 @@ src/
   narrative/      # (Phase 03+) DialogueDirector, SubtitleController
   audio/          # (Phase 03+) AudioEngine, BusMixer (Music/SFX/Dialogue)
   ui/             # HUD, PauseOverlay, (future Settings/Title/EndScreens)
+  performance/    # (Phase 23) PerformanceMonitor, AdaptiveQualityController, DPR/tier config
 ```
 
 ---
@@ -179,3 +180,14 @@ src/
   - Prevents Guardian softlocks via bounded phase-transition surges (`boss:phaseChanged`) plus a `10.0 s` Rendered-Mode Boss Emergency Suit Capacitor (`+45` energy surge when depleted during active Guardian mechanics).
 - **AETHERION Reality Energy Terminals (`src/reality/UnrenderPowerStationManager.ts`, `src/render/environment/UnrenderPowerStationVisuals.ts`):**
   - Manages 7 Rendered-only `[E]` charging terminals with Rapier LOS targeting, `2.0 s` atomic channel recharge, move/pause/reality/dash/defeat cancellation, active-Guardian lockouts, and industrial cyan capacitor kiosk meshes.
+
+---
+
+## Performance Optimization & Visual Smoothness Extensions (`Phase 23`)
+- **Performance Telemetry & Hysteresis-Gated `AUTO` Quality (`src/performance/*`):**
+  - `PerformanceMonitor`: Allocation-free circular `Float64Array` buffer tracking rolling FPS, 1% low FPS, median/p95 frame times, long frames (`> 22.0 ms`), physics time, CPU render-submit time, renderer counters, and optional `F3` developer overlay (`EXT_disjoint_timer_query_webgl2` probed without fabricating GPU timings).
+  - `AdaptiveQualityController`: Scales active `AUTO` preset tiers (`ULTRA-PERF` → `HIGH-60`) with `20.5 ms`/`1.6 s` downgrade and `14.2 ms`/`4.5 s` upgrade hysteresis plus `4.0 s` cooldown without ever overriding manual presets.
+- **Retina DPR Scaling, Pooled Lighting, Shadow Dirty Flags & Sector Culling (`RenderSystem`, `SceneManager`, `WorldRegionRegistry`):**
+  - Enforces `PRESET_MAX_PIXEL_RATIO` (`LOW: 1.0`, `MEDIUM/HIGH/AUTO: 1.5`, `ULTRA: 1.75`), `shadowMap.autoUpdate = false` with `markShadowsDirty()` / `invalidateShadows()`, tightens shadow frustum (`[-22, 22]`, `far = 68`), reduces simultaneous global `PointLight`s from `12` to `3` pooled regional slots (`SECTOR_POOLED_LIGHTS`), and culls meshes outside `active ∪ adjacent` sectors (`__regionHidden` cooperating with `__realityVisible`).
+- **Fixed-Step Render Interpolation & GC Elimination:**
+  - `GameEngine.handleRender(alpha, frameDelta)` interpolates `PlayerController` camera position/height (preserving instantaneous look), `CausalityController` machinery, moving anchor targets, enemies, and bosses; `PhysicsWorld` reuses `scratchRay` and `crouchStandProbeShape`; live gameplay HUD cards drop continuous `backdrop-filter: blur` and gate DOM writes via `WeakMap` equality caches.

@@ -13,15 +13,16 @@
 - **Seven `REALITY ENERGY TERMINAL` Stations (`[E]`):** Recharges UNRENDER atomically (`2.0 s` channel -> `100%`) across all five sectors outside active Guardian encounters (walking away, pausing, dashing, or shifting cancels without partial credit).
 - **Zero-Softlock Guardian Safeguards:** Active Guardian phase transitions restore bounded UNRENDER surges, and a `10.0 s` survival Boss Emergency Suit Capacitor restores `+45` energy if run completely dry mid-boss (`>= 75` energy guaranteed on campaign checkpoints, `100` on boss retry/restart).
 - **Audio & HUD Upgrades:** Adds **7 UNRENDER procedural SFX** (`160` total; preserving all `83` Kokoro-82M voice MP3s and `40` soundtrack MP3s untouched) plus a dedicated `#hud-unrender-card` meter showing `%`, estimated active seconds, low/critical warnings (`<=25%` / `<=10%`), recharge progress, and `SAFE RETURN` banners.
+- **Performance Optimization & Frame-Pacing Pass (`Phase 23`):** Added `AUTO` adaptive quality preset, Retina DPR caps (`1.0x`–`1.75x`), `12 → 3` pooled facility point lights, dirty-invalidated shadows, `active ∪ adjacent` sector visibility culling, sub-step `alpha` interpolation for player/machinery/AI visuals, Rapier query scratch reuse, `F3` developer telemetry overlay, and HUD compositor/DOM optimizations (`docs/PERFORMANCE_OPTIMIZATION_REPORT.md`).
 
 ## Verified Quality Gates (`v1.0.0-rc.4`)
 - **TypeScript:** `0` errors (`npm run typecheck`)
-- **Automated Tests:** `52 / 52` test files, `138 / 138` tests passing (`npm test`, including full HARD difficulty UNRENDER E2E campaign run)
+- **Automated Tests:** `54 / 54` test files, `148 / 148` tests passing (`npm test`, including HARD difficulty UNRENDER E2E, Domino Causality Protocol Tests A–K, and Phase 23 optimization/benchmark coverage)
 - **Audio Production Assets (Preserved Unchanged):** `83 / 83` Kokoro-82M voice MP3s `READY` + `40 / 40` original soundtrack MP3s `READY`
-- **Production Bundle (`dist/`):** `222` modules built cleanly; `130` dist files (`47.69 MB`), `0` forbidden files
-- **Release Package (`release/`):** `axon-the-last-iteration-v1.0.0-rc.4-web.zip` (`43.13 MB`; SHA-256 verified in `release/SHA256SUMS.txt`)
+- **Production Bundle (`dist/`):** `228` modules built cleanly; `130` dist files (`47.74 MB`), `0` forbidden files
+- **Release Package (`release/`):** `axon-the-last-iteration-v1.0.0-rc.4-web.zip` (`43.14 MB`; SHA-256 verified in `release/SHA256SUMS.txt`)
 
 ## Release Candidate Caveats
 - **Desktop Browser Only:** Keyboard + Mouse + Pointer Lock + WebGL2 + Web Audio API required; mobile touch devices are unsupported.
 - **Serve Over HTTP:** Always run via a static HTTP server (`npx serve .` or `npm run preview`), never via `file://`.
-- **Manual Playtest Gate Open:** Live Chrome/Safari playtesting of `UNRENDER` energy feel, `[E]` station channels, dynamic shadows, weapon optics, and public release sign-off remain pending before tagging `v1.0.0` (see `docs/MANUAL_PLAYTEST_GUIDE.md` and `UNRENDER_SKILL_IMPLEMENTATION_REPORT.md`).
+- **Performance & Playtest Verification Status (`PERFORMANCE VERIFICATION PENDING`):** Live Chrome/Safari WebGL2 GPU frame-pacing verification (`F3` telemetry overlay & DevTools Performance trace), subjective audio listening, and interactive full-campaign playtesting remain pending manual desktop execution before tagging `v1.0.0` (see `docs/MANUAL_PLAYTEST_GUIDE.md` and `docs/PERFORMANCE_OPTIMIZATION_REPORT.md`).

@@ -220,6 +220,7 @@ AXON-THE-LAST-ITERATION/
 │   ├── campaign/        # Chapters, objectives and checkpoints
 │   ├── world/           # Five interconnected sectors
 │   ├── render/          # Rendering and visuals
+│   ├── performance/     # Performance telemetry and adaptive quality
 │   ├── audio/           # Sound, music and dialogue
 │   └── ui/              # HUD, menus and settings
 ├── public/              # Runtime assets
@@ -238,12 +239,12 @@ The final local audit recorded:
 
 | Verification | Recorded result |
 | --- | --- |
-| Automated tests | 141 passing across 53 test files |
+| Automated tests | 148 passing across 54 test files |
 | TypeScript | Zero errors |
 | Runtime voice assets | 83/83 validated |
 | Runtime music assets | 40/40 validated |
-| Production distribution | 130 files, approximately 47.72 MB |
-| Release archive | Approximately 43.13 MB; integrity check passed |
+| Production distribution | 130 files (228 modules), approximately 47.74 MB |
+| Release archive | Approximately 43.14 MB; integrity check passed |
 
 ```bash
 npm run typecheck
@@ -268,7 +269,7 @@ Static hosting configuration is provided in [vercel.json](vercel.json). The [dep
 | Playing the game | [Player guide](docs/PLAYER_GUIDE.md) · [Accessibility](docs/ACCESSIBILITY_GUIDE.md) |
 | Design and world | [Game design](docs/GAME_DESIGN_DOCUMENT.md) · [Gameplay mechanics](docs/GAMEPLAY_MECHANICS.md) · [Level design](docs/LEVEL_DESIGN.md) |
 | Causality Protocol | [Implementation report](DOMINO_PROTOCOL_IMPLEMENTATION_REPORT.md) |
-| Engineering | [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) |
+| Engineering | [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Performance report](docs/PERFORMANCE_OPTIMIZATION_REPORT.md) |
 | Audio | [Audio design](docs/AUDIO_DESIGN.md) · [Original soundtrack](docs/ORIGINAL_SOUNDTRACK.md) |
 | Testing and release | [Final audit](docs/FINAL_REPOSITORY_AUDIT.md) · [Regression report](docs/REGRESSION_TEST_REPORT.md) · [Manual playtest](docs/MANUAL_PLAYTEST_GUIDE.md) |
 | Project history | [Changelog](CHANGELOG.md) · [Release notes](RELEASE_NOTES.md) · [Historical reports](docs/history/README.md) |

@@ -29,6 +29,8 @@ interface ActiveTranslateJob {
   readonly action: TranslateAnchorAction;
   elapsedSeconds: number;
   lastProgress: number;
+  prevPos: { x: number; y: number; z: number };
+  currPos: { x: number; y: number; z: number };
 }
 
 function easeInOutCubic(t: number): number {
@@ -121,6 +123,8 @@ export class AnchorActionExecutor {
           action,
           elapsedSeconds: 0,
           lastProgress: 0,
+          prevPos: { ...action.startPosition },
+          currPos: { ...action.startPosition },
         });
         return { accepted: true, immediateComplete: false };
       }
@@ -133,6 +137,9 @@ export class AnchorActionExecutor {
 
     const completed: TranslationTickCompletion[] = [];
     for (const [anchorId, job] of this.activeTranslations.entries()) {
+      job.prevPos.x = job.currPos.x;
+      job.prevPos.y = job.currPos.y;
+      job.prevPos.z = job.currPos.z;
       const nextElapsed = Math.min(job.action.durationSeconds, job.elapsedSeconds + deltaSeconds);
       const rawT = nextElapsed / job.action.durationSeconds;
       const easedT = easeInOutCubic(rawT);
@@ -156,6 +163,9 @@ export class AnchorActionExecutor {
           }
           break;
         }
+        job.currPos.x = res.position.x;
+        job.currPos.y = res.position.y;
+        job.currPos.z = res.position.z;
         this.visuals.setObjectPosition(targetId, res.position);
       }
 
@@ -173,6 +183,22 @@ export class AnchorActionExecutor {
     }
 
     return completed;
+  }
+
+  /** Sync smooth interpolated visual transforms between fixed physics steps (no collider mutation). */
+  syncInterpolatedVisuals(alpha: number): void {
+    if (this.activeTranslations.size === 0) return;
+    const t = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+    for (const job of this.activeTranslations.values()) {
+      const interp = {
+        x: job.prevPos.x + (job.currPos.x - job.prevPos.x) * t,
+        y: job.prevPos.y + (job.currPos.y - job.prevPos.y) * t,
+        z: job.prevPos.z + (job.currPos.z - job.prevPos.z) * t,
+      };
+      for (const targetId of job.action.targetIds) {
+        this.visuals.setObjectPosition(targetId, interp);
+      }
+    }
   }
 
   /** Restore a target object back to its initial pre-activation physics & visual state. */
