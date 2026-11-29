@@ -41,16 +41,20 @@ describe('InputManager Q key repeat protection', () => {
     listeners.clear();
   });
 
-  it('invokes Q, E, and Space handlers once per physical press, ignores repeat, and tracks Shift sprint', () => {
+  it('invokes Q, E, Space (Jump), F (Phase Dash), and H (Heal) once per physical press, ignores repeat, and tracks Shift sprint', () => {
     const fakeCanvas = {} as HTMLElement;
     const input = new InputManager(fakeCanvas);
     const onToggle = vi.fn();
     const onInteract = vi.fn();
+    const onJump = vi.fn();
     const onDash = vi.fn();
+    const onHeal = vi.fn();
 
     input.setRealityToggleHandler(onToggle);
     input.setInteractHandler(onInteract);
+    input.setJumpHandler(onJump);
     input.setPhaseDashHandler(onDash);
+    input.setHealHandler(onHeal);
     input.attach();
 
     dispatch('keydown', { code: 'KeyQ', repeat: false });
@@ -64,7 +68,15 @@ describe('InputManager Q key repeat protection', () => {
     dispatch('keydown', { code: 'Space', repeat: false });
     dispatch('keydown', { code: 'Space', repeat: true });
     dispatch('keydown', { code: 'Space', repeat: true });
+    expect(onJump).toHaveBeenCalledTimes(1);
+
+    dispatch('keydown', { code: 'KeyF', repeat: false });
+    dispatch('keydown', { code: 'KeyF', repeat: true });
     expect(onDash).toHaveBeenCalledTimes(1);
+
+    dispatch('keydown', { code: 'KeyH', repeat: false });
+    dispatch('keydown', { code: 'KeyH', repeat: true });
+    expect(onHeal).toHaveBeenCalledTimes(1);
 
     expect(input.isSprinting()).toBe(false);
     dispatch('keydown', { code: 'ShiftLeft', repeat: false });
@@ -74,6 +86,10 @@ describe('InputManager Q key repeat protection', () => {
 
     dispatch('keyup', { code: 'Space' });
     dispatch('keydown', { code: 'Space', repeat: false });
+    expect(onJump).toHaveBeenCalledTimes(2);
+
+    dispatch('keyup', { code: 'KeyF' });
+    dispatch('keydown', { code: 'KeyF', repeat: false });
     expect(onDash).toHaveBeenCalledTimes(2);
 
     input.detach();

@@ -5,6 +5,8 @@ export interface RealityRenderDescriptor {
   readonly id?: string;
   readonly object: THREE.Object3D;
   readonly visibility: RealityVisibility;
+  /** When true, keeps object hidden regardless of active RealityMode (e.g., unlocked barriers, disabled shields). */
+  readonly hidden?: boolean;
   /** Pre-allocated material used in DIAGNOSTIC mode if this object swaps appearance. */
   readonly diagnosticMaterial?: THREE.Material | THREE.Material[];
   /** Optional wireframe/edge child overlay shown only in DIAGNOSTIC mode. */
@@ -13,6 +15,7 @@ export interface RealityRenderDescriptor {
 
 export interface RealityRenderPatch {
   readonly visibility?: RealityVisibility;
+  readonly hidden?: boolean;
   readonly renderedMaterial?: THREE.Material | THREE.Material[] | null;
   readonly diagnosticMaterial?: THREE.Material | THREE.Material[] | null;
   readonly diagnosticOutline?: THREE.Object3D | null;
@@ -22,6 +25,7 @@ interface InternalRenderEntry {
   readonly id: string | undefined;
   readonly object: THREE.Object3D;
   visibility: RealityVisibility;
+  hidden: boolean;
   renderedMaterial: THREE.Material | THREE.Material[] | null;
   diagnosticMaterial: THREE.Material | THREE.Material[] | null;
   diagnosticOutline: THREE.Object3D | null;
@@ -60,6 +64,7 @@ export class RealityRenderRegistry {
       id: entryId,
       object: descriptor.object,
       visibility: descriptor.visibility,
+      hidden: descriptor.hidden ?? false,
       renderedMaterial,
       diagnosticMaterial: descriptor.diagnosticMaterial ?? null,
       diagnosticOutline: descriptor.diagnosticOutline ?? null,
@@ -79,6 +84,9 @@ export class RealityRenderRegistry {
 
     if (patch.visibility !== undefined) {
       entry.visibility = patch.visibility;
+    }
+    if (patch.hidden !== undefined) {
+      entry.hidden = patch.hidden;
     }
     if (patch.renderedMaterial !== undefined) {
       entry.renderedMaterial = patch.renderedMaterial;
@@ -111,16 +119,20 @@ export class RealityRenderRegistry {
   private applyEntryState(entry: InternalRenderEntry, mode: RealityMode): void {
     const isDiagnostic = mode === 'DIAGNOSTIC';
 
-    switch (entry.visibility) {
-      case 'BOTH':
-        entry.object.visible = true;
-        break;
-      case 'RENDERED_ONLY':
-        entry.object.visible = !isDiagnostic;
-        break;
-      case 'DIAGNOSTIC_ONLY':
-        entry.object.visible = isDiagnostic;
-        break;
+    if (entry.hidden) {
+      entry.object.visible = false;
+    } else {
+      switch (entry.visibility) {
+        case 'BOTH':
+          entry.object.visible = true;
+          break;
+        case 'RENDERED_ONLY':
+          entry.object.visible = !isDiagnostic;
+          break;
+        case 'DIAGNOSTIC_ONLY':
+          entry.object.visible = isDiagnostic;
+          break;
+      }
     }
 
     if (hasMaterialProperty(entry.object)) {

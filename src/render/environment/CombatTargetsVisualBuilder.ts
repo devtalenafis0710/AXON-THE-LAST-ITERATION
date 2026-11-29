@@ -31,12 +31,12 @@ export function buildCombatCalibrationVisuals(
   const sectorGroup = new THREE.Group();
   sectorGroup.name = 'aetherion-combat-calibration-sector';
 
-  // Firing range floor boundary outline in North-East Bay (x [6.8, 19.4], z [-19.4, -12.2])
+  // Firing range floor boundary outline in North-East Bay (Diagnostic schematic only)
   const zoneGeo = tracker.trackGeometry(new THREE.EdgesGeometry(new THREE.BoxGeometry(12.6, 0.014, 7.2)));
   const zoneBorder = new THREE.LineSegments(zoneGeo, diagnosticPalette.outlineCyan);
-  zoneBorder.position.set(13.1, 0.012, -15.8);
+  zoneBorder.position.set(13.1, 0.016, -15.8);
   sectorGroup.add(zoneBorder);
-  registry.register({ object: zoneBorder, visibility: 'BOTH' });
+  registry.register({ object: zoneBorder, visibility: 'DIAGNOSTIC_ONLY' });
 
   const handles = new Map<string, TrainingTargetVisualHandle>();
   const animatedCores: THREE.Object3D[] = [];
@@ -187,15 +187,11 @@ export function buildCombatCalibrationVisuals(
       root: targetGroup,
       setShieldActive(active: boolean): void {
         if (!shieldMesh) return;
-        shieldMesh.visible = active;
+        shieldMesh.scale.setScalar(active ? 1 : 0.0001);
         registry.updateEntry(`${def.id}-shield`, {
-          visibility: active ? 'BOTH' : 'RENDERED_ONLY',
+          visibility: 'BOTH',
+          hidden: !active,
         });
-        if (!active) {
-          shieldMesh.scale.setScalar(0.0001);
-        } else {
-          shieldMesh.scale.setScalar(1);
-        }
       },
       setDestroyed(destroyed: boolean): void {
         targetGroup.visible = !destroyed;
@@ -221,7 +217,8 @@ export function buildCombatCalibrationVisuals(
   return {
     handles,
     update(deltaSeconds: number): void {
-      const dt = Math.min(0.05, Math.max(0, deltaSeconds));
+      if (deltaSeconds <= 0) return;
+      const dt = Math.min(0.05, deltaSeconds);
       for (const core of animatedCores) {
         core.rotation.y += 2.2 * dt;
       }

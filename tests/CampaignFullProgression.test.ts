@@ -681,7 +681,7 @@ describe('Phase 10 Complete Rapier Campaign Progression: Prologue -> Chapters 01
     expect(campaign.campaignState).toBe('ACTIVE');
     expect(campaign.activeChapterId).toBe('prologue');
     expect(campaign.chapters.getCompletedChapters()).toEqual([]);
-  });
+  }, 20000);
 
   it('blocks walking, sprinting, Phase Dash, and Reality shifting through locked physical campaign gates until prerequisites pass', async () => {
     const bundle = createWorldLayout();

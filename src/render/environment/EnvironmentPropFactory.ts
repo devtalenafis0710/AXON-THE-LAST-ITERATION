@@ -148,7 +148,7 @@ export function buildSectorDecorativeProps(
     propCount: props.length,
     instancedBatchCount: createdInstancedMeshes.length,
     update(deltaSeconds: number): void {
-      if (floatingShards.length === 0) return;
+      if (deltaSeconds <= 0 || floatingShards.length === 0) return;
       elapsed += deltaSeconds;
       const dirtyMeshes = new Set<THREE.InstancedMesh>();
       for (const shard of floatingShards) {

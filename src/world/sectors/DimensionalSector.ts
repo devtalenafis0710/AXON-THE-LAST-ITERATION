@@ -148,6 +148,14 @@ export function createDimensionalSector(): WorldSectorDefinition {
       size: { x: 5.8, y: 0.44, z: 5.4 },
       material: 'platform',
     },
+    // Low-clearance physical crouch baffle (bottom edge y = 1.45 m): walkable crouched (1.14 m),
+    // blocks standing passage (1.80 m) and guards access to the Rendered Phase Condenser alcove.
+    {
+      id: 'dimensional-crouch-baffle',
+      center: { x: -6.4, y: 3.725, z: -100.0 },
+      size: { x: 2.2, y: 4.55, z: 2.0 },
+      material: 'trim',
+    },
   ];
 
   const realityBoxes: RealityLabBoxDefinition[] = [

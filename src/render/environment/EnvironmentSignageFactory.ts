@@ -92,11 +92,14 @@ export function buildSectorSignage(
       const faceMat = new THREE.MeshBasicMaterial({
         map: tex,
         toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
       });
       disposables.push({ texture: tex, material: faceMat });
       const faceMesh = new THREE.Mesh(unitFaceGeo, faceMat);
       faceMesh.scale.set(sign.width, sign.height, 1);
-      faceMesh.position.z = 0.045;
+      faceMesh.position.z = 0.048;
       group.add(faceMesh);
       realityRegistry.register({
         object: faceMesh,
@@ -106,7 +109,7 @@ export function buildSectorSignage(
       // Lightweight fallback for headless Node tests without DOM 2D canvas
       const fallbackMesh = new THREE.Mesh(unitFaceGeo, materials.emissiveCyan);
       fallbackMesh.scale.set(sign.width, sign.height, 1);
-      fallbackMesh.position.z = 0.045;
+      fallbackMesh.position.z = 0.048;
       group.add(fallbackMesh);
       realityRegistry.register({
         object: fallbackMesh,

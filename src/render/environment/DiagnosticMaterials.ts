@@ -166,6 +166,7 @@ export function createDiagnosticMaterials(): DiagnosticMaterialPalette {
     metalness: 0.3,
     transparent: true,
     opacity: 0.72,
+    depthWrite: false,
   });
 
   const gateBarrierDiagMat = new THREE.MeshStandardMaterial({
@@ -176,6 +177,7 @@ export function createDiagnosticMaterials(): DiagnosticMaterialPalette {
     metalness: 0.2,
     transparent: true,
     opacity: 0.55,
+    depthWrite: false,
   });
 
   const allMaterials: THREE.Material[] = [

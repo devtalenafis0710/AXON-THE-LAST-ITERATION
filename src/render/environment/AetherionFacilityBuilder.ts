@@ -91,7 +91,7 @@ export function buildAetherionFacility(
     borderMesh.name = ez.name;
     borderMesh.position.set(ez.x, 0.01, ez.z);
     root.add(borderMesh);
-    realityRegistry.register({ object: borderMesh, visibility: 'BOTH' });
+    realityRegistry.register({ object: borderMesh, visibility: 'DIAGNOSTIC_ONLY' });
   }
 
   const animatedHandle: AnimatedFacilityHandle = buildFacilityDetails(
@@ -152,15 +152,16 @@ export function buildAetherionFacility(
         : materials.emissiveAmber;
 
       if (unlocked) {
-        gateVisual.barrierMesh.visible = false;
-        realityRegistry.updateEntry(targetId, {
-          visibility: 'RENDERED_ONLY',
-        });
         gateVisual.barrierMesh.scale.setScalar(0.0001);
+        realityRegistry.updateEntry(targetId, {
+          visibility: 'BOTH',
+          hidden: true,
+        });
       } else {
         gateVisual.barrierMesh.scale.setScalar(1);
         realityRegistry.updateEntry(targetId, {
           visibility: 'BOTH',
+          hidden: false,
         });
       }
     },
@@ -235,8 +236,8 @@ export function buildAetherionFacility(
       realityRegistry.applyMode(mode);
     },
     update(deltaSeconds: number): void {
-      if (disposed) return;
-      const dt = Math.min(0.1, Math.max(0, deltaSeconds));
+      if (disposed || deltaSeconds <= 0) return;
+      const dt = Math.min(0.1, deltaSeconds);
       elapsedTime += dt;
       animatedHandle.update(dt);
       sectorEnvHandle.update(dt);

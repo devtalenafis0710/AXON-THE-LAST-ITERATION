@@ -24,8 +24,8 @@ export function buildFacilityDetails(
 
   const rotatingRotors: Array<{ mesh: THREE.Object3D; speed: number; axis: 'z' | 'y' }> = [];
 
-  const pulsingCyan = tracker.trackMaterial(palette.emissiveCyan.clone());
-  const pulsingAmber = tracker.trackMaterial(palette.emissiveAmber.clone());
+  const steadyStatusCyan = tracker.trackMaterial(palette.emissiveCyan.clone());
+  const steadyStatusAmber = tracker.trackMaterial(palette.emissiveAmber.clone());
 
   buildCentralTelemetryConsole(
     detailsGroup,
@@ -33,15 +33,15 @@ export function buildFacilityDetails(
     diagnosticPalette,
     tracker,
     registry,
-    pulsingCyan,
-    pulsingAmber,
+    steadyStatusCyan,
+    steadyStatusAmber,
   );
 
   const ventPlacements: Array<{ x: number; y: number; z: number; ry: number; speed: number }> = [
-    { x: -12.0, y: 2.3, z: -19.95, ry: 0, speed: 3.4 },
-    { x: 14.0, y: 2.3, z: -19.95, ry: 0, speed: -2.9 },
-    { x: -19.95, y: 2.3, z: -6.0, ry: Math.PI / 2, speed: 3.1 },
-    { x: -19.95, y: 2.3, z: 6.0, ry: Math.PI / 2, speed: -3.6 },
+    { x: -12.0, y: 2.3, z: -19.95, ry: 0, speed: 2.4 },
+    { x: 14.0, y: 2.3, z: -19.95, ry: 0, speed: -2.1 },
+    { x: -19.95, y: 2.3, z: -6.0, ry: Math.PI / 2, speed: 2.2 },
+    { x: -19.95, y: 2.3, z: 6.0, ry: Math.PI / 2, speed: -2.5 },
   ];
   for (const vp of ventPlacements) {
     const rotor = buildWallVentUnit(detailsGroup, palette, diagnosticPalette, tracker, registry, vp);
@@ -54,7 +54,7 @@ export function buildFacilityDetails(
     diagnosticPalette,
     tracker,
     registry,
-    pulsingCyan,
+    steadyStatusCyan,
   );
 
   const mainTurbineRing = buildNorthCoolingManifold(
@@ -63,18 +63,16 @@ export function buildFacilityDetails(
     diagnosticPalette,
     tracker,
     registry,
-    pulsingCyan,
-    pulsingAmber,
+    steadyStatusAmber,
   );
-  rotatingRotors.push({ mesh: mainTurbineRing, speed: 0.75, axis: 'z' });
+  rotatingRotors.push({ mesh: mainTurbineRing, speed: 0.55, axis: 'z' });
 
   root.add(detailsGroup);
 
-  let elapsed = 0;
   return {
     update(deltaSeconds: number): void {
       const dt = Math.min(0.1, Math.max(0, deltaSeconds));
-      elapsed += dt;
+      if (dt === 0) return;
 
       for (const item of rotatingRotors) {
         if (item.axis === 'z') {
@@ -83,9 +81,6 @@ export function buildFacilityDetails(
           item.mesh.rotation.y += item.speed * dt;
         }
       }
-
-      pulsingCyan.emissiveIntensity = 1.2 + Math.sin(elapsed * 2.1) * 0.25;
-      pulsingAmber.emissiveIntensity = 1.15 + Math.sin(elapsed * 1.4 + 1.0) * 0.3;
     },
   };
 }
@@ -307,8 +302,7 @@ function buildNorthCoolingManifold(
   diagnosticPalette: DiagnosticMaterialPalette,
   tracker: GeometryTracker,
   registry: RealityRenderRegistry,
-  pulsingCyan: THREE.MeshStandardMaterial,
-  pulsingAmber: THREE.MeshStandardMaterial,
+  steadyStatusAmber: THREE.MeshStandardMaterial,
 ): THREE.Object3D {
   const bay = new THREE.Group();
   bay.name = 'north-cooling-manifold';
@@ -338,22 +332,26 @@ function buildNorthCoolingManifold(
   });
 
   const spokeGeo = tracker.trackGeometry(new THREE.BoxGeometry(1.75, 0.1, 0.08));
-  const spokeA = new THREE.Mesh(spokeGeo, palette.emissiveBlue);
-  const spokeB = new THREE.Mesh(spokeGeo, palette.emissiveBlue);
+  const spokeA = new THREE.Mesh(spokeGeo, palette.brushedAluminium);
+  const spokeB = new THREE.Mesh(spokeGeo, palette.brushedAluminium);
   spokeB.rotation.z = Math.PI / 2;
   turbineRing.add(spokeA, spokeB);
   bay.add(turbineRing);
 
   const coreGeo = tracker.trackGeometry(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 20));
-  const core = new THREE.Mesh(coreGeo, pulsingCyan);
+  const core = new THREE.Mesh(coreGeo, palette.mechanicalBrass);
   core.rotation.x = Math.PI / 2;
   core.position.set(0, 0, 0.32);
   bay.add(core);
-  registry.register({ object: core, visibility: 'BOTH' });
+  registry.register({
+    object: core,
+    visibility: 'BOTH',
+    diagnosticMaterial: diagnosticPalette.wireframeCyan,
+  });
 
   const beaconGeo = tracker.trackGeometry(new THREE.BoxGeometry(0.14, 1.8, 0.1));
   for (const bx of [-1.75, 1.75]) {
-    const beacon = new THREE.Mesh(beaconGeo, pulsingAmber);
+    const beacon = new THREE.Mesh(beaconGeo, steadyStatusAmber);
     beacon.position.set(bx, 0, 0.32);
     bay.add(beacon);
     registry.register({ object: beacon, visibility: 'BOTH' });

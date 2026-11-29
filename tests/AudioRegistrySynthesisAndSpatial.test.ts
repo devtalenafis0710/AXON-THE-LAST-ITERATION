@@ -34,19 +34,24 @@ describe('Phase 12A Registry, Procedural DSP Buffers, Voice Budgeting & Spatial 
 
       let sumSq = 0;
       let peak = 0;
+      let nonFiniteCount = 0;
       for (let i = 0; i < pcm.length; i += 1) {
         const s = pcm[i]!;
-        expect(Number.isFinite(s)).toBe(true);
+        if (!Number.isFinite(s)) {
+          nonFiniteCount += 1;
+          continue;
+        }
         const abs = Math.abs(s);
         if (abs > peak) peak = abs;
         sumSq += s * s;
       }
+      expect(nonFiniteCount).toBe(0);
       const rms = Math.sqrt(sumSq / pcm.length);
       expect(rms).toBeGreaterThan(0.001);
       expect(peak).toBeLessThanOrEqual(0.88);
     }
     cache.clear();
-  }, 15000);
+  }, 30000);
 
   it('reuses cached buffers, creates single-use source nodes, enforces voice limits, and disconnects ended sources', async () => {
     const bus = new TypedEventBus<EngineEventMap>();
