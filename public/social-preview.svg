@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#17344D" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#0C1624" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#070B12" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bgGlow)"/>
+  <circle cx="600" cy="285" r="220" fill="none" stroke="#48D7F2" stroke-width="2" stroke-dasharray="14 10" opacity="0.35"/>
+  <circle cx="600" cy="285" r="165" fill="none" stroke="#E9AD52" stroke-width="1.5" opacity="0.4"/>
+  <polygon points="600,75 790,285 600,495 410,285" fill="#101925" fill-opacity="0.35" stroke="#48D7F2" stroke-width="2" opacity="0.7"/>
+  <circle cx="600" cy="285" r="36" fill="#48D7F2" fill-opacity="0.22" stroke="#48D7F2" stroke-width="2.5"/>
+  <text x="600" y="295" text-anchor="middle" fill="#EDF6FF" font-family="Inter, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="10">AXON: THE LAST ITERATION</text>
+  <text x="600" y="348" text-anchor="middle" fill="#A3B5C7" font-family="Inter, system-ui, sans-serif" font-size="24" letter-spacing="4">Every escape has happened before.</text>
+  <text x="600" y="555" text-anchor="middle" fill="#48D7F2" font-family="Inter, system-ui, sans-serif" font-size="16" letter-spacing="5">FIRST-PERSON 3D SCI-FI ACTION-PUZZLE • WEBGL • v1.0.0-rc.4</text>
+</svg>
