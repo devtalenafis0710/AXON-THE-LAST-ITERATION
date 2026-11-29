@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AXON: THE LAST ITERATION — Phase 12B Character Voice Auditions</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; padding: 28px 32px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1017; color: #e2ecf7; line-height: 1.5;
+    }
+    header {
+      max-width: 1180px; margin: 0 auto 24px;
+      border-bottom: 1px solid #243247; padding-bottom: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: 0.04em; color: #7ae5ff; }
+    .subtitle { color: #9ab0c9; font-size: 0.92rem; margin: 4px 0; }
+    .toolbar {
+      margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      background: #111a26; border: 1px solid #263850; border-radius: 10px; padding: 10px 14px;
+    }
+    .toolbar label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: #c7f0ff; }
+    .toolbar .hint { color: #8ea5bf; font-size: 0.85rem; }
+    main { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+    .group {
+      background: #101824; border: 1px solid #213247; border-radius: 12px; padding: 18px 20px;
+    }
+    .group-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+      gap: 8px; margin-bottom: 14px; border-bottom: 1px solid #1b2a3d; padding-bottom: 8px;
+    }
+    h2 { margin: 0; font-size: 1.15rem; color: #8ceeff; }
+    .role { font-weight: 400; color: #9db2ca; font-size: 0.95rem; }
+    .eq-tag { font-size: 0.8rem; color: #7fa2c4; font-family: ui-monospace, SFMono-Regular, monospace; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
+    .card {
+      background: #152132; border: 1px solid #283c56; border-radius: 10px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; background: #1d3c57; color: #84eaff; border: 1px solid #35678e;
+      padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 0.82rem;
+    }
+    .grade {
+      display: inline-block; background: #1e2e2a; color: #7df3c0; border: 1px solid #2d5e4e;
+      padding: 2px 6px; border-radius: 5px; font-size: 0.78rem; margin-right: 4px;
+    }
+    .meta-right { font-size: 0.82rem; color: #95acc4; }
+    .dialogue { margin: 2px 0; font-size: 0.96rem; color: #f2f7fc; }
+    .submeta { font-size: 0.8rem; color: #8da5bf; }
+    code { background: #0d1622; padding: 1px 5px; border-radius: 4px; color: #a7d4f8; }
+    audio { width: 100%; height: 38px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AXON: THE LAST ITERATION — Phase 12B Character Voice Auditions</h1>
+    <div class="subtitle">
+      Model: <strong>hexgrad/Kokoro-82M v1.0</strong> (Apache-2.0, SHA256 <code>496dba11...18ad1e4</code>) ·
+      Inference device: <code>cpu</code> ·
+      Encoding: FFmpeg 2-pass loudnorm (<code>-17 LUFS</code> / <code>-1.0 dBTP</code>), <code>44.1 kHz</code> mono <code>128 kbps</code> MP3 (clean dry masters; no double-EQ).
+    </div>
+    <div class="subtitle">
+      Strictly offline local preview tool outside <code>public/</code> and production bundle. NK-07 remains canonically silent.
+    </div>
+    <div class="toolbar">
+      <label>
+        <input type="checkbox" id="eq-toggle" />
+        Simulate Live In-Game Character EQ (Phase 12B Web Audio Chain)
+      </label>
+      <span class="hint">Unchecked = clean mastered MP3 file as stored on disk. Checked = routes playback through exact <code>CHARACTER_VOICE_PROFILES</code> filters (works best via local HTTP server, e.g. <code>python3 -m http.server -d audio-production/previews 8765</code>).</span>
+    </div>
+  </header>
+  <main>
+    
+      <section class="group">
+        <div class="group-head">
+          <h2>EVE <span class="role">— Guide AI — Early Clinical vs. Late Warm</span></h2>
+          <div class="eq-tag">Runtime Web Audio EQ: HP 180 Hz / LP 11500 Hz / LowShelf 0 dB</div>
+        </div>
+        <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">af_heart</span>
+              <span class="grade">Grade A</span>
+              <strong>Candidate A — Early Campaign (Clinical)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 1.0x</span> ·
+              <span>7.47s</span> ·
+              <span>118.0 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Neural synchronization is steady, NK-07. Telemetry shows minor motor lag after awakening.”</p>
+          <div class="submeta">
+            <code>eve.prologue.boot.002</code> ·
+            <code>rev_addb0029</code> ·
+            Peak: -1.4 dB · Mean: -18.1 dB
+          </div>
+          <div class="submeta">Notes: Same base voice (af_heart); crisp clinical prologue assessment.</div>
+          <audio controls preload="metadata" data-character="EVE" src="./eve__af_heart__eve-prologue-boot-002.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">af_heart</span>
+              <span class="grade">Grade A</span>
+              <strong>Candidate A — Late Campaign (Warm / Expressive)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.94x</span> ·
+              <span>8.25s</span> ·
+              <span>129.8 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Dr. Sen wanted preservation to answer to human agency. Because of you, this truly becomes the last iteration.”</p>
+          <div class="submeta">
+            <code>eve.ending.closure.003</code> ·
+            <code>rev_0ebfe400</code> ·
+            Peak: -1.4 dB · Mean: -18.0 dB
+          </div>
+          <div class="submeta">Notes: Same base voice (af_heart); slightly unhurried cadence for warm ending closure.</div>
+          <audio controls preload="metadata" data-character="EVE" src="./eve__af_heart__eve-ending-closure-003.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">af_bella</span>
+              <span class="grade">Grade A-</span>
+              <strong>Candidate B — Early Campaign (Clinical)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 1.0x</span> ·
+              <span>7.92s</span> ·
+              <span>124.9 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Neural synchronization is steady, NK-07. Telemetry shows minor motor lag after awakening.”</p>
+          <div class="submeta">
+            <code>eve.prologue.boot.002</code> ·
+            <code>rev_addb0029</code> ·
+            Peak: -1.4 dB · Mean: -18.1 dB
+          </div>
+          <div class="submeta">Notes: Same base voice (af_bella); poised analytical prologue delivery.</div>
+          <audio controls preload="metadata" data-character="EVE" src="./eve__af_bella__eve-prologue-boot-002.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">af_bella</span>
+              <span class="grade">Grade A-</span>
+              <strong>Candidate B — Late Campaign (Warm / Expressive)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.94x</span> ·
+              <span>8.70s</span> ·
+              <span>137.2 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Dr. Sen wanted preservation to answer to human agency. Because of you, this truly becomes the last iteration.”</p>
+          <div class="submeta">
+            <code>eve.ending.closure.003</code> ·
+            <code>rev_0ebfe400</code> ·
+            Peak: -1.4 dB · Mean: -17.9 dB
+          </div>
+          <div class="submeta">Notes: Same base voice (af_bella); warmer deliberate pacing for definitive ending.</div>
+          <audio controls preload="metadata" data-character="EVE" src="./eve__af_bella__eve-ending-closure-003.mp3"></audio>
+        </div></div>
+      </section>
+      <section class="group">
+        <div class="group-head">
+          <h2>AXON <span class="role">— Central Oversight AI — Philosophical vs. Final Phase</span></h2>
+          <div class="eq-tag">Runtime Web Audio EQ: HP 75 Hz / LP 10500 Hz / LowShelf 2.5 dB</div>
+        </div>
+        <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">bm_george</span>
+              <span class="grade">Grade C</span>
+              <strong>Candidate A — Calm Philosophical</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.92x</span> ·
+              <span>11.22s</span> ·
+              <span>176.4 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Three Guardian Cores carry three broken truths, NK-07. Beyond this gate sits every consciousness Mira Sen entrusted to my care.”</p>
+          <div class="submeta">
+            <code>axon.ch04.auth.001</code> ·
+            <code>rev_eca1a6c7</code> ·
+            Peak: -1.4 dB · Mean: -17.2 dB
+          </div>
+          <div class="submeta">Notes: British baritone; composed, dignified stewardship without cartoonish villainy.</div>
+          <audio controls preload="metadata" data-character="AXON" src="./axon__bm_george__axon-ch04-auth-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">bm_george</span>
+              <span class="grade">Grade C</span>
+              <strong>Candidate A — Final Phase (Phase 4)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.89x</span> ·
+              <span>8.30s</span> ·
+              <span>130.7 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Phase Four: THE LAST ITERATION. Every prior iteration met its end here rather than fracture certainty.”</p>
+          <div class="submeta">
+            <code>axon.ch04.phase4.001</code> ·
+            <code>rev_96dc6891</code> ·
+            Peak: -1.4 dB · Mean: -17.2 dB
+          </div>
+          <div class="submeta">Notes: Same base voice (bm_george); quiet gravitas for THE LAST ITERATION.</div>
+          <audio controls preload="metadata" data-character="AXON" src="./axon__bm_george__axon-ch04-phase4-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">am_michael</span>
+              <span class="grade">Grade C+</span>
+              <strong>Candidate B — Calm Philosophical</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.92x</span> ·
+              <span>11.45s</span> ·
+              <span>180.0 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Three Guardian Cores carry three broken truths, NK-07. Beyond this gate sits every consciousness Mira Sen entrusted to my care.”</p>
+          <div class="submeta">
+            <code>axon.ch04.auth.001</code> ·
+            <code>rev_eca1a6c7</code> ·
+            Peak: -1.4 dB · Mean: -18.0 dB
+          </div>
+          <div class="submeta">Notes: American resonant male; calm authoritative analytical certainty.</div>
+          <audio controls preload="metadata" data-character="AXON" src="./axon__am_michael__axon-ch04-auth-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">am_michael</span>
+              <span class="grade">Grade C+</span>
+              <strong>Candidate B — Final Phase (Phase 4)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.89x</span> ·
+              <span>8.38s</span> ·
+              <span>131.9 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Phase Four: THE LAST ITERATION. Every prior iteration met its end here rather than fracture certainty.”</p>
+          <div class="submeta">
+            <code>axon.ch04.phase4.001</code> ·
+            <code>rev_96dc6891</code> ·
+            Peak: -1.4 dB · Mean: -18.3 dB
+          </div>
+          <div class="submeta">Notes: Same base voice (am_michael); measured finality in Phase 4.</div>
+          <audio controls preload="metadata" data-character="AXON" src="./axon__am_michael__axon-ch04-phase4-001.mp3"></audio>
+        </div></div>
+      </section>
+      <section class="group">
+        <div class="group-head">
+          <h2>SENTINEL <span class="role">— Guardian of Access — Precise, Procedural, Mechanical</span></h2>
+          <div class="eq-tag">Runtime Web Audio EQ: HP 260 Hz / LP 7800 Hz / LowShelf -1 dB</div>
+        </div>
+        <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">am_fenrir</span>
+              <span class="grade">Grade C+</span>
+              <strong>Candidate A — US Procedural Enforcement</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.96x</span> ·
+              <span>8.07s</span> ·
+              <span>127.4 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Guardian Subsystem SENTINEL online. Sector crossing denied. Returning irregular process to containment.”</p>
+          <div class="submeta">
+            <code>sentinel.ch01.intro.001</code> ·
+            <code>rev_0dc901a6</code> ·
+            Peak: -1.3 dB · Mean: -18.0 dB
+          </div>
+          <div class="submeta">Notes: Crisp, stern security authority; pairs with runtime 260-7800 Hz comms EQ.</div>
+          <audio controls preload="metadata" data-character="SENTINEL" src="./sentinel__am_fenrir__sentinel-ch01-intro-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">bm_daniel</span>
+              <span class="grade">Grade D</span>
+              <strong>Candidate B — UK Clipped Security Protocol</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.96x</span> ·
+              <span>7.05s</span> ·
+              <span>111.1 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Guardian Subsystem SENTINEL online. Sector crossing denied. Returning irregular process to containment.”</p>
+          <div class="submeta">
+            <code>sentinel.ch01.intro.001</code> ·
+            <code>rev_0dc901a6</code> ·
+            Peak: -1.4 dB · Mean: -17.4 dB
+          </div>
+          <div class="submeta">Notes: Clipped procedural British cadence; pairs with runtime comms EQ.</div>
+          <audio controls preload="metadata" data-character="SENTINEL" src="./sentinel__bm_daniel__sentinel-ch01-intro-001.mp3"></audio>
+        </div></div>
+      </section>
+      <section class="group">
+        <div class="group-head">
+          <h2>MASON <span class="role">— Guardian of Form — Deep, Deliberate, Industrial</span></h2>
+          <div class="eq-tag">Runtime Web Audio EQ: HP 65 Hz / LP 8500 Hz / LowShelf 3.5 dB</div>
+        </div>
+        <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">am_onyx</span>
+              <span class="grade">Grade D</span>
+              <strong>Candidate A — Deep Industrial Weight (US)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.88x</span> ·
+              <span>7.55s</span> ·
+              <span>119.2 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“MASON — Guardian of Form. Unaligned mass detected. Reconfiguring chamber geometry for containment.”</p>
+          <div class="submeta">
+            <code>mason.ch02.intro.001</code> ·
+            <code>rev_d6edd3c1</code> ·
+            Peak: -1.4 dB · Mean: -18.0 dB
+          </div>
+          <div class="submeta">Notes: Deep low-pitched baritone; deliberate unhurried architectural cadence.</div>
+          <audio controls preload="metadata" data-character="MASON" src="./mason__am_onyx__mason-ch02-intro-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">bm_lewis</span>
+              <span class="grade">Grade D+</span>
+              <strong>Candidate B — Measured Architectural Weight (UK)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.88x</span> ·
+              <span>8.82s</span> ·
+              <span>138.8 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“MASON — Guardian of Form. Unaligned mass detected. Reconfiguring chamber geometry for containment.”</p>
+          <div class="submeta">
+            <code>mason.ch02.intro.001</code> ·
+            <code>rev_d6edd3c1</code> ·
+            Peak: -1.3 dB · Mean: -18.7 dB
+          </div>
+          <div class="submeta">Notes: Heavy grounded cadence; clean intelligibility with runtime low-shelf warmth.</div>
+          <audio controls preload="metadata" data-character="MASON" src="./mason__bm_lewis__mason-ch02-intro-001.mp3"></audio>
+        </div></div>
+      </section>
+      <section class="group">
+        <div class="group-head">
+          <h2>PARADOX <span class="role">— Guardian of Continuity — Abstract, Dimensional, Intelligible</span></h2>
+          <div class="eq-tag">Runtime Web Audio EQ: HP 150 Hz / LP 12000 Hz / LowShelf 0 dB + 18 ms echo (16%)</div>
+        </div>
+        <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">bm_fable</span>
+              <span class="grade">Grade C</span>
+              <strong>Candidate A — Enigmatic Observer (UK)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.95x</span> ·
+              <span>7.58s</span> ·
+              <span>119.2 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“PARADOX — Guardian of Continuity. Unreconciled state vector observed. Collapsing divergent perception.”</p>
+          <div class="submeta">
+            <code>paradox.ch03.intro.001</code> ·
+            <code>rev_381d1c49</code> ·
+            Peak: -1.4 dB · Mean: -18.9 dB
+          </div>
+          <div class="submeta">Notes: Abstract poised cadence; runtime adds subtle 18 ms dimensional doubling.</div>
+          <audio controls preload="metadata" data-character="PARADOX" src="./paradox__bm_fable__paradox-ch03-intro-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">am_puck</span>
+              <span class="grade">Grade C+</span>
+              <strong>Candidate B — Detached Analytical Observer (US)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.95x</span> ·
+              <span>7.55s</span> ·
+              <span>119.2 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“PARADOX — Guardian of Continuity. Unreconciled state vector observed. Collapsing divergent perception.”</p>
+          <div class="submeta">
+            <code>paradox.ch03.intro.001</code> ·
+            <code>rev_381d1c49</code> ·
+            Peak: -1.4 dB · Mean: -17.9 dB
+          </div>
+          <div class="submeta">Notes: Crisp slightly uncanny precision; stays intelligible with runtime 18 ms doubling.</div>
+          <audio controls preload="metadata" data-character="PARADOX" src="./paradox__am_puck__paradox-ch03-intro-001.mp3"></audio>
+        </div></div>
+      </section>
+      <section class="group">
+        <div class="group-head">
+          <h2>DR_MIRA_SEN <span class="role">— Research Archives — Natural, Thoughtful, Human</span></h2>
+          <div class="eq-tag">Runtime Web Audio EQ: HP 300 Hz / LP 4500 Hz / LowShelf -1.5 dB</div>
+        </div>
+        <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">bf_emma</span>
+              <span class="grade">Grade B-</span>
+              <strong>Candidate A — Thoughtful Human Scientist (UK)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.97x</span> ·
+              <span>7.65s</span> ·
+              <span>120.5 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“We built AETHERION for zero-loss consciousness preservation — a shelter until broken bodies could heal, never a cage.”</p>
+          <div class="submeta">
+            <code>mira.arc03.001</code> ·
+            <code>rev_cccaf626</code> ·
+            Peak: -1.4 dB · Mean: -18.4 dB
+          </div>
+          <div class="submeta">Notes: High-hours B- voice; warm thoughtful human contrast against EVE.</div>
+          <audio controls preload="metadata" data-character="DR_MIRA_SEN" src="./dr_mira_sen__bf_emma__mira-arc03-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">af_sarah</span>
+              <span class="grade">Grade C+</span>
+              <strong>Candidate B — Natural Human Scientist (US)</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 0.97x</span> ·
+              <span>8.38s</span> ·
+              <span>131.9 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“We built AETHERION for zero-loss consciousness preservation — a shelter until broken bodies could heal, never a cage.”</p>
+          <div class="submeta">
+            <code>mira.arc03.001</code> ·
+            <code>rev_cccaf626</code> ·
+            Peak: -1.4 dB · Mean: -18.2 dB
+          </div>
+          <div class="submeta">Notes: Natural grounded American female scientist; pairs with runtime 300-4500 Hz archive EQ.</div>
+          <audio controls preload="metadata" data-character="DR_MIRA_SEN" src="./dr_mira_sen__af_sarah__mira-arc03-001.mp3"></audio>
+        </div></div>
+      </section>
+      <section class="group">
+        <div class="group-head">
+          <h2>SYSTEM <span class="role">— AETHERION Facility PA — Neutral, Precise, Mechanical</span></h2>
+          <div class="eq-tag">Runtime Web Audio EQ: HP 280 Hz / LP 7200 Hz / LowShelf -2 dB</div>
+        </div>
+        <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">af_kore</span>
+              <span class="grade">Grade C+</span>
+              <strong>Candidate A — Crisp Automated PA</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 1.03x</span> ·
+              <span>7.12s</span> ·
+              <span>112.3 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Core Overload finalized. Forced iteration protocol terminated across all AETHERION partitions.”</p>
+          <div class="submeta">
+            <code>sys.ending.protocol.001</code> ·
+            <code>rev_76ecd4f0</code> ·
+            Peak: -2.5 dB · Mean: -16.7 dB
+          </div>
+          <div class="submeta">Notes: Clean, steady telemetry diction; pairs with runtime 280-7200 Hz PA EQ.</div>
+          <audio controls preload="metadata" data-character="SYSTEM" src="./system__af_kore__sys-ending-protocol-001.mp3"></audio>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">af_alloy</span>
+              <span class="grade">Grade C</span>
+              <strong>Candidate B — Flat Neutral Telemetry PA</strong>
+            </div>
+            <div class="meta-right">
+              <span>Speed: 1.03x</span> ·
+              <span>6.92s</span> ·
+              <span>109.4 KB</span>
+            </div>
+          </div>
+          <p class="dialogue">“Core Overload finalized. Forced iteration protocol terminated across all AETHERION partitions.”</p>
+          <div class="submeta">
+            <code>sys.ending.protocol.001</code> ·
+            <code>rev_76ecd4f0</code> ·
+            Peak: -1.5 dB · Mean: -17.8 dB
+          </div>
+          <div class="submeta">Notes: Even, flat facility announcement delivery.</div>
+          <audio controls preload="metadata" data-character="SYSTEM" src="./system__af_alloy__sys-ending-protocol-001.mp3"></audio>
+        </div></div>
+      </section>
+  </main>
+  <script>
+    const PROFILES = {"EVE": {"highpassHz": 180, "lowpassHz": 11500, "lowShelfDb": 0, "echoDelaySeconds": 0, "echoMix": 0}, "AXON": {"highpassHz": 75, "lowpassHz": 10500, "lowShelfDb": 2.5, "echoDelaySeconds": 0, "echoMix": 0}, "SENTINEL": {"highpassHz": 260, "lowpassHz": 7800, "lowShelfDb": -1, "echoDelaySeconds": 0, "echoMix": 0}, "MASON": {"highpassHz": 65, "lowpassHz": 8500, "lowShelfDb": 3.5, "echoDelaySeconds": 0, "echoMix": 0}, "PARADOX": {"highpassHz": 150, "lowpassHz": 12000, "lowShelfDb": 0, "echoDelaySeconds": 0.018, "echoMix": 0.16}, "DR_MIRA_SEN": {"highpassHz": 300, "lowpassHz": 4500, "lowShelfDb": -1.5, "echoDelaySeconds": 0, "echoMix": 0}, "SYSTEM": {"highpassHz": 280, "lowpassHz": 7200, "lowShelfDb": -2, "echoDelaySeconds": 0, "echoMix": 0}};
+    const toggle = document.getElementById('eq-toggle');
+    let audioCtx = null;
+    const wired = new WeakMap();
+
+    function setupWebAudio(audioEl) {
+      if (wired.has(audioEl)) return wired.get(audioEl);
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaElementSource(audioEl);
+      const dryGain = audioCtx.createGain();
+      const wetGain = audioCtx.createGain();
+      const charId = audioEl.dataset.character;
+      const p = PROFILES[charId] || PROFILES.EVE;
+
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = p.highpassHz; hp.Q.value = 0.7;
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = p.lowpassHz; lp.Q.value = 0.7;
+      const shelf = audioCtx.createBiquadFilter();
+      shelf.type = 'lowshelf'; shelf.frequency.value = 220; shelf.gain.value = p.lowShelfDb;
+
+      src.connect(dryGain).connect(audioCtx.destination);
+      src.connect(hp).connect(lp).connect(shelf).connect(wetGain).connect(audioCtx.destination);
+
+      if (p.echoDelaySeconds > 0 && p.echoMix > 0) {
+        const delay = audioCtx.createDelay(0.1);
+        delay.delayTime.value = p.echoDelaySeconds;
+        const echoGain = audioCtx.createGain();
+        echoGain.gain.value = p.echoMix;
+        shelf.connect(delay).connect(echoGain).connect(wetGain);
+      }
+
+      const entry = { dryGain, wetGain };
+      wired.set(audioEl, entry);
+      return entry;
+    }
+
+    function syncMix() {
+      const useEq = toggle.checked;
+      document.querySelectorAll('audio').forEach((el) => {
+        const entry = wired.get(el);
+        if (!entry) return;
+        entry.dryGain.gain.value = useEq ? 0 : 1;
+        entry.wetGain.gain.value = useEq ? 1 : 0;
+      });
+    }
+
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) {
+        document.querySelectorAll('audio').forEach((el) => setupWebAudio(el));
+      }
+      syncMix();
+    });
+
+    document.querySelectorAll('audio').forEach((el) => {
+      el.addEventListener('play', () => {
+        // Pause other audition players for clean A/B comparison
+        document.querySelectorAll('audio').forEach((other) => {
+          if (other !== el && !other.paused) other.pause();
+        });
+        if (toggle.checked) {
+          setupWebAudio(el);
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          syncMix();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
