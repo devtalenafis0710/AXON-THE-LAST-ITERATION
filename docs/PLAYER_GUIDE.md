@@ -7,20 +7,20 @@ Welcome to **AETHERION**. This spoiler-free guide explains everything you need t
 ---
 
 ## 1. Starting the Game
-1. Launch the game in a supported desktop browser (keyboard + mouse required).
+1. Launch the game in a supported desktop or mobile/tablet browser (keyboard + mouse or multi-touch controls).
 2. Wait for the five initialization stages to finish (`SIMULATION READY`).
-3. Choose your preferred **Difficulty Mode** (`STORY`, `STANDARD`, or `HARD`) and click **NEW GAME**.
-4. Clicking **NEW GAME** locks the mouse pointer for first-person look and unlocks Web Audio playback. Press **Esc** at any time to release the pointer and open the Pause Menu.
+3. Choose your preferred **Difficulty Mode** (`STORY`, `STANDARD`, or `HARD`) and click or tap **NEW GAME**.
+4. On desktop, **NEW GAME** locks the mouse pointer for first-person look and unlocks Web Audio playback; press **Esc** anytime to pause. On touchscreen devices, gameplay starts immediately with multi-touch controls (no Pointer Lock required) and a top-right **PAUSE** button.
 
 ---
 
 ## 2. Movement, Crouching, Jumping & Navigation
-- **Move:** `W A S D`
-- **Look:** `Mouse` (adjust sensitivity or toggle **Invert Y-Axis** / **Toggle Crouch** under `SETTINGS → CONTROLS`)
-- **Sprint:** Hold `Shift` while moving upright on the ground
-- **Crouch / Duck:** Hold **`Left Ctrl`** (or enable **Toggle Crouch** in `SETTINGS → CONTROLS`) to lower your profile (`1.80 m → 1.14 m`), duck behind low cover, pass beneath low-clearance baffles (such as the Chapter 03 Dimensional Phase Condenser alcove), shrink your incoming projectile target height, and reduce enemy initial detection range by `25%`. Standing is automatically prevented until overhead clearance is clear.
-- **Jump:** Press **`Space`** for a calibrated physics jump (`~1.1 m` height, single jump only, coyote time & pre-landing jump buffering, no fall damage). Pressing `Space` while crouched attempts to stand up if overhead space is clear.
-- **Phase Dash:** Press **`F`** to dash horizontally along your movement direction (or forward if standing still). Phase Dash crosses short hazard zones and briefly grants immunity against incoming energy surges. (Mid-jump air-dashing is disabled; mandatory chasms still require Geometry Anchors.)
+- **Move:** `W A S D` (Desktop) or **Left Virtual Joystick** (Touch; Floating or Fixed in Settings)
+- **Look:** `Mouse` (Desktop) or **Drag Right Screen** (Touch; adjust sensitivity or **Invert Y-Axis** under `SETTINGS → CONTROLS`)
+- **Sprint:** Hold `Shift` (Desktop) or **SPRINT** button / joystick outer edge (Touch) while moving upright on the ground
+- **Crouch / Duck:** Hold **`Left Ctrl`** / Toggle Crouch (Desktop) or tap **CROUCH** (Touch) to lower your profile (`1.80 m → 1.14 m`), duck behind low cover, pass beneath low-clearance baffles (such as the Chapter 03 Dimensional Phase Condenser alcove), shrink your incoming projectile target height, and reduce enemy initial detection range by `25%`. Standing is automatically prevented until overhead clearance is clear.
+- **Jump:** Press **`Space`** (Desktop) or tap **JUMP** (Touch) for a calibrated physics jump (`~1.1 m` height, single jump only, coyote time & pre-landing jump buffering, no fall damage).
+- **Phase Dash:** Press **`F`** (Desktop) or tap **DASH** (Touch) to dash horizontally along your movement direction (or forward if standing still). Phase Dash crosses short hazard zones and briefly grants immunity against incoming energy surges. (Mid-jump air-dashing is disabled; mandatory chasms still require Geometry Anchors.)
 
 ---
 
@@ -62,14 +62,14 @@ Welcome to **AETHERION**. This spoiler-free guide explains everything you need t
 ## 7. Graphics, Audio & Accessibility Settings
 Open **SETTINGS** from the Title Screen or Pause Menu:
 - **AUDIO:** Independent sliders for Master, SFX, Ambience, Interface, Voice & Dialogue, and Adaptive Music, plus Mute All and Reset Audio.
-- **GRAPHICS:** `LOW`, `MEDIUM`, `HIGH`, or `ULTRA` presets, Render Resolution Scale (`50%`–`125%`), Dynamic Shadows, Shadow Map Resolution (`512`/`1024`/`2048`), Particle Density, VFX Quality, and Field of View (`65°`–`95°`).
-- **CONTROLS:** Mouse Sensitivity (`0.20x`–`2.50x`), Invert Vertical Look (Y-Axis), and **Toggle Crouch (Left Ctrl)**, plus full reference table for `WASD`, `Shift`, `Left Ctrl`, `Space`, `F`, `H`, `LMB`, `RMB`, `R`, `1`/`2`/`Wheel`, `Q`, `E`, `Esc`.
-- **ACCESSIBILITY:** Subtitles Enabled, Subtitle Size (`STANDARD`/`LARGE`), Subtitle Backdrop Opacity (`45%`–`100%`), High-Contrast UI, Reduced Motion, Reduced Camera Shake (also disables landing dip), and Reduced Screen Flash.
+- **GRAPHICS:** `AUTO` (Adaptive 60 FPS), `LOW`, `MEDIUM`, `HIGH`, or `ULTRA` presets, Render Resolution Scale (`50%`–`125%`), Dynamic Shadows, Shadow Map Resolution (`512`/`1024`/`2048`), Particle Density, VFX Quality, Field of View (`65°`–`95°`), and **Show Performance Stats**.
+- **CONTROLS:** Input Mode (`AUTO`, `DESKTOP`, `TOUCH`), Mouse Sensitivity (`0.20x`–`2.50x`), Touch Look Sensitivity (`0.20x`–`2.50x`), Touch Joystick Behavior (`FLOATING`/`FIXED`), Touch Sprint Control, Invert Vertical Look (Y-Axis), **Toggle Crouch (Left Ctrl)**, and **Reset Tutorials**, plus full reference for desktop and touch controls.
+- **ACCESSIBILITY:** **HUD Display Mode** (`MINIMAL` default, `DETAILED`, `IMMERSIVE`), Subtitles Enabled, Subtitle Size (`STANDARD`/`LARGE`), Subtitle Backdrop Opacity (`45%`–`100%`), High-Contrast UI, Reduced Motion, Reduced Camera Shake (also disables landing dip), and Reduced Screen Flash.
 
 ---
 
 ## 8. Troubleshooting
-- **WebGL Error on Startup:** Ensure hardware acceleration is enabled in your desktop browser settings and try Google Chrome or Safari on macOS.
-- **No Sound on First Load:** Click **NEW GAME** or any menu button to satisfy browser autoplay gesture rules, and check `SETTINGS → AUDIO` (`Mute All` unchecked).
-- **Low Frame Rate:** Lower `SETTINGS → GRAPHICS` preset to `LOW` (disables dynamic shadows and reduces render scale to `75%`).
-- **Opening From Extracted ZIP:** Always serve the extracted files via a local HTTP server (e.g., `npx serve .`), never via `file://`.
+- **WebGL Error on Startup:** Ensure hardware acceleration is enabled in your browser settings and try Chrome, Safari, Firefox, or Edge.
+- **No Sound on First Load:** Tap/click **NEW GAME** or any menu button to satisfy browser autoplay gesture rules, and check `SETTINGS → AUDIO` (`Mute All` unchecked). On iOS Safari, unmute your device ringer/media volume if needed.
+- **Low Frame Rate:** Select `AUTO` or `LOW` under `SETTINGS → GRAPHICS` (disables dynamic shadows and reduces render scale).
+- **Opening From Extracted ZIP:** Always serve the extracted files via a local HTTP server (e.g., `npx serve .`), never via `file://`. Or play online at `https://axon-the-last-iteration.vercel.app`.
