@@ -161,21 +161,21 @@ export interface UIScreenDomElements {
   readonly ctrlTouchSensitivityValue?: HTMLElement;
   readonly ctrlJoystickModeSelect?: HTMLSelectElement;
   readonly ctrlSprintModeSelect?: HTMLSelectElement;
-  readonly ctrlCustomizeTouchBtn?: HTMLButtonElement;
-  readonly ctrlKeybindingsList?: HTMLElement;
-  readonly ctrlKeybindStatus?: HTMLElement;
-  readonly ctrlConflictBar?: HTMLElement;
-  readonly ctrlConflictText?: HTMLElement;
-  readonly ctrlConflictSwapBtn?: HTMLButtonElement;
-  readonly ctrlConflictOverrideBtn?: HTMLButtonElement;
-  readonly ctrlConflictCancelBtn?: HTMLButtonElement;
+  readonly ctrlCustomizeTouchBtn?: HTMLButtonElement | undefined;
+  readonly ctrlKeybindingsList?: HTMLElement | undefined;
+  readonly ctrlKeybindStatus?: HTMLElement | undefined;
+  readonly ctrlConflictBar?: HTMLElement | undefined;
+  readonly ctrlConflictText?: HTMLElement | undefined;
+  readonly ctrlConflictSwapBtn?: HTMLButtonElement | undefined;
+  readonly ctrlConflictOverrideBtn?: HTMLButtonElement | undefined;
+  readonly ctrlConflictCancelBtn?: HTMLButtonElement | undefined;
   readonly ctrlResetTutorialsBtn?: HTMLButtonElement;
   readonly ctrlResetBtn: HTMLButtonElement;
 
   readonly a11yOpacitySlider: HTMLInputElement;
   readonly a11yOpacityValue: HTMLElement;
-  readonly a11ySubtitleCompactToggle?: HTMLInputElement;
-  readonly a11ySubtitleSpeakerToggle?: HTMLInputElement;
+  readonly a11ySubtitleCompactToggle?: HTMLInputElement | undefined;
+  readonly a11ySubtitleSpeakerToggle?: HTMLInputElement | undefined;
   readonly a11yHighContrastToggle: HTMLInputElement;
   readonly a11yReducedMotionToggle: HTMLInputElement;
   readonly a11yReducedShakeToggle: HTMLInputElement;
@@ -193,7 +193,7 @@ export interface UIScreenDomElements {
 
   readonly howToPlayModal: HTMLElement;
   readonly howToPlayCloseBtn: HTMLButtonElement;
-  readonly howToPlayDesktopSummary?: HTMLElement;
+  readonly howToPlayDesktopSummary?: HTMLElement | undefined;
 
   readonly standaloneCreditsModal: HTMLElement;
   readonly standaloneCreditsCloseBtn: HTMLButtonElement;

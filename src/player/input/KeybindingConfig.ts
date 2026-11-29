@@ -300,21 +300,21 @@ export function assignDesktopBinding(
     return { ok: true, status: 'APPLIED', map: next };
   }
 
-  if (!isValidInputCodeFormat(code)) {
-    return {
-      ok: false,
-      status: 'INVALID',
-      map: current,
-      reason: `Unsupported input code "${code}".`,
-    };
-  }
-
   if (isReservedBindingCode(code, action)) {
     return {
       ok: false,
       status: 'RESERVED',
       map: current,
       reason: `"${formatBindingCode(code)}" is reserved for system/browser shortcuts.`,
+    };
+  }
+
+  if (!isValidInputCodeFormat(code)) {
+    return {
+      ok: false,
+      status: 'INVALID',
+      map: current,
+      reason: `Unsupported input code "${code}".`,
     };
   }
 

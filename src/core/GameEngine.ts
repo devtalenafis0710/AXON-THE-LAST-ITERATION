@@ -2097,7 +2097,6 @@ export class GameEngine {
     const overloadPrompt =
       this.bossManager?.getCoreOverloadInteractPrompt(camPose, postUnrenderReality, true) ?? null;
     const corePrompt = this.bossManager?.getCoreInteractPrompt(bodyPos) ?? null;
-    const inputMode = this.input.modeManager.getResolvedMode();
 
     let nextPromptText: string | null = null;
     let promptLocked = false;
@@ -3009,7 +3008,6 @@ export class GameEngine {
       );
     }
 
-    const inputMode = this.input.modeManager.getResolvedMode();
     const camPose = this.playerController?.getCameraPose();
     const nav = this.objectiveNav?.update({
       isPlaying: this.stateMachine.isPlaying(),
@@ -3449,7 +3447,6 @@ export class GameEngine {
   private buildJournalContext() {
     const snap = this.campaignManager?.getProgressSnapshot();
     const navSnap = this.objectiveNav?.getSnapshot();
-    const inputMode = this.input.modeManager.getResolvedMode();
     const history = this.narrativeManager?.getDialogueManager().getHistory() ?? [];
     const collectedCores = new Set(this.bossManager?.coreManager.getCollectedCores() ?? []);
     const causal = this.causalityController?.getSnapshot();

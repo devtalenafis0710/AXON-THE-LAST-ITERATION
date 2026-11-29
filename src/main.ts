@@ -13,6 +13,11 @@ function queryRequiredElement<T extends HTMLElement>(id: string): T {
   return el as T;
 }
 
+function queryOptionalElement<T extends HTMLElement>(id: string): T | undefined {
+  const el = document.getElementById(id);
+  return (el as T | null) ?? undefined;
+}
+
 const settingsTabs = Array.from(
   document.querySelectorAll<HTMLButtonElement>('[data-settings-tab]'),
 );
@@ -87,21 +92,21 @@ const uiScreenDom: UIScreenDomElements = {
   ctrlTouchSensitivityValue: queryRequiredElement<HTMLElement>('ctrl-touch-sensitivity-value'),
   ctrlJoystickModeSelect: queryRequiredElement<HTMLSelectElement>('ctrl-joystick-mode'),
   ctrlSprintModeSelect: queryRequiredElement<HTMLSelectElement>('ctrl-sprint-mode'),
-  ctrlCustomizeTouchBtn: document.getElementById('ctrl-customize-touch-btn') as HTMLButtonElement | undefined,
-  ctrlKeybindingsList: document.getElementById('ctrl-keybindings-list') ?? undefined,
-  ctrlKeybindStatus: document.getElementById('ctrl-keybind-status') ?? undefined,
-  ctrlConflictBar: document.getElementById('ctrl-conflict-bar') ?? undefined,
-  ctrlConflictText: document.getElementById('ctrl-conflict-text') ?? undefined,
-  ctrlConflictSwapBtn: document.getElementById('ctrl-conflict-swap-btn') as HTMLButtonElement | undefined,
-  ctrlConflictOverrideBtn: document.getElementById('ctrl-conflict-override-btn') as HTMLButtonElement | undefined,
-  ctrlConflictCancelBtn: document.getElementById('ctrl-conflict-cancel-btn') as HTMLButtonElement | undefined,
+  ctrlCustomizeTouchBtn: queryOptionalElement<HTMLButtonElement>('ctrl-customize-touch-btn'),
+  ctrlKeybindingsList: queryOptionalElement<HTMLElement>('ctrl-keybindings-list'),
+  ctrlKeybindStatus: queryOptionalElement<HTMLElement>('ctrl-keybind-status'),
+  ctrlConflictBar: queryOptionalElement<HTMLElement>('ctrl-conflict-bar'),
+  ctrlConflictText: queryOptionalElement<HTMLElement>('ctrl-conflict-text'),
+  ctrlConflictSwapBtn: queryOptionalElement<HTMLButtonElement>('ctrl-conflict-swap-btn'),
+  ctrlConflictOverrideBtn: queryOptionalElement<HTMLButtonElement>('ctrl-conflict-override-btn'),
+  ctrlConflictCancelBtn: queryOptionalElement<HTMLButtonElement>('ctrl-conflict-cancel-btn'),
   ctrlResetTutorialsBtn: queryRequiredElement<HTMLButtonElement>('ctrl-reset-tutorials-btn'),
   ctrlResetBtn: queryRequiredElement<HTMLButtonElement>('ctrl-reset-btn'),
 
   a11yOpacitySlider: queryRequiredElement<HTMLInputElement>('a11y-opacity-slider'),
   a11yOpacityValue: queryRequiredElement<HTMLElement>('a11y-opacity-value'),
-  a11ySubtitleCompactToggle: document.getElementById('a11y-subtitle-compact') as HTMLInputElement | undefined,
-  a11ySubtitleSpeakerToggle: document.getElementById('a11y-subtitle-speaker') as HTMLInputElement | undefined,
+  a11ySubtitleCompactToggle: queryOptionalElement<HTMLInputElement>('a11y-subtitle-compact'),
+  a11ySubtitleSpeakerToggle: queryOptionalElement<HTMLInputElement>('a11y-subtitle-speaker'),
   a11yHighContrastToggle: queryRequiredElement<HTMLInputElement>('a11y-high-contrast'),
   a11yReducedMotionToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-motion'),
   a11yReducedShakeToggle: queryRequiredElement<HTMLInputElement>('a11y-reduced-shake'),
@@ -119,7 +124,7 @@ const uiScreenDom: UIScreenDomElements = {
 
   howToPlayModal: queryRequiredElement<HTMLElement>('how-to-play-modal'),
   howToPlayCloseBtn: queryRequiredElement<HTMLButtonElement>('how-to-play-close-btn'),
-  howToPlayDesktopSummary: document.getElementById('how-to-play-desktop-summary') ?? undefined,
+  howToPlayDesktopSummary: queryOptionalElement<HTMLElement>('how-to-play-desktop-summary'),
 
   standaloneCreditsModal: queryRequiredElement<HTMLElement>('standalone-credits-modal'),
   standaloneCreditsCloseBtn: queryRequiredElement<HTMLButtonElement>('standalone-credits-close-btn'),
