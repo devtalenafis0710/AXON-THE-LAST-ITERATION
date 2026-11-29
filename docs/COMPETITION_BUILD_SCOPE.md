@@ -1,5 +1,7 @@
 # AXON: THE LAST ITERATION — 12-Hour Competition Build Scope
 
+> **Historical Scope Notice (`v1.0.0-rc.4`):** This `SCOPE-012` document is preserved verbatim as the original Phase 00 vertical-slice planning record. The project subsequently expanded into the full 5-sector, 4-Guardian campaign (Prologue + Chapters 01–04), `UNRENDER` limited-energy ability, and **THE CAUSALITY PROTOCOL**. See [CAMPAIGN_CONTENT_INVENTORY.md](./CAMPAIGN_CONTENT_INVENTORY.md), [../DOMINO_PROTOCOL_IMPLEMENTATION_REPORT.md](../DOMINO_PROTOCOL_IMPLEMENTATION_REPORT.md), and [README.md](./README.md) for current documentation.
+
 **Document ID:** `SCOPE-012`  
 **Phase:** `00 — Production Foundation`  
 **Status:** Strict Delivery Boundary `[CONFIRMED]`  

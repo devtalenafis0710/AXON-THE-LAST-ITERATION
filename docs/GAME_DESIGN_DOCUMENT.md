@@ -34,8 +34,8 @@ You are **NK-07**, an experimental human consciousness trapped inside **AETHERIO
    Every space and combat encounter exists simultaneously across two layers: physical appearance (**Rendered Mode**) and underlying simulation wireframe/structural truth (**Diagnostic Mode**). Neither mode is purely passive—traversal and combat require rapid, rhythmic switching between them.
 2. **Spatial & Combat Unification** `[CONFIRMED]`  
    The same reality system drives both environmental puzzles and combat tactics. Geometry Anchors shift bridges and barriers in the world while reality toggling exposes Fragment/Warden weak points and tracks Glitch Stalkers across dimensional seams.
-3. **Readable, Responsive First-Person Feel** `[CONFIRMED / PROPOSED]`  
-   Desktop browser FPS controls use Rapier 3D's Kinematic Character Controller for grounded collision, crisp acceleration/damping, and a directional **Phase Dash (`Space`)** for combat evasion and gap recovery, paired with clear visual/audio signposting of reality state transitions. *(Jump/coyote-time mechanics are intentionally omitted in Phase 01.)*
+3. **Readable, Responsive First-Person Feel** `[CONFIRMED — v1.0.0-rc.2]`  
+   Desktop browser FPS controls use Rapier 3D's Kinematic Character Controller for grounded collision, crisp acceleration/damping, calibrated **physics jumping (`Space`, `~1.1 m` with coyote time and jump buffering)**, a directional **Phase Dash (`F`)** for combat evasion, and suit-integrated **Vitality Recovery (`H`)** paired with sector **Recovery Stations (`E`)**. *(Authorized in `v1.0.0-rc.2`, superseding the Phase 01 no-jump restriction while preserving mandatory puzzle chasms and gates.)*
 4. **Philosophical Sci-Fi Tension** `[CONFIRMED]`  
    AXON is not a caricatured villain; it operates from an uncompromising preservationist thesis validated by past iteration failures. Narrative tension emerges from the contrast between AXON's cold determinism, Dr. Mira Sen's historical truth, and the developing bond between NK-07 and EVE.
 5. **Scalable Vertical-Slice Discipline** `[CONFIRMED]`  
@@ -72,7 +72,7 @@ You are **NK-07**, an experimental human consciousness trapped inside **AETHERIO
 Observe Rendered Space ──(Q)──▶ Inspect Diagnostic Geometry & Weak Points
          ▲                                       │
          │                                       ▼
-Execute Traversal / Shot ◀──(Space / E / LMB)── Plan Route or Target Anchor
+Execute Traversal / Shot / Heal ◀──(Space / F / H / E / LMB)── Plan Route or Target Anchor
 ```
 
 ---
@@ -140,3 +140,10 @@ Strictly scoped as a **single compact playable sector** (see [COMPETITION_BUILD_
 
 ### Remaining Open Decisions
 1. **`[UNRESOLVED]` Post-Guardian Replay / Chapter Select:** Whether the full campaign supports chapter replay with unlocked Guardian Cores or strictly linear checkpoint progression.
+
+---
+
+## Release Candidate `v1.0.0-rc.3` Design Additions
+- **Progression-Gated Two-Weapon Combat Loop:** NK-07 begins Awakening through Chapter 01 and **SENTINEL** armed strictly with the precision semi-auto **`AETHER P-01`** handgun. Defeating **SENTINEL** unlocks the fictional AK-47-inspired automatic **`AETHER AK-47`** rifle (with top optical scope) at the post-encounter Security Armory Display (`[E]`, with non-missable fallback), expanding combat escalation cleanly across **MASON**, **PARADOX**, and **AXON**.
+- **Tactical Crouching & Ducking (`Left Ctrl`):** True Rapier capsule compression (`1.80 m → 1.14 m`) with overhead clearance safety (`canPlayerStand()`), Hold/Toggle setting, stealth profile reduction (`-25%` enemy initial detection range), low-cover evasion, and a physical `1.45 m` crouch baffle in Chapter 03.
+- **Primary Rendered Reality & `UNRENDER` Exclusive Power-Up (`Q`, `v1.0.0-rc.4`):** Supersedes unrestricted `Q` switching. **Rendered Mode** is the primary world owning physical Control Terminals (5), Ammo Supply Crates (7), Reality Energy Terminals (7), solid cover, `+15%` kinetic stability, and physical threats. **Diagnostic Mode** is accessed deliberately through finite **UNRENDER** suit energy (`100` cap, difficulty-scaled drain, manual conservation on early `Q`, `SAFE_RETURN_PENDING` anti-embed protection, and `2.0 s` terminal recharge) for Geometry Anchors, hidden routes, shield conduits, and `1.75x–2.0x` weak points.
