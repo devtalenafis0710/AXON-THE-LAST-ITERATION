@@ -93,3 +93,27 @@ Designed specifically to fit the **12-hour Competition Build** while showcasing 
 | **Phase Dash Gap** | `3.5 m – 5.0 m` (`Space` Phase Dash) | Clear visual distinction between grounded ramps and dash gaps |
 | **Cover Height** | `1.1 m` waist cover / `2.6 m` full pillar | Clean sightlines over crouch-free low cover |
 | **Step-Up Threshold** | `<= 0.35 m` | Rapier KinematicCharacterController autostep over floor trims |
+
+---
+
+## 5. Implemented Phase 04 Multi-Sector World Architecture `[IMPLEMENTED]`
+
+All five canonical campaign sectors are physically connected in a single continuous walkable 3D space (no jumping required; elevated decks use KCC-compatible ramps or `<= 0.24 m` autosteps):
+
+1. **`awakening-sector` (`PROLOGUE — WAKE UP`)**: South-west wing (`x ∈ [-21.0, 6.5], z ∈ [20.5, 43.0]`) containing Containment Cell `NK-07`, Observation Room, Workstation & Equipment Storage, Emergency Exit Corridor, and a `DIAGNOSTIC_ONLY` Mirrored Archive Terminal alcove, connecting north through a `3.6 m × 4.2 m` bulkhead (`wall-south` SW opening at `x = -14.0, z = 20.5`).
+2. **`research-sector` (`CHAPTER 01 — INITIALIZATION`)**: Central Research Lab (`ground-main`), Calibration Sequence 01 Annex (NW), Combat Diagnostic Bay (NE), Encounters 01–03, North Corridor, and Guardian Chamber 01 (`SENTINEL`, `z ∈ [-53.2, -26.2]`).
+3. **`structural-sector` (`CHAPTER 02 — RECONSTRUCTION`)**: East Structural Foundry & Heavy Repair Wing (`x ∈ [1.8, 28.6], z ∈ [-63.0, -53.4]`, elevated foundry gantry + `DIAGNOSTIC_ONLY` catwalk extension) off the `SENTINEL -> MASON` vestibule plus Guardian Chamber 02 (`MASON`, `z ∈ [-91.2, -63.0]`).
+4. **`dimensional-sector` (`CHAPTER 03 — THE COLLAPSE`)**: West Dimensional Research & Split-Reality Wing (`x ∈ [-28.6, -1.8], z ∈ [-102.2, -92.6]`, parallel Rendered/Diagnostic structures & floating architectural shards) off the `MASON -> PARADOX` vestibule plus Guardian Chamber 03 (`PARADOX`, `z ∈ [-132.5, -101.5]`).
+5. **`central-core-sector` (`CHAPTER 04 — THE CORE`)**: High-Security Core Access Atrium (`x ∈ [1.8, 28.6], z ∈ [-143.6, -134.0]`, tri-Guardian conduit pylon gallery) off the `PARADOX -> AXON` threshold leading into Final Chamber 04 (`AXON`, `z ∈ [-180.0, -142.5]`).
+
+---
+
+## 6. Implemented Phase 10 Campaign Progression Chain `[IMPLEMENTED]`
+
+Each sector connects to a structured chapter lifecycle managed by `CampaignManager`:
+
+1. **`prologue` (`awakening-sector`, spawn `(2.8, 0.9, 37.5)` in Containment Cell `NK-07`)**: Objectives `P-01..P-06` + `P-OPT-01..03`; teaches movement, look, `Q` Diagnostic reveal (`awakening-mirrored-archive-wall`), and Emergency Exit traversal to `research-sector`.
+2. **`chapter-01` (`research-sector`)**: Objectives `C1-01..C1-07` + `C1-OPT-01..03`; requires `calibration-sequence-01`, Combat Calibration Sector 01, and `encounter-01-security-breach` before authorizing `sentinel-entrance-gate`, then defeating `SENTINEL` and collecting `sentinel-core` (`encounter-02-structural-lockdown` & `encounter-03-dimensional-anomaly` remain optional).
+3. **`chapter-02` (`structural-sector`)**: Objectives `C2-01..C2-07` + `C2-OPT-01`; requires `sentinel-core`, `puzzle-ch02-structural` (`anchor-ch02-foundry-span` + `structural-diagnostic-span`), and `encounter-ch02-structural-security` (`FRAGMENT` + `WARDEN`) before authorizing `mason-entrance-gate`, defeating `MASON`, and collecting `mason-core`.
+4. **`chapter-03` (`dimensional-sector`)**: Objectives `C3-01..C3-07` + `C3-OPT-01`; requires `sentinel-core` + `mason-core`, `puzzle-ch03-continuity` (`anchor-ch03-continuity-stabilizer`), and `encounter-ch03-dimensional-security` (`2 × GLITCH_STALKER`) before authorizing `paradox-entrance-gate`, defeating `PARADOX`, and collecting `paradox-core`.
+5. **`chapter-04` (`central-core-sector`)**: Objectives `C4-01..C4-08` + `C4-OPT-01`; requires 3-core authorization, `puzzle-ch04-core-access` (`anchor-ch04-conduit-override`), and `encounter-ch04-central-security` (`FRAGMENT + WARDEN + GLITCH_STALKER`) before authorizing `axon-entrance-gate`, clearing all 4 `AXON` phases, completing `AxonCoreSynchronization`, and finishing `Core Overload`.

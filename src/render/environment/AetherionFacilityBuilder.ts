@@ -1,19 +1,29 @@
 import * as THREE from 'three';
 import type { AnchorVisualDriver } from '../../anchors/AnchorActionExecutor';
 import type { AnchorLifecycleState } from '../../anchors/AnchorTypes';
+import { CAMPAIGN_ANCHOR_MARKERS } from '../../campaign/CampaignAnchorDefinitions';
+import { COMBAT_CALIBRATION_TARGET_DEFS } from '../../combat/CombatConfig';
 import { RealityRenderRegistry } from '../../reality/RealityRenderRegistry';
 import type { RealityMode } from '../../reality/RealityTypes';
 import type { GreyboxLabLayout, Vec3Tuple } from '../../world/GreyboxLabLayout';
+import { createWorldLayout, type WorldLayoutBundle } from '../../world/WorldLayout';
+import {
+  buildCombatCalibrationVisuals,
+  type TrainingTargetVisualHandle,
+} from './CombatTargetsVisualBuilder';
 import { createDiagnosticMaterials, type DiagnosticMaterialPalette } from './DiagnosticMaterials';
 import { buildFacilityDetails, type AnimatedFacilityHandle } from './FacilityDetails';
 import { createFacilityMaterials, type FacilityMaterialPalette } from './FacilityMaterials';
 import { createFacilityTextures, type FacilityTextureSet } from './FacilityTextures';
 import { GeometryTracker, ModularFacilityKit } from './ModularFacilityKit';
+import { buildSectorEnvironment, type SectorEnvironmentHandle } from './SectorEnvironmentBuilder';
 
 export interface FacilityBuildStats {
   readonly colliderBoxCount: number;
   readonly geometryCount: number;
   readonly realityRegisteredCount: number;
+  readonly sectorPropCount: number;
+  readonly signageCount: number;
 }
 
 export interface BuiltFacility {
@@ -21,6 +31,7 @@ export interface BuiltFacility {
   readonly stats: FacilityBuildStats;
   readonly realityRegistry: RealityRenderRegistry;
   readonly anchorVisualDriver: AnchorVisualDriver;
+  readonly combatTargetVisuals: Map<string, TrainingTargetVisualHandle>;
   applyRealityMode(mode: RealityMode): void;
   update(deltaSeconds: number): void;
   dispose(): void;
@@ -29,9 +40,12 @@ export interface BuiltFacility {
 /**
  * Orchestrates modular architecture, Rendered PBR + Diagnostic materials,
  * procedural textures, environmental machinery/consoles, demo zone,
- * Geometry Anchor visual states, and GPU cleanup.
+ * Combat Calibration Sector 01 targets, Geometry Anchor visuals, and GPU cleanup.
  */
-export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility {
+export function buildAetherionFacility(
+  layout: GreyboxLabLayout,
+  worldBundle: WorldLayoutBundle = createWorldLayout(),
+): BuiltFacility {
   const root = new THREE.Group();
   root.name = 'aetherion-facility-root';
 
@@ -49,10 +63,48 @@ export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility 
   kit.buildCorridorArchitecture();
   kit.buildPlatformAndRampDetails();
   kit.buildFloorMarkingsAndConduits();
-  const demoHandles = kit.buildRealityDemonstrationArea(layout);
+  const demoHandles = kit.buildRealityDemonstrationArea(layout, CAMPAIGN_ANCHOR_MARKERS);
+
+  const combatVisuals = buildCombatCalibrationVisuals(
+    root,
+    COMBAT_CALIBRATION_TARGET_DEFS,
+    materials,
+    diagnosticMaterials,
+    tracker,
+    realityRegistry,
+  );
+
+  // Encounter sector floor perimeter demarcations (Encounter 01, 02, 03)
+  const encounterZones = [
+    { name: 'aetherion-encounter-01-zone', x: 0.5, z: -9.5, w: 9.2, d: 12.0, mat: diagnosticMaterials.outlineCyan },
+    { name: 'aetherion-encounter-02-zone', x: 15.2, z: -4.2, w: 8.2, d: 14.0, mat: diagnosticMaterials.amberMarkerLine },
+    { name: 'aetherion-encounter-03-zone', x: 15.4, z: 12.2, w: 7.8, d: 12.4, mat: diagnosticMaterials.outlineBlue },
+    { name: 'aetherion-guardian-chamber-01-zone', x: 0, z: -39.7, w: 28.4, d: 25.0, mat: diagnosticMaterials.outlineCyan },
+    { name: 'aetherion-guardian-chamber-02-zone', x: 0, z: -77.1, w: 29.0, d: 26.2, mat: diagnosticMaterials.amberMarkerLine },
+    { name: 'aetherion-guardian-chamber-03-zone', x: 0, z: -117.0, w: 29.0, d: 29.0, mat: diagnosticMaterials.outlineViolet },
+    { name: 'aetherion-central-core-chamber-zone', x: 0, z: -161.0, w: 34.0, d: 35.0, mat: diagnosticMaterials.outlineCyan },
+  ] as const;
+
+  for (const ez of encounterZones) {
+    const borderGeo = tracker.trackGeometry(new THREE.EdgesGeometry(new THREE.BoxGeometry(ez.w, 0.012, ez.d)));
+    const borderMesh = new THREE.LineSegments(borderGeo, ez.mat);
+    borderMesh.name = ez.name;
+    borderMesh.position.set(ez.x, 0.01, ez.z);
+    root.add(borderMesh);
+    realityRegistry.register({ object: borderMesh, visibility: 'BOTH' });
+  }
 
   const animatedHandle: AnimatedFacilityHandle = buildFacilityDetails(
     root,
+    materials,
+    diagnosticMaterials,
+    tracker,
+    realityRegistry,
+  );
+
+  const sectorEnvHandle: SectorEnvironmentHandle = buildSectorEnvironment(
+    root,
+    worldBundle,
     materials,
     diagnosticMaterials,
     tracker,
@@ -99,16 +151,11 @@ export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility 
         ? materials.emissiveCyan
         : materials.emissiveAmber;
 
-      realityRegistry.updateEntry(targetId, {
-        visibility: unlocked ? 'DIAGNOSTIC_ONLY' : 'BOTH',
-      });
       if (unlocked) {
         gateVisual.barrierMesh.visible = false;
-        // Permanently hide barrier mesh when unlocked by removing from both realities
         realityRegistry.updateEntry(targetId, {
           visibility: 'RENDERED_ONLY',
         });
-        // Even cleaner: hide gate explicitly via scale/visibility override if mode switches
         gateVisual.barrierMesh.scale.setScalar(0.0001);
       } else {
         gateVisual.barrierMesh.scale.setScalar(1);
@@ -135,7 +182,11 @@ export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility 
       node.state = state;
       node.targeted = targeted;
 
-      if (prevState !== 'ACTIVATING' && prevState !== 'ACTIVATED' && (state === 'ACTIVATING' || state === 'ACTIVATED')) {
+      if (
+        prevState !== 'ACTIVATING' &&
+        prevState !== 'ACTIVATED' &&
+        (state === 'ACTIVATING' || state === 'ACTIVATED')
+      ) {
         node.activationBurstRemaining = 0.45;
       }
 
@@ -171,10 +222,13 @@ export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility 
     root,
     realityRegistry,
     anchorVisualDriver,
+    combatTargetVisuals: combatVisuals.handles,
     stats: {
       colliderBoxCount: layout.boxes.length + layout.realityBoxes.length,
       geometryCount: tracker.geometryCount,
       realityRegisteredCount: realityRegistry.count,
+      sectorPropCount: sectorEnvHandle.propCount,
+      signageCount: sectorEnvHandle.signCount,
     },
     applyRealityMode(mode: RealityMode): void {
       if (disposed) return;
@@ -185,6 +239,8 @@ export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility 
       const dt = Math.min(0.1, Math.max(0, deltaSeconds));
       elapsedTime += dt;
       animatedHandle.update(dt);
+      sectorEnvHandle.update(dt);
+      combatVisuals.update(dt);
 
       for (const node of demoHandles.anchors.values()) {
         if (node.activationBurstRemaining > 0) {
@@ -196,7 +252,6 @@ export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility 
         node.outerRing.rotation.z += speed * 0.8 * dt;
         node.innerRing.rotation.y -= speed * 1.1 * dt;
 
-        // Subtle vertical hover oscillation on the anchor core
         node.core.position.y = Math.sin(elapsedTime * 2.6) * 0.04;
       }
     },
@@ -208,6 +263,8 @@ export function buildAetherionFacility(layout: GreyboxLabLayout): BuiltFacility 
       demoHandles.materializableTargets.clear();
       demoHandles.unlockableBarriers.clear();
       demoHandles.objectsById.clear();
+      combatVisuals.handles.clear();
+      sectorEnvHandle.dispose();
       root.clear();
       tracker.dispose();
       materials.dispose();

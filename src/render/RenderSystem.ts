@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
 /**
- * Owns the Three.js WebGLRenderer, canvas resize handling, and GPU cleanup.
+ * Owns the Three.js WebGLRenderer, canvas resize handling, depth-cleared
+ * viewmodel pass support, and GPU cleanup.
  */
 export class RenderSystem {
   readonly renderer: THREE.WebGLRenderer;
@@ -21,6 +22,7 @@ export class RenderSystem {
       antialias: true,
       powerPreference: 'high-performance',
     });
+    this.renderer.autoClear = false;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -31,9 +33,20 @@ export class RenderSystem {
     window.addEventListener('resize', this.handleResize);
   }
 
-  render(scene: THREE.Scene, camera: THREE.Camera): void {
+  render(
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+    viewmodelScene?: THREE.Scene,
+    viewmodelCamera?: THREE.Camera,
+  ): void {
     if (this.disposed) return;
+    this.renderer.clear();
     this.renderer.render(scene, camera);
+
+    if (viewmodelScene && viewmodelCamera) {
+      this.renderer.clearDepth();
+      this.renderer.render(viewmodelScene, viewmodelCamera);
+    }
   }
 
   dispose(): void {
